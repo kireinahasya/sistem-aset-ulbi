@@ -49,6 +49,7 @@
 .site-brand {
     display: inline-flex;
     align-items: center;
+    min-width: 0;
     gap: clamp(.6rem, 2vw, 1.25rem);
     min-height: 4.25rem;
     color: var(--ulbi-blue);
@@ -61,11 +62,21 @@
 .site-brand img {
     width: clamp(5.5rem, 18vw, 8rem);
     height: auto;
+    flex-shrink: 0;
+}
+
+.site-logo-filter {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
 }
 
 .site-brand span {
     border-left: 2px solid var(--ulbi-orange);
     padding-left: clamp(.6rem, 2vw, 1.25rem);
+    white-space: normal;
 }
 
 .skip-link {

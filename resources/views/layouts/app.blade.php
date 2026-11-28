@@ -10,10 +10,20 @@
 <body>
     <a class="skip-link" href="#konten">Lewati ke konten</a>
 
+    <svg class="site-logo-filter" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <defs>
+            <filter id="ulbi-logo-transparent" color-interpolation-filters="sRGB">
+                <feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -1 -1 -1 0 3"/>
+                <feComposite in2="SourceGraphic" operator="in"/>
+            </filter>
+        </defs>
+    </svg>
+
     <header class="site-header" id="top">
         <div class="container-xl site-header-inner">
             <a class="site-brand" href="{{ route('home') }}">
                 <img src="{{ asset('assets/ulbi/logo-ulbi.png') }}" width="738" height="270"
+                    style="filter: url(#ulbi-logo-transparent)"
                     alt="Universitas Logistik &amp; Bisnis Internasional">
                 <span>Sistem Aset Kampus</span>
             </a>
