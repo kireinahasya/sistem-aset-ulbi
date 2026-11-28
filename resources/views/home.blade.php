@@ -40,36 +40,26 @@
         </section>
 
         <div class="container-xl home-page-inner">
-        <nav class="home-quick" aria-label="Akses cepat sistem aset">
-            <a class="feature-card" href="{{ route('rooms.index') }}">
-                <span class="feature-icon" aria-hidden="true">R</span>
-                <span class="feature-copy">
-                    <strong>Katalog ruangan</strong>
-                    <small>Cari ruang, kapasitas, fasilitas, dan jadwal.</small>
-                </span>
-            </a>
-            <a class="feature-card" href="{{ route('equipment.index') }}">
-                <span class="feature-icon" aria-hidden="true">S</span>
-                <span class="feature-copy">
-                    <strong>Sarana tambahan</strong>
-                    <small>Lihat perlengkapan dan stok yang bisa dipinjam.</small>
-                </span>
-            </a>
-            <a class="feature-card" href="{{ route('borrowings.create') }}">
-                <span class="feature-icon" aria-hidden="true">P</span>
-                <span class="feature-copy">
-                    <strong>Peminjaman</strong>
-                    <small>Ajukan ruang &amp; sarana dalam satu formulir.</small>
-                </span>
-            </a>
-            <a class="feature-card" href="{{ route('availability') }}">
-                <span class="feature-icon" aria-hidden="true">K</span>
-                <span class="feature-copy">
-                    <strong>Jadwal &amp; stok</strong>
-                    <small>Cek konflik jadwal dan ketersediaan sarana.</small>
-                </span>
-            </a>
-        </nav>
+        <section class="home-steps" aria-labelledby="cara-kerja">
+            <div class="home-section-heading">
+                <span class="eyebrow">Panduan singkat</span>
+                <h2 id="cara-kerja">Cara meminjam</h2>
+            </div>
+            <ol class="home-step-list" aria-label="Tiga langkah singkat cara meminjam">
+                <li>
+                    <strong>Pilih tanggal &amp; jam</strong>
+                    <span>Lihat kalender, isi jam &amp; perkiraan orang, tambah fasilitas opsional.</span>
+                </li>
+                <li>
+                    <strong>Cari rekomendasi</strong>
+                    <span>Cek jadwal bentrok &amp; kapasitas, lalu urutkan ruang Best-Fit.</span>
+                </li>
+                <li>
+                    <strong>Pilih ruang &amp; sarana</strong>
+                    <span>Lanjut peminjaman, lengkapi form, gabungkan sarana satu pengajuan.</span>
+                </li>
+            </ol>
+        </section>
 
         <section class="availability home-availability" aria-labelledby="jadwal-stok">
             <header class="availability-heading home-section-heading">
@@ -80,35 +70,10 @@
                 <a class="back-link" href="{{ route('availability') }}">Lihat jadwal &amp; stok</a>
             </header>
 
-            <div class="row g-4 home-availability-grid">
-                <div class="col-lg-7">
-                    @include('partials.room-calendar')
-                </div>
-                <div class="col-lg-5">
-                    @include('partials.room-search')
-                </div>
+            <div class="home-availability-stack" aria-label="Alur cari ruangan">
+                @include('partials.room-calendar')
+                @include('partials.room-search')
             </div>
-        </section>
-
-        <section class="home-steps" aria-labelledby="cara-kerja">
-            <div class="home-section-heading">
-                <span class="eyebrow">Panduan singkat</span>
-                <h2 id="cara-kerja">Cara meminjam</h2>
-            </div>
-            <ol class="home-step-list">
-                <li>
-                    <strong>1. Pilih waktu</strong>
-                    <span>Tentukan tanggal, jam, jumlah peserta, dan fasilitas.</span>
-                </li>
-                <li>
-                    <strong>2. Cek stok</strong>
-                    <span>Gunakan rekomendasi ruangan dan katalog sarana.</span>
-                </li>
-                <li>
-                    <strong>3. Ajukan</strong>
-                    <span>Lengkapi formulir peminjaman dalam satu pengajuan.</span>
-                </li>
-            </ol>
         </section>
         </div>
     </div>

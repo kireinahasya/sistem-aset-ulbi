@@ -63,7 +63,10 @@ final class DemoRoomSchedule
         $bookings = self::WEEKLY_BOOKINGS[$date->dayOfWeekIso] ?? [];
 
         return array_map(
-            fn (array $room): array => $room + ['slots' => $this->availableSlots($bookings[$room['name']] ?? [])],
+            fn (array $room): array => $room + [
+                'slots' => $this->availableSlots($bookings[$room['name']] ?? []),
+                'bookings' => $bookings[$room['name']] ?? [],
+            ],
             $this->rooms(),
         );
     }
@@ -72,8 +75,16 @@ final class DemoRoomSchedule
     {
         $matches = [];
 
+        if ($end <= $start) {
+            return $matches;
+        }
+
         foreach ($rooms as $room) {
             if ($room['capacity'] < $participants || array_diff($facilities, $room['facilities']) !== []) {
+                continue;
+            }
+
+            if ($this->hasConflict($room['bookings'] ?? [], $start, $end)) {
                 continue;
             }
 
@@ -88,6 +99,32 @@ final class DemoRoomSchedule
         usort($matches, fn (array $a, array $b): int => [$a['spareSeats'], $a['name']] <=> [$b['spareSeats'], $b['name']]);
 
         return $matches;
+    }
+
+    /**
+     * Interval conflict detection dengan half-open interval [start,end).
+     * `$bookings` item bisa `[start,end]` atau `['start'=>...,'end'=>...]`.
+     */
+    public function hasConflict(array $bookings, string $start, string $end): bool
+    {
+        if ($end <= $start) {
+            return false;
+        }
+
+        foreach ($bookings as $booking) {
+            $bookedStart = $booking[0] ?? $booking['start'] ?? null;
+            $bookedEnd = $booking[1] ?? $booking['end'] ?? null;
+
+            if (! is_string($bookedStart) || ! is_string($bookedEnd) || $bookedEnd <= $bookedStart) {
+                continue;
+            }
+
+            if ($start < $bookedEnd && $end > $bookedStart) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function availableSlots(array $bookings): array

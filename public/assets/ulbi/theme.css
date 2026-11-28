@@ -1725,3 +1725,277 @@ a:focus-visible,
         min-height: calc(100vh - 4.5rem);
     }
 }
+
+/* Cari ruangan + Best-Fit + interval conflict detection */
+.room-finder {
+    border-top: 4px solid var(--ulbi-orange);
+}
+
+.room-finder-heading h3 {
+    margin-bottom: .25rem;
+}
+
+.room-finder-heading .search-hint {
+    margin: .25rem 0 0;
+}
+
+.room-search-method {
+    gap: .85rem;
+}
+
+.room-search-method .auth-error {
+    min-height: 0;
+    margin-top: .25rem;
+    color: #852b33;
+    font-size: .8rem;
+}
+
+.room-search-method .auth-error:empty {
+    display: none;
+}
+
+.auth-optional {
+    color: var(--secondary-text);
+    font-weight: 400;
+}
+
+.facility-disclosure {
+    border: 1px solid var(--border);
+    border-radius: .75rem;
+    background: #f8fafc;
+}
+
+.facility-disclosure summary {
+    cursor: pointer;
+    min-height: 44px;
+    padding: .75rem .85rem;
+    color: var(--ulbi-blue);
+    font-size: .9rem;
+    font-weight: 800;
+}
+
+.facility-disclosure[open] summary {
+    border-bottom: 1px solid var(--border);
+}
+
+.facility-disclosure .facility-fieldset {
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    background: transparent;
+}
+
+.method-note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    padding: .65rem;
+    border: 1px dashed #c9d2df;
+    border-radius: .65rem;
+    background: #f8fafc;
+}
+
+.method-note span {
+    padding: .2rem .5rem;
+    border-radius: 999px;
+    background: #eef2f9;
+    color: var(--ulbi-blue);
+    font-size: .74rem;
+    font-weight: 800;
+}
+
+.room-recommendations {
+    border-top: 1px solid var(--border);
+}
+
+.recommendation-explanation {
+    line-height: 1.55;
+}
+
+.room-recommendations ol {
+    padding: 0;
+    list-style: none;
+}
+
+.recommendation-card {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+    padding: .85rem;
+    border: 1px solid var(--border);
+    border-radius: .75rem;
+    background: #fff;
+}
+
+.recommendation-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.recommendation-rank {
+    padding: .2rem .5rem;
+    border-radius: 999px;
+    background: #fff0eb;
+    color: #a23a1d;
+    font-size: .74rem;
+    font-weight: 850;
+}
+
+.recommendation-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+}
+
+.recommendation-badges .asset-status {
+    font-size: .72rem;
+}
+
+/* Cari ruangan stepper satu kolom: kalender -> form -> rekomendasi */
+.home-availability-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1rem, 2.5vw, 1.5rem);
+    width: 100%;
+}
+
+.home-availability-stack > .availability-panel {
+    width: 100%;
+    min-width: 0;
+}
+
+.home-availability-stack .home-calendar-panel,
+.home-availability-stack .room-finder {
+    align-self: stretch;
+}
+
+.home-availability-stack .room-calendar {
+    width: 100%;
+}
+
+@media (min-width: 992px) {
+    .home-availability-stack .room-calendar {
+        table-layout: fixed;
+    }
+}
+
+/* Panduan singkat modern */
+.home-steps {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--ulbi-orange);
+    border-radius: 1rem;
+    background: linear-gradient(135deg, #fff 0%, #f8fafc 100%);
+    box-shadow: 0 14px 34px rgba(16, 24, 40, .07);
+}
+
+.home-steps::after {
+    content: "";
+    position: absolute;
+    right: -4rem;
+    bottom: -4rem;
+    z-index: -1;
+    width: 12rem;
+    height: 12rem;
+    border-radius: 999px;
+    background: rgba(232, 86, 44, .08);
+}
+
+.home-steps .home-section-heading {
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.home-step-list {
+    counter-reset: home-step;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .85rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-step-list li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: .9rem;
+    background: rgba(255, 255, 255, .86);
+    box-shadow: 0 8px 18px rgba(16, 24, 40, .04);
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+.home-step-list li::before {
+    counter-increment: home-step;
+    content: counter(home-step, decimal-leading-zero);
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: .15rem;
+    border-radius: 999px;
+    background: var(--ulbi-blue);
+    color: #fff;
+    font-size: .78rem;
+    font-weight: 850;
+}
+
+.home-step-list li:hover {
+    border-color: rgba(232, 86, 44, .55);
+    box-shadow: 0 12px 24px rgba(16, 24, 40, .09);
+    transform: translateY(-2px);
+}
+
+.home-step-list strong {
+    color: var(--ulbi-blue);
+    font-size: 1rem;
+    line-height: 1.25;
+}
+
+.home-step-list span {
+    display: block;
+    margin-top: 0;
+    color: var(--secondary-text);
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+@media (max-width: 991.98px) {
+    .home-step-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .home-step-list li:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .home-step-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-step-list li:last-child {
+        grid-column: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-step-list li {
+        transition: none;
+    }
+
+    .home-step-list li:hover {
+        transform: none;
+    }
+}
