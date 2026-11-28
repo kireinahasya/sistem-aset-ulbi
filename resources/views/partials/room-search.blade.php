@@ -1,5 +1,6 @@
-<section class="availability-panel finder-panel" aria-labelledby="cari-ruangan">
+<section class="availability-panel finder-panel home-search-panel" aria-labelledby="cari-ruangan">
     <h3 id="cari-ruangan" tabindex="-1">Cari ruangan</h3>
+    <p class="asset-detail search-hint">Masukkan waktu &amp; kebutuhan, lalu dapatkan rekomendasi Best-Fit.</p>
 
     @if ($formErrors->isNotEmpty())
         <div class="search-errors" role="alert">
@@ -11,10 +12,10 @@
         </div>
     @endif
 
-    <form action="{{ route('home') }}#cari-ruangan" method="get" class="room-search">
+    <form action="{{ route('home') }}#cari-ruangan" method="get" class="room-search home-room-search">
         <input type="hidden" name="cari" value="1">
 
-        <div class="search-fields">
+        <div class="search-fields search-fields-primary">
             <div>
                 <label class="form-label" for="tanggal">Tanggal penggunaan</label>
                 <input class="form-control" id="tanggal" name="tanggal" type="date"
@@ -40,7 +41,7 @@
             </div>
         </div>
 
-        <fieldset>
+        <fieldset class="facility-fieldset">
             <legend>Fasilitas yang diperlukan</legend>
             <div class="facility-options">
                 @foreach ($facilityLabels as $code => $label)
@@ -53,14 +54,14 @@
             </div>
         </fieldset>
 
-        <button class="btn btn-primary" type="submit">Cari rekomendasi</button>
+        <button class="btn btn-primary room-search-submit" type="submit">Cari rekomendasi</button>
     </form>
 
     @if ($recommendations !== null)
-        <section class="recommendation-results" aria-labelledby="judul-rekomendasi">
+        <section class="recommendation-results" aria-labelledby="judul-rekomendasi" aria-live="polite">
             <h4 id="judul-rekomendasi">Hasil pencarian</h4>
             @if ($recommendations === [])
-                <p class="asset-detail">Tidak ada ruangan yang cocok. Coba ganti jam, jumlah peserta, atau fasilitas.</p>
+                <p class="asset-detail empty-state">Tidak ada ruangan yang cocok. Coba ganti jam, jumlah peserta, atau fasilitas.</p>
             @else
                 <p class="asset-detail">Rekomendasi Best-Fit diurutkan dari sisa kursi paling sedikit. Pilih ruangan untuk menambahkan sarana pada pengajuan yang sama.</p>
                 <ol>

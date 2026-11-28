@@ -1,4 +1,4 @@
-<section class="availability-panel finder-panel" aria-labelledby="ketersediaan">
+<section class="availability-panel finder-panel home-calendar-panel" aria-labelledby="ketersediaan">
     <h3 id="ketersediaan" tabindex="-1">Kalender ketersediaan</h3>
 
     <div class="calendar-nav">
@@ -10,6 +10,7 @@
     </div>
 
     <table class="room-calendar" aria-labelledby="ketersediaan" aria-describedby="keterangan-kalender">
+        <caption class="visually-hidden">Jumlah ruang dengan slot kosong per tanggal</caption>
         <thead>
             <tr>
                 @foreach (['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'] as $weekday)
@@ -23,7 +24,8 @@
                     @foreach ($week as $day)
                         <td>
                             @if ($day)
-                                <a class="calendar-day" href="{{ route('home', ['tanggal' => $day['date']]) }}#ketersediaan"
+                                <a class="calendar-day @if ($day['selected']) is-selected @endif @if ($day['today']) is-today @endif"
+                                    href="{{ route('home', ['tanggal' => $day['date']]) }}#ketersediaan"
                                     aria-label="{{ $day['label'] }}{{ $day['today'] ? ', hari ini' : '' }}, {{ $day['roomCount'] }} ruang dengan slot kosong"
                                     @if ($day['selected']) aria-current="date" @endif>
                                     <span>{{ $day['number'] }}</span>
@@ -55,7 +57,7 @@
                 </ul>
             </li>
         @empty
-            <li>Tidak ada slot kosong pada tanggal ini.</li>
+            <li class="empty-state">Tidak ada slot kosong pada tanggal ini.</li>
         @endforelse
     </ul>
 </section>

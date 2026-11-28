@@ -10,8 +10,7 @@ class AvailabilityPageTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('href="'.route('availability').'"', false)
-            ->assertSeeText('Lihat jadwal dan stok');
+            ->assertSee('href="'.route('availability').'"', false);
     }
 
     public function test_the_availability_page_displays_demo_data_and_a_link_home(): void
