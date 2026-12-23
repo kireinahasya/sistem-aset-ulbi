@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\MahasiswaResetPasswordController;
 use App\Http\Controllers\BorrowingController;
 use App\Http\Controllers\EquipmentCatalogController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MahasiswaProfileController;
 use App\Http\Controllers\RoomCatalogController;
 use Illuminate\Support\Facades\Route;
 
@@ -55,9 +56,11 @@ Route::middleware('guest:mahasiswa')->group(function () {
     Route::post('/reset-kata-sandi', [MahasiswaResetPasswordController::class, 'store'])->name('password.update');
 });
 
-Route::post('/keluar', [MahasiswaLoginController::class, 'destroy'])
-    ->middleware('auth:mahasiswa')
-    ->name('logout');
+Route::middleware('auth:mahasiswa')->group(function () {
+    Route::get('/profil', [MahasiswaProfileController::class, 'show'])->name('profile.show');
+    Route::put('/profil/kata-sandi', [MahasiswaProfileController::class, 'updatePassword'])->name('profile.password.update');
+    Route::post('/keluar', [MahasiswaLoginController::class, 'destroy'])->name('logout');
+});
 Route::get('/ruangan', [RoomCatalogController::class, 'index'])->name('rooms.index');
 Route::get('/ruangan/{room}', [RoomCatalogController::class, 'show'])->name('rooms.show');
 Route::get('/sarana', EquipmentCatalogController::class)->name('equipment.index');

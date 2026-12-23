@@ -1169,6 +1169,90 @@ a:focus-visible,
     text-align: center;
 }
 
+.profile-layout {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.profile-body {
+    padding: 1.1rem clamp(.9rem, 3vw, 1.5rem) .25rem;
+}
+
+.profile-body .auth-status {
+    margin-bottom: 1rem;
+}
+
+.profile-description {
+    margin: 0 0 1rem;
+    color: var(--secondary-text);
+    line-height: 1.6;
+}
+
+.profile-layout .panel-heading {
+    border-bottom: 1px solid var(--border);
+}
+
+.profile-list {
+    margin: 0;
+    padding: .25rem clamp(.9rem, 3vw, 1.5rem) 0;
+}
+
+.profile-row {
+    display: grid;
+    gap: .15rem;
+    padding-block: .75rem;
+}
+
+.profile-row + .profile-row {
+    border-top: 1px solid var(--border);
+}
+
+.profile-row dt {
+    color: var(--secondary-text);
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+}
+
+.profile-row dd {
+    margin: 0;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.profile-note {
+    margin: .5rem 0 0;
+    padding: .85rem clamp(.9rem, 3vw, 1.5rem) 1rem;
+    border-top: 1px solid var(--border);
+    color: var(--secondary-text);
+    font-size: .85rem;
+    line-height: 1.6;
+}
+
+.profile-alt {
+    margin: 1rem 0 0;
+    color: var(--secondary-text);
+    font-size: .88rem;
+}
+
+.profile-alt a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ulbi-blue);
+    font-weight: 700;
+    text-underline-offset: .2em;
+}
+
+@media (min-width: 992px) {
+    .profile-layout {
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+        align-items: start;
+        gap: 2rem;
+    }
+}
+
 @media (min-width: 576px) {
     .auth-field-pair {
         grid-template-columns: repeat(2, minmax(0, 1fr));
