@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Mahasiswa;
 use App\Notifications\ResetMahasiswaPassword;
 use App\Support\AkunTerakhir;
+use Illuminate\Auth\Passwords\PasswordBroker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -66,10 +67,19 @@ class MahasiswaPasswordResetTest extends TestCase
             ->from('/lupa-kata-sandi')
             ->post('/lupa-kata-sandi', ['npm' => '613239001'])
             ->assertRedirect('/lupa-kata-sandi')
-            ->assertSessionHas('status', 'Jika email terdaftar, tautan pemulihan telah dikirim. Periksa kotak masuk dan folder spam.');
+            ->assertSessionHas('reset_terkirim', $mahasiswa->email);
 
         $this->assertDatabaseHas('password_reset_tokens', ['email' => $mahasiswa->email]);
         $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'alya@example.com']);
+
+        $this->withCookie(AkunTerakhir::COOKIE, '613239001')
+            ->get('/lupa-kata-sandi')
+            ->assertOk()
+            ->assertSee('Periksa email Anda')
+            ->assertSee('Tautan atur ulang kata sandi telah dikirim ke email terdaftar akun Anda:')
+            ->assertSee($mahasiswa->email)
+            ->assertSee('kirim ulang tautan')
+            ->assertDontSee('Kirim tautan ke email');
 
         Notification::assertSentTo(
             $mahasiswa,
@@ -125,7 +135,7 @@ class MahasiswaPasswordResetTest extends TestCase
         $this->from('/lupa-kata-sandi')
             ->post('/lupa-kata-sandi', ['email' => ' ALYA@Example.com '])
             ->assertRedirect('/lupa-kata-sandi?ganti=1')
-            ->assertSessionHas('status', 'Jika email terdaftar, tautan pemulihan telah dikirim. Periksa kotak masuk dan folder spam.');
+            ->assertSessionHas('reset_terkirim', 'alya@example.com');
 
         $this->assertDatabaseHas('password_reset_tokens', ['email' => 'alya@example.com']);
 
@@ -147,7 +157,13 @@ class MahasiswaPasswordResetTest extends TestCase
         $this->from('/lupa-kata-sandi')
             ->post('/lupa-kata-sandi', ['email' => 'tidak.terdaftar@example.com'])
             ->assertRedirect('/lupa-kata-sandi?ganti=1')
-            ->assertSessionHas('status', 'Jika email terdaftar, tautan pemulihan telah dikirim. Periksa kotak masuk dan folder spam.');
+            ->assertSessionHas('reset_terkirim', 'tidak.terdaftar@example.com');
+
+        $this->get('/lupa-kata-sandi?ganti=1')
+            ->assertOk()
+            ->assertSee('Periksa email Anda')
+            ->assertSee('Jika email tersebut terdaftar, tautan atur ulang kata sandi telah dikirim ke:')
+            ->assertSee('tidak.terdaftar@example.com');
 
         Notification::assertNothingSent();
         $this->assertDatabaseCount('password_reset_tokens', 0);
@@ -161,12 +177,17 @@ class MahasiswaPasswordResetTest extends TestCase
 
         $this->from('/lupa-kata-sandi')
             ->post('/lupa-kata-sandi', ['email' => $mahasiswa->email])
-            ->assertSessionHas('status');
+            ->assertSessionHas('reset_terkirim');
 
         $this->from('/lupa-kata-sandi')
             ->post('/lupa-kata-sandi', ['email' => $mahasiswa->email])
             ->assertRedirect('/lupa-kata-sandi?ganti=1')
             ->assertSessionHas('status', 'Permintaan tautan sebelumnya masih diproses. Tunggu sebentar sebelum mencoba lagi.');
+
+        $this->get('/lupa-kata-sandi?ganti=1')
+            ->assertOk()
+            ->assertSee('Permintaan tautan sebelumnya masih diproses. Tunggu sebentar sebelum mencoba lagi.')
+            ->assertSee('name="email"', false);
 
         Notification::assertSentTimes(ResetMahasiswaPassword::class, 1);
     }
@@ -183,18 +204,57 @@ class MahasiswaPasswordResetTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function test_halaman_lupa_kata_sandi_menampilkan_pesan_status(): void
+    public function test_halaman_setelah_kirim_menampilkan_konfirmasi_cek_email(): void
     {
         Notification::fake();
 
         $mahasiswa = $this->buatMahasiswa();
 
-        $this->from('/lupa-kata-sandi')
+        $this->from('/lupa-kata-sandi?ganti=1')
+            ->post('/lupa-kata-sandi', ['email' => $mahasiswa->email])
+            ->assertRedirect('/lupa-kata-sandi?ganti=1');
+
+        $this->get('/lupa-kata-sandi?ganti=1')
+            ->assertOk()
+            ->assertSee('Periksa email Anda')
+            ->assertSee('Jika email tersebut terdaftar, tautan atur ulang kata sandi telah dikirim ke:')
+            ->assertSee($mahasiswa->email)
+            ->assertSee('kirim ulang tautan')
+            ->assertDontSee('name="email"', false);
+    }
+
+    public function test_kirim_ulang_setelah_konfirmasi_kembali_ke_form_email_manual(): void
+    {
+        Notification::fake();
+
+        $mahasiswa = $this->buatMahasiswa();
+
+        $this->from('/lupa-kata-sandi?ganti=1')
             ->post('/lupa-kata-sandi', ['email' => $mahasiswa->email]);
 
-        $this->get('/lupa-kata-sandi')
+        $this->get('/lupa-kata-sandi?ganti=1')
             ->assertOk()
-            ->assertSee('Jika email terdaftar, tautan pemulihan telah dikirim.');
+            ->assertSee('href="'.route('password.request', ['ganti' => 1]).'"', false)
+            ->assertSee('kirim ulang tautan');
+    }
+
+    public function test_kegagalan_layanan_email_menampilkan_pesan_ramah(): void
+    {
+        $mahasiswa = $this->buatMahasiswa();
+
+        $broker = \Mockery::mock(PasswordBroker::class);
+        $broker->shouldReceive('sendResetLink')->once()->andThrow(new \RuntimeException('SMTP gagal'));
+        Password::shouldReceive('broker')->once()->with('mahasiswa')->andReturn($broker);
+
+        $this->from('/lupa-kata-sandi?ganti=1')
+            ->post('/lupa-kata-sandi', ['email' => $mahasiswa->email])
+            ->assertRedirect('/lupa-kata-sandi?ganti=1')
+            ->assertSessionHas('status', 'Tautan belum bisa dikirim karena layanan email sedang bermasalah. Coba lagi beberapa saat.');
+
+        $this->get('/lupa-kata-sandi?ganti=1')
+            ->assertOk()
+            ->assertSee('Tautan belum bisa dikirim karena layanan email sedang bermasalah.')
+            ->assertSee('name="email"', false);
     }
 
     public function test_halaman_reset_menampilkan_token_dan_email(): void

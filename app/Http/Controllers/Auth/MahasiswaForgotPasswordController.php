@@ -10,12 +10,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Throwable;
 
 class MahasiswaForgotPasswordController extends Controller
 {
-    private const PESAN_UMUM = 'Jika email terdaftar, tautan pemulihan telah dikirim. Periksa kotak masuk dan folder spam.';
-
     private const PESAN_DIBATASI = 'Permintaan tautan sebelumnya masih diproses. Tunggu sebentar sebelum mencoba lagi.';
+
+    private const PESAN_GAGAL = 'Tautan belum bisa dikirim karena layanan email sedang bermasalah. Coba lagi beberapa saat.';
 
     /**
      * Tampilkan halaman permintaan tautan lupa kata sandi.
@@ -25,10 +26,16 @@ class MahasiswaForgotPasswordController extends Controller
      */
     public function create(Request $request): View
     {
-        $akun = $request->boolean('ganti') ? null : AkunTerakhir::mahasiswa($request);
+        $manual = $request->boolean('ganti');
+        $akun = $manual ? null : AkunTerakhir::mahasiswa($request);
 
         return view('auth.forgot-password', [
             'akun' => $akun,
+            'terkirimKe' => $request->session()->get('reset_terkirim'),
+            'kirimUlangUrl' => route(
+                'password.request',
+                $akun ? [] : ['ganti' => 1],
+            ),
         ]);
     }
 
@@ -54,7 +61,7 @@ class MahasiswaForgotPasswordController extends Controller
             $email = Mahasiswa::where('npm', $validated['npm'])->value('email');
 
             if (! is_string($email) || trim($email) === '') {
-                return $tujuan->with('status', self::PESAN_UMUM);
+                return $tujuan->with('reset_terkirim', 'email terdaftar');
             }
         } else {
             $request->merge([
@@ -71,15 +78,22 @@ class MahasiswaForgotPasswordController extends Controller
             $email = $validated['email'];
         }
 
-        $status = Password::broker('mahasiswa')->sendResetLink([
-            'email' => $email,
-        ]);
+        try {
+            $status = Password::broker('mahasiswa')->sendResetLink([
+                'email' => $email,
+            ]);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return $tujuan->with('status', self::PESAN_GAGAL);
+        }
 
         if ($status === Password::RESET_THROTTLED) {
             return $tujuan->with('status', self::PESAN_DIBATASI);
         }
 
-        // Pesan yang sama untuk email terdaftar maupun tidak agar tidak membocorkan data akun.
-        return $tujuan->with('status', self::PESAN_UMUM);
+        // Halaman konfirmasi memakai pesan yang sama untuk email terdaftar maupun
+        // tidak, agar tidak membocorkan apakah suatu email memiliki akun.
+        return $tujuan->with('reset_terkirim', $email);
     }
 }

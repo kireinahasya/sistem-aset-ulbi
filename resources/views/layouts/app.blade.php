@@ -43,9 +43,6 @@
                     @if (request()->routeIs('borrowings.create')) aria-current="page" @endif>Peminjaman</a>
                 <span class="nav-divider" aria-hidden="true"></span>
                 @auth('mahasiswa')
-                    <span class="nav-user" title="NPM {{ auth('mahasiswa')->user()->npm }}">
-                        {{ auth('mahasiswa')->user()->nama_mahasiswa }}
-                    </span>
                     <form class="nav-logout" method="post" action="{{ route('logout') }}">
                         @csrf
                         <button class="btn btn-primary nav-cta" type="submit">Keluar</button>

@@ -55,7 +55,7 @@ class MahasiswaLoginTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Selamat datang, <strong>Alya</strong>', false)
-            ->assertSee('Alya Putri Ramadhani')
+            ->assertDontSee('Alya Putri Ramadhani')
             ->assertSee('Keluar');
     }
 
