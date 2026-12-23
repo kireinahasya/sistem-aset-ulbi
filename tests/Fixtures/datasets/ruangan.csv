@@ -1,0 +1,7 @@
+;;;;;;;;;;;;;;;;;
+x;Data Ruangan ULBI;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;;;;;;
+;id_ruangan;kode_ruangan;nama_ruangan;pengelola;gedung;lantai;jenis_tempat;lokasi;kapasitas_orang;fasilitas_bawaan;status_operasional;status_peminjaman;alasan_blacklist;status_data;perangkat_presentasi;status_data_fasilitas;foto_ruangan
+;1;R-TEST-101;Ruangan Uji 101;BAAK;Gedung Uji;1;ruang_kuliah;Gedung Uji / Lantai 1;30;"Kursi kuliah; AC; papan tulis; Infocus / proyektor";aktif;boleh_dipinjam;;DATA_UJI;infocus;CONTOH;;
+;2;R-TEST-102;Ruangan Uji 101;BAAK;Gedung Lain;2;ruang_kuliah;Gedung Lain / Lantai 2;"1.000";"Meja; AC; TV";aktif;boleh_dipinjam;;DATA_UJI;tv;CONTOH;;
+;3;R-TEST-201;Ruangan Uji 201;BAAK;Gedung Uji;2;gudang;Gedung Uji / Lantai 2;0;;aktif;diblacklist;CONTOH BLACKLIST: gudang;DATA_UJI;tidak_ada;CONTOH;;

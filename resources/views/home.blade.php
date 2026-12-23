@@ -7,6 +7,11 @@
         <section class="home-hero home-hero-bg home-hero-full" aria-labelledby="judul-halaman"
             style="background-image: url('{{ asset('assets/ulbi/gedung-ulbi.webp') }}');">
             <div class="home-hero-copy">
+                @auth('mahasiswa')
+                    <p class="home-welcome">
+                        Selamat datang, <strong>{{ auth('mahasiswa')->user()->namaPanggilan() }}</strong>
+                    </p>
+                @endauth
                 <span class="eyebrow" aria-label="Halo! tangan melambai">Halo! 👋</span>
                 <h1 id="judul-halaman">Cek ketersediaan ruang dan sarana</h1>
                 <p>

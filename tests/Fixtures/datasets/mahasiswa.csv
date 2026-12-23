@@ -1,0 +1,6 @@
+;;;;;;;;;;;;;;
+x;Data Mahasiswa ULBI;;;;;;;;;;;;;
+;;;;;;;;;;;;;;
+;id_mahasiswa;npm;nama_mahasiswa;email;program_studi;kode_prodi_npm_contoh;angkatan;status_mahasiswa;organisasi;status_data;school;jumlah_organisasi;kategori_keikutsertaan
+;1;613239001;Alya Uji;alya.uji@example.invalid;D3 Teknik Informatika;613;2023;aktif;;SINTETIS;School of Information Technology;0;Tidak mengikuti
+;2;613249002;Rizky Uji;rizky.uji@example.invalid;D4 Teknik Informatika;713;2024;aktif;HIMATIF;SINTETIS;School of Information Technology;2;2 organisasi
