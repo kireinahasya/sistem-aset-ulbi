@@ -44,6 +44,20 @@ class Mahasiswa extends Authenticatable
         ];
     }
 
+    /**
+     * Nama panggilan untuk sapaan: kata pertama dari nama lengkap.
+     */
+    public function namaPanggilan(): string
+    {
+        $nama = trim((string) preg_replace('/\s+/u', ' ', (string) $this->nama_mahasiswa));
+
+        if ($nama === '') {
+            return '';
+        }
+
+        return explode(' ', $nama, 2)[0];
+    }
+
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new ResetMahasiswaPassword($token));

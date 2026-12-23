@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Mahasiswa;
+use App\Support\AkunTerakhir;
 use App\Support\ProgramStudi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -100,6 +101,7 @@ class MahasiswaRegisterController extends Controller
 
         Auth::guard('mahasiswa')->login($existing);
         $request->session()->regenerate();
+        AkunTerakhir::simpan($existing->npm);
 
         return redirect()->route('home');
     }

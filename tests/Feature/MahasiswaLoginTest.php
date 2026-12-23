@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Mahasiswa;
+use App\Support\AkunTerakhir;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -45,15 +46,44 @@ class MahasiswaLoginTest extends TestCase
             'password' => 'rahasia123',
         ]);
 
-        $response->assertRedirect(route('home'));
+        $response->assertRedirect(route('home'))
+            ->assertCookie(AkunTerakhir::COOKIE, '613239001');
         $this->assertAuthenticatedAs($mahasiswa, 'mahasiswa');
         $this->assertGuest('web');
+        $this->assertSame('Alya', $mahasiswa->namaPanggilan());
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Selamat datang,')
+            ->assertSee('Selamat datang, <strong>Alya</strong>', false)
             ->assertSee('Alya Putri Ramadhani')
             ->assertSee('Keluar');
+    }
+
+    public function test_halaman_masuk_mengisi_npm_akun_terakhir_dari_perangkat(): void
+    {
+        $this->withCookie(AkunTerakhir::COOKIE, '613239001')
+            ->get('/masuk')
+            ->assertOk()
+            ->assertSee('value="613239001"', false);
+    }
+
+    public function test_isian_npm_yang_gagal_tidak_tertimpa_npm_akun_terakhir(): void
+    {
+        $this->buatMahasiswa();
+
+        $this->withCookie(AkunTerakhir::COOKIE, '613239001')
+            ->from('/masuk')
+            ->post('/masuk', [
+                'npm' => '613249002',
+                'password' => 'salah-terus',
+            ])
+            ->assertRedirect('/masuk');
+
+        $this->withCookie(AkunTerakhir::COOKIE, '613239001')
+            ->get('/masuk')
+            ->assertOk()
+            ->assertSee('value="613249002"', false)
+            ->assertDontSee('value="613239001"', false);
     }
 
     public function test_mahasiswa_bisa_memilih_ingat_saya(): void
@@ -167,7 +197,8 @@ class MahasiswaLoginTest extends TestCase
 
         $this->actingAs($mahasiswa, 'mahasiswa')
             ->post('/keluar')
-            ->assertRedirect(route('home'));
+            ->assertRedirect(route('home'))
+            ->assertCookie(AkunTerakhir::COOKIE, '613239001');
 
         $this->assertGuest('mahasiswa');
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Mahasiswa;
+use App\Support\AkunTerakhir;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -82,7 +83,9 @@ class MahasiswaRegistrationTest extends TestCase
             'email' => ' Alya.Asli@Example.com ',
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',
-        ])->assertRedirect(route('home'));
+        ])
+            ->assertRedirect(route('home'))
+            ->assertCookie(AkunTerakhir::COOKIE, '613239001');
 
         $this->assertDatabaseCount('mahasiswa', 1);
         $this->assertAuthenticated('mahasiswa');
@@ -105,7 +108,8 @@ class MahasiswaRegistrationTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Selamat datang,')
+            ->assertSee('Selamat datang, <strong>Alya</strong>', false)
+            ->assertDontSee('Selamat datang, <strong>Alya Putri Ramadhani</strong>', false)
             ->assertSee('Alya Putri Ramadhani')
             ->assertSee('Keluar');
     }

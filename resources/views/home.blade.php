@@ -6,7 +6,7 @@
     <div class="container-xl">
         @auth('mahasiswa')
             <p class="home-welcome">
-                Selamat datang, <strong>{{ auth('mahasiswa')->user()->nama_mahasiswa }}</strong>
+                Selamat datang, <strong>{{ auth('mahasiswa')->user()->namaPanggilan() }}</strong>
             </p>
         @endauth
 

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Mahasiswa;
 use App\Notifications\ResetMahasiswaPassword;
+use App\Support\AkunTerakhir;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -38,6 +39,83 @@ class MahasiswaPasswordResetTest extends TestCase
             ->assertSee('name="email"', false);
     }
 
+    public function test_dengan_akun_terakhir_halaman_lupa_kata_sandi_cukup_satu_tombol_kirim(): void
+    {
+        $this->buatMahasiswa();
+
+        $this->withCookie(AkunTerakhir::COOKIE, '613239001')
+            ->get('/lupa-kata-sandi')
+            ->assertOk()
+            ->assertSee('action="'.route('password.email').'"', false)
+            ->assertSee('name="npm" value="613239001"', false)
+            ->assertSee('alya@example.com')
+            ->assertSee('Kirim tautan ke email')
+            ->assertDontSee('name="email"', false)
+            ->assertDontSee('name="npm" type="text"', false);
+    }
+
+    public function test_tombol_kirim_ke_email_mengirim_notifikasi_ke_email_terdaftar(): void
+    {
+        Notification::fake();
+
+        $mahasiswa = $this->buatMahasiswa([
+            'email' => 'email.aktif.hasil.registrasi@example.com',
+        ]);
+
+        $this->withCookie(AkunTerakhir::COOKIE, '613239001')
+            ->from('/lupa-kata-sandi')
+            ->post('/lupa-kata-sandi', ['npm' => '613239001'])
+            ->assertRedirect('/lupa-kata-sandi')
+            ->assertSessionHas('status', 'Jika email terdaftar, tautan pemulihan telah dikirim. Periksa kotak masuk dan folder spam.');
+
+        $this->assertDatabaseHas('password_reset_tokens', ['email' => $mahasiswa->email]);
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'alya@example.com']);
+
+        Notification::assertSentTo(
+            $mahasiswa,
+            ResetMahasiswaPassword::class,
+            function (ResetMahasiswaPassword $notification) use ($mahasiswa) {
+                $stored = DB::table('password_reset_tokens')->where('email', $mahasiswa->email)->value('token');
+
+                return is_string($stored) && Hash::check($notification->token, $stored);
+            },
+        );
+    }
+
+    public function test_tautan_gunakan_email_lain_menampilkan_form_email_manual(): void
+    {
+        $this->buatMahasiswa();
+
+        $this->withCookie(AkunTerakhir::COOKIE, '613239001')
+            ->get('/lupa-kata-sandi?ganti=1')
+            ->assertOk()
+            ->assertSee('name="email"', false)
+            ->assertSee('Kirim tautan pemulihan')
+            ->assertDontSee('Kirim tautan ke email');
+    }
+
+    public function test_akun_terakhir_yang_tidak_dikenal_kembali_menampilkan_form_email(): void
+    {
+        $this->withCookie(AkunTerakhir::COOKIE, '999999999')
+            ->get('/lupa-kata-sandi')
+            ->assertOk()
+            ->assertSee('name="email"', false)
+            ->assertSee('Kirim tautan pemulihan')
+            ->assertDontSee('Kirim tautan ke email');
+    }
+
+    public function test_npm_pada_tombol_kirim_ke_email_tidak_valid_ditolak(): void
+    {
+        Notification::fake();
+
+        $this->from('/lupa-kata-sandi')
+            ->post('/lupa-kata-sandi', ['npm' => '123'])
+            ->assertRedirect('/lupa-kata-sandi')
+            ->assertSessionHasErrors('npm');
+
+        Notification::assertNothingSent();
+    }
+
     public function test_email_terdaftar_menerima_notifikasi_reset(): void
     {
         Notification::fake();
@@ -46,7 +124,7 @@ class MahasiswaPasswordResetTest extends TestCase
 
         $this->from('/lupa-kata-sandi')
             ->post('/lupa-kata-sandi', ['email' => ' ALYA@Example.com '])
-            ->assertRedirect('/lupa-kata-sandi')
+            ->assertRedirect('/lupa-kata-sandi?ganti=1')
             ->assertSessionHas('status', 'Jika email terdaftar, tautan pemulihan telah dikirim. Periksa kotak masuk dan folder spam.');
 
         $this->assertDatabaseHas('password_reset_tokens', ['email' => 'alya@example.com']);
@@ -68,7 +146,7 @@ class MahasiswaPasswordResetTest extends TestCase
 
         $this->from('/lupa-kata-sandi')
             ->post('/lupa-kata-sandi', ['email' => 'tidak.terdaftar@example.com'])
-            ->assertRedirect('/lupa-kata-sandi')
+            ->assertRedirect('/lupa-kata-sandi?ganti=1')
             ->assertSessionHas('status', 'Jika email terdaftar, tautan pemulihan telah dikirim. Periksa kotak masuk dan folder spam.');
 
         Notification::assertNothingSent();
@@ -87,7 +165,7 @@ class MahasiswaPasswordResetTest extends TestCase
 
         $this->from('/lupa-kata-sandi')
             ->post('/lupa-kata-sandi', ['email' => $mahasiswa->email])
-            ->assertRedirect('/lupa-kata-sandi')
+            ->assertRedirect('/lupa-kata-sandi?ganti=1')
             ->assertSessionHas('status', 'Permintaan tautan sebelumnya masih diproses. Tunggu sebentar sebelum mencoba lagi.');
 
         Notification::assertSentTimes(ResetMahasiswaPassword::class, 1);
@@ -259,7 +337,7 @@ class MahasiswaPasswordResetTest extends TestCase
 
         $this->from('/lupa-kata-sandi')
             ->post('/lupa-kata-sandi', ['email' => $mahasiswa->email])
-            ->assertRedirect('/lupa-kata-sandi');
+            ->assertRedirect('/lupa-kata-sandi?ganti=1');
 
         $messages = app('mailer')->getSymfonyTransport()->messages();
         $this->assertCount(1, $messages);

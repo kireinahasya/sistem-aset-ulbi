@@ -12,7 +12,7 @@
         <div>
             <label class="form-label" for="npm">NPM</label>
             <input class="form-control @error('npm') is-invalid @enderror" id="npm" name="npm" type="text"
-                value="{{ old('npm') }}" autocomplete="username" inputmode="numeric" pattern="\d{9}"
+                value="{{ old('npm', $npmTerakhir) }}" autocomplete="username" inputmode="numeric" pattern="\d{9}"
                 minlength="9" maxlength="9" placeholder="613239001" required
                 aria-describedby="npm-error" aria-invalid="@error('npm') true @else false @enderror">
             <span class="auth-error" id="npm-error" data-error-for="npm">@error('npm') {{ $message }} @enderror</span>
