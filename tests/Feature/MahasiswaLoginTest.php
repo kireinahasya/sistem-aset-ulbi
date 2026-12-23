@@ -51,6 +51,7 @@ class MahasiswaLoginTest extends TestCase
 
         $this->get('/')
             ->assertOk()
+            ->assertSee('Selamat datang,')
             ->assertSee('Alya Putri Ramadhani')
             ->assertSee('Keluar');
     }
@@ -174,6 +175,14 @@ class MahasiswaLoginTest extends TestCase
             ->assertOk()
             ->assertSee('Masuk')
             ->assertDontSee('Keluar');
+    }
+
+    public function test_beranda_tamu_tidak_menampilkan_sapaan(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Selamat datang,')
+            ->assertSee('Masuk');
     }
 
     public function test_tamu_yang_mencoba_keluar_diarahkan_ke_halaman_masuk(): void

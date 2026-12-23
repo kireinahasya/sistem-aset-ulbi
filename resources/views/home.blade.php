@@ -4,6 +4,12 @@
 
 @section('content')
     <div class="container-xl">
+        @auth('mahasiswa')
+            <p class="home-welcome">
+                Selamat datang, <strong>{{ auth('mahasiswa')->user()->nama_mahasiswa }}</strong>
+            </p>
+        @endauth
+
         <section class="hero row align-items-center gy-4 gx-lg-5" aria-labelledby="judul-halaman">
             <div class="col-lg-7">
                 <h1 id="judul-halaman">Cek ketersediaan ruang dan sarana</h1>

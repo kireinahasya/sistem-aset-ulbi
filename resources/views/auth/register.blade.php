@@ -12,13 +12,13 @@
                 <input class="form-control @error('npm') is-invalid @enderror" id="npm" name="npm" type="text"
                     value="{{ old('npm') }}" autocomplete="username" inputmode="numeric" pattern="\d{9}"
                     minlength="9" maxlength="9" placeholder="613239001" required
-                    aria-describedby="npm-error" aria-invalid="@error('npm') true @else false @enderror">
+                    aria-describedby="npm-error data-akademik-help" aria-invalid="@error('npm') true @else false @enderror">
                 <span class="auth-error" id="npm-error" data-error-for="npm">@error('npm') {{ $message }} @enderror</span>
             </div>
             <div>
                 <label class="form-label" for="program_studi">Program studi</label>
                 <select class="form-select @error('program_studi') is-invalid @enderror" id="program_studi"
-                    name="program_studi" required aria-describedby="program_studi-error"
+                    name="program_studi" required aria-describedby="program_studi-error data-akademik-help"
                     aria-invalid="@error('program_studi') true @else false @enderror">
                     <option value="">Pilih program studi</option>
                     @foreach ($programStudi as $nama)
@@ -28,13 +28,7 @@
                 <span class="auth-error" id="program_studi-error" data-error-for="program_studi">@error('program_studi') {{ $message }} @enderror</span>
             </div>
         </div>
-        <div>
-            <label class="form-label" for="nama_mahasiswa">Nama lengkap</label>
-            <input class="form-control @error('nama_mahasiswa') is-invalid @enderror" id="nama_mahasiswa"
-                name="nama_mahasiswa" value="{{ old('nama_mahasiswa') }}" autocomplete="name" required
-                aria-describedby="nama_mahasiswa-error" aria-invalid="@error('nama_mahasiswa') true @else false @enderror">
-            <span class="auth-error" id="nama_mahasiswa-error" data-error-for="nama_mahasiswa">@error('nama_mahasiswa') {{ $message }} @enderror</span>
-        </div>
+        <p class="auth-caption" id="data-akademik-help">NPM dan program studi harus sesuai data mahasiswa.</p>
         <div>
             <label class="form-label" for="email">Email aktif</label>
             <input class="form-control @error('email') is-invalid @enderror" id="email" name="email" type="email"

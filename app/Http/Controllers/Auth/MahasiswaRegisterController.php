@@ -26,14 +26,14 @@ class MahasiswaRegisterController extends Controller
     }
 
     /**
-     * Buat akun mahasiswa baru atau aktifkan akun hasil impor dataset
-     * yang belum memiliki kata sandi.
+     * Aktifkan akun hasil impor dataset yang belum memiliki kata sandi.
+     * NPM dan program studi wajib cocok dengan data dataset; nama tetap
+     * diambil dari dataset, sedangkan email dan kata sandi diisi user.
      */
     public function store(Request $request): RedirectResponse
     {
         $request->merge([
             'npm' => trim((string) $request->input('npm')),
-            'nama_mahasiswa' => trim((string) $request->input('nama_mahasiswa')),
             'email' => Str::lower(trim((string) $request->input('email'))),
         ]);
 
@@ -44,7 +44,6 @@ class MahasiswaRegisterController extends Controller
 
         $validator = Validator::make($request->all(), [
             'npm' => ['required', 'string', 'digits:9'],
-            'nama_mahasiswa' => ['required', 'string', 'max:255'],
             'program_studi' => ['required', 'string', Rule::in(ProgramStudi::names())],
             'email' => [
                 'required',
@@ -58,8 +57,6 @@ class MahasiswaRegisterController extends Controller
             'npm.required' => 'Isi NPM.',
             'npm.string' => 'NPM harus 9 digit angka.',
             'npm.digits' => 'NPM harus 9 digit angka.',
-            'nama_mahasiswa.required' => 'Isi nama lengkap.',
-            'nama_mahasiswa.max' => 'Nama lengkap maksimal 255 karakter.',
             'program_studi.required' => 'Pilih program studi.',
             'program_studi.in' => 'Program studi tidak dikenali.',
             'email.required' => 'Isi alamat email.',
@@ -71,54 +68,39 @@ class MahasiswaRegisterController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi belum sama.',
         ]);
 
-        $validator->after(function ($validator) use ($existing) {
-            if ($existing && $existing->password !== null) {
+        $validator->after(function ($validator) use ($existing, $request, $npm) {
+            if (preg_match('/^\d{9}$/', $npm) !== 1) {
+                return;
+            }
+
+            if (! $existing) {
+                $validator->errors()->add('npm', 'NPM tidak terdaftar di data mahasiswa.');
+
+                return;
+            }
+
+            if (! $validator->errors()->has('program_studi')
+                && $request->input('program_studi') !== $existing->program_studi) {
+                $validator->errors()->add('program_studi', 'Program studi tidak sesuai dengan data NPM.');
+            }
+
+            if ($existing->password !== null) {
                 $validator->errors()->add('npm', 'NPM sudah terdaftar. Silakan masuk.');
             }
         });
 
         $validated = $validator->validate();
 
-        $akun = [
-            'nama_mahasiswa' => $validated['nama_mahasiswa'],
-            'program_studi' => $validated['program_studi'],
+        // Nama dan data akademik tetap dari dataset; user hanya mengisi email dan kata sandi.
+        $existing->fill([
             'email' => $validated['email'],
             'password' => $validated['password'],
-        ];
+        ]);
+        $existing->save();
 
-        if ($existing) {
-            // Data impor belum punya kata sandi: pendaftaran mengaktifkan akun tersebut
-            // tanpa menimpa data akademik lain (organisasi, angkatan, status data).
-            $existing->fill(array_merge($akun, [
-                'kode_prodi' => ProgramStudi::kode($validated['program_studi']),
-                'angkatan' => $existing->angkatan ?? $this->angkatanDariNpm($validated['npm']),
-            ]));
-            $existing->save();
-            $mahasiswa = $existing;
-        } else {
-            $mahasiswa = Mahasiswa::create(array_merge($akun, [
-                'npm' => $validated['npm'],
-                'kode_prodi' => ProgramStudi::kode($validated['program_studi']),
-                'angkatan' => $this->angkatanDariNpm($validated['npm']),
-                'status_mahasiswa' => 'aktif',
-                'jumlah_organisasi' => 0,
-                'status_data' => 'registrasi_mandiri',
-            ]));
-        }
-
-        Auth::guard('mahasiswa')->login($mahasiswa);
+        Auth::guard('mahasiswa')->login($existing);
         $request->session()->regenerate();
 
         return redirect()->route('home');
-    }
-
-    /**
-     * Dua digit setelah kode prodi pada NPM adalah tahun angkatan.
-     */
-    private function angkatanDariNpm(string $npm): ?int
-    {
-        $tahun = 2000 + (int) substr($npm, 3, 2);
-
-        return $tahun <= (int) date('Y') + 1 ? $tahun : null;
     }
 }

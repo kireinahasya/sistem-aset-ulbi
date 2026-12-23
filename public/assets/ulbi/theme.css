@@ -101,6 +101,26 @@ a:focus-visible,
     outline-offset: 4px;
 }
 
+.home-welcome {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .4rem;
+    margin: 1.25rem 0 0;
+    padding: .8rem 1rem;
+    border: 1px solid #d5e2f3;
+    border-radius: .75rem;
+    background: #eef4fc;
+    color: #162756;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.home-welcome strong {
+    color: var(--ulbi-blue);
+    font-weight: 750;
+}
+
 .hero {
     padding-block: clamp(1.25rem, 3vw, 2.5rem);
 }
