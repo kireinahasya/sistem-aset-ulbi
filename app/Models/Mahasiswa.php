@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Notifications\ResetMahasiswaPassword;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
 #[Fillable([
     'npm',
@@ -23,8 +25,10 @@ use Illuminate\Database\Eloquent\Model;
     'email_verified_at',
 ])]
 #[Hidden(['password', 'remember_token'])]
-class Mahasiswa extends Model
+class Mahasiswa extends Authenticatable
 {
+    use Notifiable;
+
     protected $table = 'mahasiswa';
 
     /**
@@ -38,5 +42,10 @@ class Mahasiswa extends Model
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetMahasiswaPassword($token));
     }
 }

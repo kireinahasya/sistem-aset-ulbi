@@ -42,10 +42,20 @@
                 <a class="nav-link" href="{{ route('borrowings.create') }}"
                     @if (request()->routeIs('borrowings.create')) aria-current="page" @endif>Peminjaman</a>
                 <span class="nav-divider" aria-hidden="true"></span>
-                <a class="nav-link nav-link-strong" href="{{ route('login') }}"
-                    @if (request()->routeIs('login')) aria-current="page" @endif>Masuk</a>
-                <a class="btn btn-primary nav-cta" href="{{ route('register') }}"
-                    @if (request()->routeIs('register')) aria-current="page" @endif>Daftar</a>
+                @auth('mahasiswa')
+                    <span class="nav-user" title="NPM {{ auth('mahasiswa')->user()->npm }}">
+                        {{ auth('mahasiswa')->user()->nama_mahasiswa }}
+                    </span>
+                    <form class="nav-logout" method="post" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="btn btn-primary nav-cta" type="submit">Keluar</button>
+                    </form>
+                @else
+                    <a class="nav-link nav-link-strong" href="{{ route('login') }}"
+                        @if (request()->routeIs('login')) aria-current="page" @endif>Masuk</a>
+                    <a class="btn btn-primary nav-cta" href="{{ route('register') }}"
+                        @if (request()->routeIs('register')) aria-current="page" @endif>Daftar</a>
+                @endauth
             </nav>
         </div>
     </header>
