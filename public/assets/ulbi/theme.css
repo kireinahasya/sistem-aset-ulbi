@@ -121,12 +121,16 @@ a:focus-visible,
     font-weight: 750;
 }
 
-.home-hero-copy .home-welcome {
+.home-hero.home-hero-bg .home-hero-copy .home-welcome {
     width: fit-content;
     max-width: 100%;
     margin: 0 0 .7rem;
     padding: .55rem .9rem;
-    background: rgba(238, 244, 252, .92);
+    border-color: rgba(213, 226, 243, .9);
+    background: rgba(238, 244, 252, .94);
+    color: #162756;
+    font-weight: 600;
+    text-shadow: none;
 }
 
 .hero {
