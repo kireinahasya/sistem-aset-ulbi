@@ -1,8 +1,13 @@
 <?php
 
+use App\Http\Controllers\Auth\MahasiswaForgotPasswordController;
+use App\Http\Controllers\Auth\MahasiswaLoginController;
+use App\Http\Controllers\Auth\MahasiswaRegisterController;
+use App\Http\Controllers\Auth\MahasiswaResetPasswordController;
 use App\Http\Controllers\BorrowingController;
 use App\Http\Controllers\EquipmentCatalogController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MahasiswaProfileController;
 use App\Http\Controllers\RoomCatalogController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,10 +41,26 @@ $availabilityDemo = [
 ];
 
 Route::get('/', HomeController::class)->name('home');
-Route::view('/masuk', 'auth.login')->name('login');
-Route::view('/daftar', 'auth.register')->name('register');
-Route::view('/lupa-kata-sandi', 'auth.forgot-password')->name('password.request');
-Route::view('/reset-kata-sandi', 'auth.reset-password')->name('password.reset');
+
+Route::middleware('guest:mahasiswa')->group(function () {
+    Route::get('/masuk', [MahasiswaLoginController::class, 'create'])->name('login');
+    Route::post('/masuk', [MahasiswaLoginController::class, 'store'])->name('login.store');
+
+    Route::get('/daftar', [MahasiswaRegisterController::class, 'create'])->name('register');
+    Route::post('/daftar', [MahasiswaRegisterController::class, 'store'])->name('register.store');
+
+    Route::get('/lupa-kata-sandi', [MahasiswaForgotPasswordController::class, 'create'])->name('password.request');
+    Route::post('/lupa-kata-sandi', [MahasiswaForgotPasswordController::class, 'store'])->name('password.email');
+
+    Route::get('/reset-kata-sandi/{token}', [MahasiswaResetPasswordController::class, 'create'])->name('password.reset');
+    Route::post('/reset-kata-sandi', [MahasiswaResetPasswordController::class, 'store'])->name('password.update');
+});
+
+Route::middleware('auth:mahasiswa')->group(function () {
+    Route::get('/profil', [MahasiswaProfileController::class, 'show'])->name('profile.show');
+    Route::put('/profil/kata-sandi', [MahasiswaProfileController::class, 'updatePassword'])->name('profile.password.update');
+    Route::post('/keluar', [MahasiswaLoginController::class, 'destroy'])->name('logout');
+});
 Route::get('/ruangan', [RoomCatalogController::class, 'index'])->name('rooms.index');
 Route::get('/ruangan/{room}', [RoomCatalogController::class, 'show'])->name('rooms.show');
 Route::get('/sarana', EquipmentCatalogController::class)->name('equipment.index');

@@ -1,0 +1,6 @@
+;;;;;;;;;;;;;;;;;;
+x;Data Logistik ULBI;;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;;;;;;;
+;id_logistik;kode_logistik;nama_logistik;kategori;satuan;isi_set;pengelola;lokasi_simpan;total;layak_pakai;rusak;dalam_perbaikan;minimum_contoh;sedang_dipinjam;siap_pinjam;tanggal_update;status_data
+;1;L-TEST-001;Mikrofon Uji;audio;unit;;Sarpras;Gudang Uji;12;10;1;1;4;4;6;2026-12-07;SINTETIS
+;2;L-TEST-002;Tiang Uji;upacara;set;"1 tiang; 1 tatakan";Sarpras;Gudang Uji;4;4;0;0;1;0;4;2026-12-07;SINTETIS
