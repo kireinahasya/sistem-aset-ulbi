@@ -12,7 +12,7 @@ class ImportDatasetCommand extends Command
      * @var string
      */
     protected $signature = 'dataset:import
-        {--path= : Folder atau file CSV dataset (default: storage/app/private/datasets)}
+        {--path= : Folder atau file CSV dataset (default: database/seeders/data)}
         {--only= : Hanya impor satu jenis: ruangan, logistik, atau mahasiswa}';
 
     /**
@@ -22,7 +22,7 @@ class ImportDatasetCommand extends Command
 
     public function handle(DatasetImporter $importer): int
     {
-        $path = $this->option('path') ?: storage_path('app/private/datasets');
+        $path = $this->option('path') ?: database_path('seeders/data');
         $only = $this->option('only') ?: null;
 
         if ($only !== null && ! in_array($only, DatasetImporter::KINDS, true)) {

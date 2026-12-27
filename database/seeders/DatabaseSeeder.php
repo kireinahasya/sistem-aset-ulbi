@@ -22,8 +22,6 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
-        if (is_dir(storage_path('app/private/datasets'))) {
-            $this->call(DatasetSeeder::class);
-        }
+        $this->call(DatasetSeeder::class);
     }
 }

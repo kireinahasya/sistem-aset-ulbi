@@ -9,12 +9,11 @@ use RuntimeException;
 class DatasetSeeder extends Seeder
 {
     /**
-     * Impor dataset CSV dari storage/app/private/datasets bila tersedia.
-     * File dataset tidak ikut di-commit, jadi seeder ini boleh dilewati.
+     * Impor dataset CSV dummy dari database/seeders/data.
      */
     public function run(DatasetImporter $importer): void
     {
-        $directory = storage_path('app/private/datasets');
+        $directory = database_path('seeders/data');
 
         try {
             $entries = $importer->importDirectory($directory);

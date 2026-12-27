@@ -103,6 +103,18 @@ php artisan migrate
 php artisan serve
 ```
 
+### Dataset contoh
+
+Folder `database/seeders/data/` berisi dataset dummy (sintetis) untuk ruangan, logistik, dan mahasiswa. Dataset ini ikut repositori agar semua perangkat memakai data yang sama.
+
+```sh
+php artisan migrate --seed          # migrasi database lalu impor seluruh dataset
+php artisan dataset:import          # impor ulang dataset tanpa reset database
+php artisan dataset:import --only=mahasiswa
+```
+
+Impor dataset aman dijalankan berulang. Akun mahasiswa yang sudah diaktifkan tidak ditimpa email atau kata sandinya.
+
 Jika proyek sudah tersiapkan, jalankan `php artisan serve` dari folder proyek, lalu buka alamat berikut.
 
 | Halaman | Alamat lokal |
