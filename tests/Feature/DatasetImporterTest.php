@@ -162,8 +162,10 @@ class DatasetImporterTest extends TestCase
     public function test_database_seeder_imports_public_datasets(): void
     {
         $this->seed();
+        $this->seed();
 
         $this->assertDatabaseHas('users', ['email' => 'test@example.com']);
+        $this->assertDatabaseCount('users', 1);
         $this->assertDatabaseCount('rooms', 107);
         $this->assertDatabaseCount('equipment', 35);
         $this->assertDatabaseCount('mahasiswa', 66);
