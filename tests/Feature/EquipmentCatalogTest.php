@@ -83,9 +83,35 @@ class EquipmentCatalogTest extends TestCase
     {
         app(DatasetImporter::class)->importEquipment(base_path('database/seeders/data/logistik.csv'));
 
-        $this->get('/sarana/l-sar-001')->assertOk()
+        $this->get('/sarana/l-sar-004')->assertOk()
             ->assertSeeText('Foto referensi, bukan dokumentasi inventaris ULBI.')
-            ->assertSeeText('wikidienst')
-            ->assertSee('assets/equipment/references/l-sar-001.webp', false);
+            ->assertSeeText('Morningfrost')
+            ->assertSee('assets/equipment/references/l-sar-004.webp', false);
+    }
+
+    public function test_supplied_photos_match_equipment_codes_without_claiming_a_verified_license(): void
+    {
+        app(DatasetImporter::class)->importEquipment(base_path('database/seeders/data/logistik.csv'));
+
+        $photos = [
+            'l-sar-001' => 'l-sar-001.webp',
+            'l-sar-002' => 'l-sar-002.jpg',
+            'l-sar-006' => 'l-sar-006.jpg',
+            'l-sar-007' => 'l-sar-007.jpg',
+            'l-sar-008' => 'l-sar-008.jpg',
+            'l-sar-009' => 'l-sar-009.webp',
+            'l-sar-010' => 'l-sar-010.jpg',
+            'l-sar-023' => 'l-sar-023.jpg',
+            'l-sar-032' => 'l-sar-032.jpg',
+        ];
+
+        foreach ($photos as $slug => $filename) {
+            $this->assertFileExists(public_path('assets/equipment/references/'.$filename));
+
+            $this->get('/sarana/'.$slug)->assertOk()
+                ->assertSeeText('Foto referensi, bukan dokumentasi inventaris ULBI.')
+                ->assertSeeText('Sumber asli dan izin penggunaan belum terverifikasi.')
+                ->assertSee('assets/equipment/references/'.$filename, false);
+        }
     }
 }
