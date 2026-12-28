@@ -132,6 +132,37 @@ class RoomCatalogTest extends TestCase
             ->assertDontSeeText('Sound system');
     }
 
+    public function test_database_room_takes_priority_when_its_slug_matches_a_demo_room(): void
+    {
+        $this->importRooms();
+
+        Room::create([
+            'kode_ruangan' => 'R-TEST-LEGACY',
+            'slug' => 'ruang-c',
+            'nama_ruangan' => 'Ruang C dari Dataset',
+            'kapasitas_orang' => 12,
+            'status_operasional' => 'aktif',
+            'status_peminjaman' => 'boleh_dipinjam',
+        ]);
+
+        $this->get('/ruangan/ruang-c')->assertOk()
+            ->assertSeeText('Ruang C dari Dataset')
+            ->assertSeeText('12 orang')
+            ->assertDontSeeText('24 orang');
+    }
+
+    public function test_room_detail_marks_room_catalog_navigation_as_current(): void
+    {
+        $this->importRooms();
+
+        $html = $this->get('/ruangan/r-test-101')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '~<a class="nav-link" href="'.preg_quote(route('rooms.index'), '~').'"\s+aria-current="page"\s*>Katalog ruangan</a>~',
+            $html,
+        );
+    }
+
     public function test_an_unknown_room_returns_not_found(): void
     {
         $this->get('/ruangan/tidak-ada')->assertNotFound();

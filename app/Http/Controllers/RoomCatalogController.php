@@ -78,15 +78,17 @@ final class RoomCatalogController extends Controller
 
     public function show(DemoRoomSchedule $schedule, RoomCatalog $catalog, string $room): View
     {
-        // Keep links from the existing calendar and search working until those pages use campus schedules.
-        $legacy = Arr::first($schedule->rooms(), fn (array $entry): bool => $entry['slug'] === $room);
-        if ($legacy !== null) {
-            return view('rooms.show', ['room' => $catalog->legacy($legacy)]);
+        if (Schema::hasTable('rooms')) {
+            $detail = Room::where('slug', $room)->first();
+            if ($detail !== null) {
+                return view('rooms.show', ['room' => $catalog->describe($detail)]);
+            }
         }
 
-        abort_unless(Schema::hasTable('rooms'), 404);
-        $detail = Room::where('slug', $room)->firstOrFail();
+        // Keep links from the existing calendar and search working until those pages use campus schedules.
+        $legacy = Arr::first($schedule->rooms(), fn (array $entry): bool => $entry['slug'] === $room);
+        abort_if($legacy === null, 404);
 
-        return view('rooms.show', ['room' => $catalog->describe($detail)]);
+        return view('rooms.show', ['room' => $catalog->legacy($legacy)]);
     }
 }
