@@ -76,7 +76,7 @@
                                     <span class="directory-status {{ $item['available'] > 0 ? 'is-allowed' : 'is-restricted' }}">{{ $item['available'] > 0 ? 'Ada stok' : 'Stok habis' }}</span>
                                 </div>
                                 <h3><a href="{{ route('equipment.show', $item['slug']) }}">{{ $item['name'] }}</a></h3>
-                                <p class="directory-location">{{ $item['category'] }} · {{ $item['manager'] }}</p>
+                                <p class="directory-location">{{ $item['category'] }} · {{ $item['manager'] ?: 'Pengelola belum tercatat' }}</p>
                                 <dl class="directory-card-meta equipment-card-stock">
                                     <div><dt>Siap pinjam</dt><dd>{{ number_format($item['available'], 0, ',', '.') }} {{ $item['unit'] }}</dd></div>
                                     <div><dt>Total inventaris</dt><dd>{{ number_format($item['stock'], 0, ',', '.') }} {{ $item['unit'] }}</dd></div>

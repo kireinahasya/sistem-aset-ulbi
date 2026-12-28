@@ -48,7 +48,7 @@ final class EquipmentCatalog
             'damaged' => $equipment->rusak,
             'repair' => $equipment->dalam_perbaikan,
             'borrowed' => $equipment->sedang_dipinjam,
-            'manager' => $equipment->pengelola ?? 'Belum tercatat',
+            'manager' => $equipment->pengelola,
             'location' => $equipment->lokasi_simpan,
             'updated' => $equipment->tanggal_update?->format('d/m/Y'),
             'unverified' => strtoupper($equipment->status_data ?? '') === 'SINTETIS',

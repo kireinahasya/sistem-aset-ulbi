@@ -67,10 +67,26 @@ class EquipmentCatalogTest extends TestCase
             ->assertSeeText('1 tatakan')
             ->assertSeeText('4 set')
             ->assertSeeText('07/12/2026')
+            ->assertSeeText('Unit yang sedang dipinjam termasuk dalam hitungan layak pakai')
             ->assertSeeText('Foto sarana belum tersedia')
+            ->assertSee('<span aria-current="page">Tiang Uji</span>', false)
             ->assertSeeText('Pilih sarana');
 
         $this->get('/sarana/unknown')->assertNotFound();
+    }
+
+    public function test_missing_manager_uses_explicit_fallback_copy(): void
+    {
+        $this->importEquipment();
+        Equipment::where('slug', 'l-test-001')->update(['pengelola' => null]);
+
+        $this->get('/sarana')->assertOk()
+            ->assertSeeText('Audio · Pengelola belum tercatat')
+            ->assertDontSeeText('Audio · Belum tercatat');
+
+        $this->get('/sarana/l-test-001')->assertOk()
+            ->assertSeeText('Audio · Pengelola belum tercatat')
+            ->assertDontSeeText('Dikelola Belum tercatat');
     }
 
     public function test_unavailable_items_cannot_be_selected(): void
@@ -114,6 +130,7 @@ class EquipmentCatalogTest extends TestCase
             ->assertSeeText('Foto referensi, bukan dokumentasi inventaris ULBI.')
             ->assertSeeText('Morningfrost')
             ->assertSee('assets/equipment/references/l-sar-004.webp', false)
+            ->assertSee('data-equipment-credit', false)
             ->assertSee('loading="eager"', false);
     }
 

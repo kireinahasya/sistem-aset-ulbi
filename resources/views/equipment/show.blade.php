@@ -12,13 +12,13 @@
         <nav class="directory-breadcrumb" aria-label="Navigasi katalog">
             <a href="{{ route('equipment.index') }}">Sarana tambahan</a>
             <span aria-hidden="true">/</span>
-            <span>{{ $item['name'] }}</span>
+            <span aria-current="page">{{ $item['name'] }}</span>
         </nav>
         <header class="directory-detail-heading">
             <div>
                 <p class="directory-code">{{ $item['code'] }}</p>
                 <h1>{{ $item['name'] }}</h1>
-                <p>{{ $item['category'] }} · Dikelola {{ $item['manager'] }}</p>
+                <p>{{ $item['category'] }} · {{ $item['manager'] ? 'Dikelola '.$item['manager'] : 'Pengelola belum tercatat' }}</p>
             </div>
             <span class="directory-status {{ $item['available'] > 0 ? 'is-allowed' : 'is-restricted' }}">{{ $item['available'] > 0 ? 'Ada stok' : 'Stok habis' }}</span>
         </header>
@@ -27,7 +27,7 @@
                 <figure class="directory-gallery equipment-gallery m-0">
                     @include('equipment.partials.photo', ['item' => $item, 'eager' => true])
                     @if ($item['photo'] && $item['photo']['kind'] === 'reference')
-                        <figcaption class="equipment-credit">
+                        <figcaption class="equipment-credit" data-equipment-credit>
                             Foto referensi, bukan dokumentasi inventaris ULBI.
                             @if (($item['photo']['origin'] ?? null) === 'provided')
                                 <span>Foto referensi pilihan proyek. Sumber asli dan izin penggunaan belum terverifikasi.</span>
@@ -36,7 +36,7 @@
                             @endif
                         </figcaption>
                     @elseif ($item['photo'])
-                        <figcaption class="equipment-credit">Dokumentasi sarana ULBI</figcaption>
+                        <figcaption class="equipment-credit" data-equipment-credit>Dokumentasi sarana ULBI</figcaption>
                     @endif
                 </figure>
                 <section class="directory-panel">
@@ -48,6 +48,7 @@
                         <div><dt>Rusak</dt><dd>{{ number_format($item['damaged'], 0, ',', '.') }} <small>{{ $item['unit'] }}</small></dd></div>
                         <div><dt>Dalam perbaikan</dt><dd>{{ number_format($item['repair'], 0, ',', '.') }} <small>{{ $item['unit'] }}</small></dd></div>
                     </dl>
+                    <p class="equipment-stock-hint">Unit yang sedang dipinjam termasuk dalam hitungan layak pakai; siap pinjam adalah unit layak pakai yang tersedia.</p>
                     @if ($item['contents'])
                         <h3 class="equipment-section-title">Isi setiap set</h3>
                         <ul class="directory-facility-grid list-unstyled mb-0">
@@ -64,11 +65,11 @@
                     <h2>Informasi peminjaman</h2>
                     <dl class="directory-detail-meta">
                         <div><dt>Siap pinjam (tercatat)</dt><dd>{{ number_format($item['available'], 0, ',', '.') }} {{ $item['unit'] }}</dd></div>
-                        <div><dt>Pengelola</dt><dd>{{ $item['manager'] }}</dd></div>
+                        <div><dt>Pengelola</dt><dd>{{ $item['manager'] ?: 'Belum tercatat' }}</dd></div>
                         <div><dt>Satuan peminjaman</dt><dd>{{ ucfirst($item['unit']) }}</dd></div>
                         <div><dt>Pembaruan stok</dt><dd>{{ $item['updated'] ?? 'Belum tercatat' }}</dd></div>
                     </dl>
-                    <p class="directory-muted">@if ($item['unverified']) Data inventaris belum diverifikasi oleh Sarpras. @endif Stok pada tanggal penggunaan masih perlu dikonfirmasi oleh Sarpras.</p>
+                    <p class="directory-muted">@if ($item['unverified']) Data inventaris belum diverifikasi. @endif Stok pada tanggal penggunaan perlu dikonfirmasi kepada Sarpras.</p>
                     @if ($item['available'] > 0)
                         <form method="get" action="{{ route('borrowings.create') }}#aset-peminjaman">
                             <input type="hidden" name="sarana" value="{{ $item['slug'] }}">
