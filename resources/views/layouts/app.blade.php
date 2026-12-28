@@ -6,6 +6,7 @@
     <title>@yield('title', 'Sistem Aset ULBI')</title>
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/ulbi/theme.css') }}">
+    @stack('styles')
 </head>
 <body>
     <a class="skip-link" href="#konten">Lewati ke konten</a>

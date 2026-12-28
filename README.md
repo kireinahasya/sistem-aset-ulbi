@@ -41,7 +41,7 @@ Peminjam dapat mengajukan ruangan dan/atau sarana tambahan sesuai waktu serta ju
 | Beranda | Informasi aplikasi dan akses pencarian ruang | Tersedia dengan data contoh |
 | Kalender | Pilih tanggal dan lihat slot kosong ruangan | Tersedia dengan data contoh |
 | Rekomendasi | Cari berdasarkan waktu, kapasitas, dan fasilitas, lalu urutkan dengan Best-Fit | Tersedia dengan data contoh |
-| Katalog ruangan | Lihat kapasitas dan buka detail fasilitas bawaan | Tersedia dengan data contoh |
+| Katalog ruangan | Filter gedung, lantai, pengelola, kapasitas, fasilitas dan status; detail dan galeri foto | Membaca dataset ruangan di database; jadwal sebenarnya belum terhubung |
 | Contoh keadaan khusus | Jadwal bentrok, stok kurang, validasi pencarian, dan hasil pencarian kosong | Tersedia dengan data contoh |
 | Akun | Registrasi Peminjam, login Peminjam/Admin, dan pemulihan kata sandi | Tampilan dan validasi browser tersedia. Formulir menampilkan status layanan belum tersedia setelah isian valid. Autentikasi, penyimpanan akun, dan pengiriman email direncanakan. |
 | Katalog sarana | Lihat jenis sarana, stok, kondisi, dan pilih sarana untuk formulir peminjaman | Tersedia dengan data contoh |
@@ -126,7 +126,7 @@ Jika proyek sudah tersiapkan, jalankan `php artisan serve` dari folder proyek, l
 | Katalog ruangan | http://127.0.0.1:8000/ruangan |
 | Katalog sarana | http://127.0.0.1:8000/sarana |
 | Formulir peminjaman | http://127.0.0.1:8000/peminjaman/baru |
-| Contoh detail Ruang D | http://127.0.0.1:8000/ruangan/ruang-d |
+| Contoh detail Ruangan 101 | http://127.0.0.1:8000/ruangan/r-vok-101 |
 | Contoh bentrok jadwal dan stok kurang | http://127.0.0.1:8000/jadwal-stok |
 
 Untuk mencoba rekomendasi, pilih **17 November 2026**, pukul **11.00–12.00 WIB**, untuk **35 peserta**, dengan fasilitas **AC dan proyektor**. Ruang A muncul pertama dengan sisa kapasitas 5 kursi.
@@ -138,6 +138,10 @@ Dari detail ruangan, klik **Pinjam ruangan dan sarana**. Dari katalog sarana, kl
 Klik **Periksa pengajuan** untuk memeriksa kelengkapan isian, kapasitas, bentrok jadwal ruang, stok sarana, serta format dan ukuran PDF. Dokumen bersifat opsional dan dibatasi 5 MB pada antarmuka. Ketentuan ini masih dapat disesuaikan dengan prosedur Logistik ULBI.
 
 Ringkasan dapat dibuka dan diperbaiki melalui **Ubah isian**. Tautan **Masuk untuk mengirim** membuka halaman login. Formulir saat ini memproses isian serta metadata lampiran di browser. Penyimpanan dan pengiriman pengajuan, pengunggahan lampiran ke server, serta pemeriksaan stok sarana berdasarkan transaksi per waktu akan diterapkan pada tahap backend. Stok sarana memakai jumlah tersedia contoh yang tetap.
+
+## Katalog dan foto ruangan
+
+Lihat [panduan katalog dan galeri foto](docs/katalog-ruangan.md) untuk cara impor dataset ruangan dan menambahkan foto asli per ruang. Jadwal kalender beranda masih menggunakan data contoh.
 
 ## Dokumentasi rancangan
 
