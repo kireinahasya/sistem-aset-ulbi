@@ -56,9 +56,11 @@
 
         @if ($equipment->isEmpty())
             <section class="directory-empty">
-                <h3>Tidak ada sarana yang ditemukan.</h3>
-                <p>Ubah pencarian atau filter untuk melihat daftar sarana.</p>
-                <a href="{{ route('equipment.index') }}" class="btn btn-outline-primary">Lihat semua sarana</a>
+                <h3>{{ $hasEquipment ? 'Tidak ada sarana yang cocok.' : 'Data sarana belum tersedia.' }}</h3>
+                <p>{{ $hasEquipment ? 'Ubah kata pencarian atau pilihan filter untuk melihat sarana lain.' : 'Hubungi pengelola untuk informasi sarana terbaru.' }}</p>
+                @if ($hasEquipment)
+                    <a href="{{ route('equipment.index') }}" class="btn btn-outline-primary">Lihat semua sarana</a>
+                @endif
             </section>
         @else
             <ul class="directory-grid list-unstyled">

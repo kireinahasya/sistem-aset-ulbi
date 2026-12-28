@@ -31,7 +31,28 @@ class EquipmentCatalogTest extends TestCase
             ->assertDontSeeText('Tiang Uji');
 
         $this->get('/sarana?q=tiang&jumlah=5')->assertOk()
-            ->assertSeeText('Tidak ada sarana yang ditemukan.');
+            ->assertSeeText('Tidak ada sarana yang cocok.')
+            ->assertSeeText('Lihat semua sarana');
+    }
+
+    public function test_empty_catalog_explains_when_no_equipment_data_exists(): void
+    {
+        $this->get('/sarana')->assertOk()
+            ->assertSeeText('Data sarana belum tersedia.')
+            ->assertDontSeeText('Tidak ada sarana yang cocok.')
+            ->assertDontSeeText('Lihat semua sarana');
+    }
+
+    public function test_equipment_detail_marks_equipment_catalog_navigation_as_current(): void
+    {
+        $this->importEquipment();
+
+        $html = $this->get('/sarana/l-test-001')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '~<a class="nav-link" href="'.preg_quote(route('equipment.index'), '~').'"\s+aria-current="page"\s*>Sarana tambahan</a>~',
+            $html,
+        );
     }
 
     public function test_details_preserve_set_components_and_recorded_stock(): void

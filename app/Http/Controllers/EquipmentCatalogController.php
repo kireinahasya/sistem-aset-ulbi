@@ -59,7 +59,12 @@ final class EquipmentCatalogController extends Controller
         $equipment = $query->orderBy('nama_logistik')->orderBy('kode_logistik')->paginate(12)->withQueryString()
             ->through(fn (Equipment $item): array => $catalog->describe($item));
 
-        return view('equipment.index', compact('equipment', 'filters', 'categories'));
+        return view('equipment.index', [
+            'equipment' => $equipment,
+            'filters' => $filters,
+            'categories' => $categories,
+            'hasEquipment' => Equipment::query()->exists(),
+        ]);
     }
 
     public function show(Equipment $equipment, EquipmentCatalog $catalog): View
