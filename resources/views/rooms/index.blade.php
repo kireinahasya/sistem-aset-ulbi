@@ -13,7 +13,7 @@
             <p>Temukan ruang kegiatan dan ruang perkuliahan berdasarkan lokasi, kapasitas, serta fasilitas bawaan. Status peminjaman berbeda dari ketersediaan jadwal.</p>
         </header>
 
-        <form class="directory-filters" method="get" action="{{ route('rooms.index') }}">
+        <form class="directory-filters" method="get" action="{{ route('rooms.index') }}" role="search" aria-label="Filter katalog ruangan">
             <div class="directory-search">
                 <label for="room-search">Cari ruangan</label>
                 <input class="form-control" id="room-search" name="q" value="{{ $filters['q'] }}" maxlength="150"
@@ -47,7 +47,7 @@
                 </select>
             </div>
             <div>
-                <label for="room-capacity">Minimal peserta</label>
+                <label for="room-capacity">Kapasitas minimal</label>
                 <input class="form-control" id="room-capacity" type="number" min="1" max="65535" name="kapasitas"
                     value="{{ $filters['kapasitas'] }}" placeholder="Contoh: 35">
             </div>
@@ -80,6 +80,9 @@
                 <span>Menampilkan {{ $rooms->firstItem() }}–{{ $rooms->lastItem() }} dari {{ $rooms->total() }}</span>
             @endif
         </div>
+        @if ($hasRooms)
+            <p class="directory-data-note">Status peminjaman dan fasilitas mengikuti data yang tercatat dan perlu dikonfirmasi kepada pengelola.</p>
+        @endif
 
         @if ($rooms->isEmpty())
             <section class="directory-empty">
@@ -129,11 +132,11 @@
                     @if ($rooms->onFirstPage())
                         <span class="directory-page-disabled">Sebelumnya</span>
                     @else
-                        <a href="{{ $rooms->previousPageUrl() }}">← Sebelumnya</a>
+                        <a href="{{ $rooms->previousPageUrl() }}"><span aria-hidden="true">←</span> Sebelumnya</a>
                     @endif
                     <span>Halaman {{ $rooms->currentPage() }} dari {{ $rooms->lastPage() }}</span>
                     @if ($rooms->hasMorePages())
-                        <a href="{{ $rooms->nextPageUrl() }}">Berikutnya →</a>
+                        <a href="{{ $rooms->nextPageUrl() }}">Berikutnya <span aria-hidden="true">→</span></a>
                     @else
                         <span class="directory-page-disabled">Berikutnya</span>
                     @endif

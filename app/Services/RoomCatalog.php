@@ -22,7 +22,10 @@ final class RoomCatalog
 
     public function describe(Room $room): array
     {
-        $facilities = array_values(array_filter(array_map('trim', explode(';', $room->fasilitas_bawaan ?? ''))));
+        $facilities = array_values(array_filter(array_map(
+            fn (string $facility): string => ucfirst(trim($facility)),
+            explode(';', $room->fasilitas_bawaan ?? ''),
+        )));
         $highlights = array_values(array_intersect_key(self::FACILITIES, array_flip($room->fasilitas ?? [])));
         $photos = $this->photos($room);
 

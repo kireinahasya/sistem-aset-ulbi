@@ -22,7 +22,9 @@ class RoomCatalogTest extends TestCase
         $this->importRooms();
 
         $catalog = $this->get('/ruangan')->assertOk()
-            ->assertSeeText('3 ruangan ditemukan');
+            ->assertSeeText('3 ruangan ditemukan')
+            ->assertSeeText('Kapasitas minimal')
+            ->assertSeeText('perlu dikonfirmasi kepada pengelola');
 
         foreach (['r-test-101', 'r-test-102', 'r-test-201'] as $slug) {
             $catalog->assertSee('href="'.route('rooms.show', $slug).'"', false);
@@ -70,6 +72,8 @@ class RoomCatalogTest extends TestCase
         $this->get('/ruangan/r-test-101')->assertOk()
             ->assertSeeText('30 orang')
             ->assertSeeText('Gedung Uji')
+            ->assertSeeText('Papan tulis')
+            ->assertDontSeeText('papan tulis')
             ->assertSeeText('Infocus / proyektor')
             ->assertSeeText('Foto ruangan belum tersedia')
             ->assertSeeText('Jadwal ruangan ini belum tercatat.');
@@ -100,7 +104,8 @@ class RoomCatalogTest extends TestCase
         $this->get('/ruangan/r-test-101')->assertOk()
             ->assertViewHas('room', fn (array $room): bool => count($room['photos']) === 1
                 && str_ends_with($room['photos'][0], '/ruangan/foto-uji.jpg'))
-            ->assertSeeText('Buka foto ukuran penuh');
+            ->assertSeeText('Buka foto ukuran penuh')
+            ->assertSee('loading="eager"', false);
 
         Room::where('slug', 'r-test-101')->update(['foto_ruangan' => '../foto-uji.jpg']);
 
