@@ -3,14 +3,13 @@
 .equipment-filter-actions { grid-column: 1 / -1; justify-self: end; }
 .equipment-stock-note { font-size: .86rem; color: var(--directory-muted); margin-bottom: 1.15rem; }
 .equipment-photo { background: #f3f5f8; }
-.equipment-photo > img { object-fit: contain; background: #f3f5f8; padding: .65rem; }
+.equipment-photo > img, .equipment-gallery .equipment-photo > img { object-fit: cover; object-position: center; }
 .equipment-photo-label { position: absolute; bottom: .55rem; left: .55rem; background: #fff; color: #46556a; font-size: .72rem; padding: .26rem .55rem; border-radius: 4px; box-shadow: 0 1px 6px #0002; }
 .equipment-photo [hidden] { display: none !important; }
 .equipment-card-stock dd { font-size: 1.15rem; }
 .equipment-card-stock > div:first-child dd { color: var(--ulbi-blue); }
 .equipment-set-note { color: var(--directory-muted); font-size: .82rem; margin-bottom: .65rem; line-height: 1.45; }
 .equipment-gallery .equipment-photo { aspect-ratio: 4 / 3; }
-.equipment-gallery .equipment-photo > img { background: #f3f5f8; padding: 1rem; }
 .equipment-credit { font-size: .82rem; color: var(--directory-muted); line-height: 1.6; padding: .85rem 1rem; overflow-wrap: anywhere; }
 .equipment-credit span { display: block; }
 .equipment-credit a { color: var(--ulbi-blue); text-underline-offset: 2px; }
