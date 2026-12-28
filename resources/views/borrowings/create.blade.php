@@ -34,25 +34,30 @@
 
                     <fieldset class="booking-section">
                         <legend>Sarana tambahan</legend>
-                        <p class="asset-detail mb-2">Tambahkan perlengkapan untuk kegiatan di ruangan pilihan Anda. Semua sarana akan digabungkan dalam pengajuan ini.</p>
+                        <p class="asset-detail mb-2">Tambahkan perlengkapan untuk kegiatan Anda. Semua sarana akan digabungkan dalam pengajuan ini. Jumlah berdasarkan stok tercatat, bukan jaminan tersedia pada tanggal penggunaan.</p>
                         <div class="equipment-quantities">
-                            @foreach ($equipment as $item)
+                            @forelse ($equipment as $item)
                                 <div class="equipment-quantity">
                                     <div>
                                         <label class="form-label" for="sarana-{{ $item['slug'] }}">{{ $item['name'] }}</label>
-                                        <p class="asset-detail">{{ $item['available'] }} {{ $item['unit'] }} tersedia</p>
+                                        <p class="asset-detail">{{ $item['available'] }} {{ $item['unit'] }} siap pinjam (tercatat)</p>
+                                        @if ($item['contents'])
+                                            <p class="asset-detail">Per set: {{ implode(', ', $item['contents']) }}</p>
+                                        @endif
                                     </div>
                                     <div>
                                         <input class="form-control" id="sarana-{{ $item['slug'] }}" name="sarana[{{ $item['slug'] }}]"
                                             type="number" min="0" max="{{ $item['available'] }}" step="1"
                                             data-equipment data-label="{{ $item['name'] }}" data-unit="{{ $item['unit'] }}"
                                             aria-describedby="error-sarana-{{ $item['slug'] }}"
-                                            value="{{ ($initial['sarana'] ?? '') === $item['slug'] && $item['available'] > 0 ? 1 : 0 }}"
+                                            value="{{ ($initial['sarana'] ?? '') === $item['slug'] && $item['available'] > 0 ? min($item['available'], max(1, (int) ($initial['jumlah_sarana'] ?? 1))) : 0 }}"
                                             @disabled($item['available'] === 0)>
                                         <span class="auth-error" id="error-sarana-{{ $item['slug'] }}"></span>
                                     </div>
                                 </div>
-                            @endforeach
+                            @empty
+                                <p class="asset-detail">Data sarana belum tersedia.</p>
+                            @endforelse
                         </div>
                     </fieldset>
 
@@ -142,7 +147,7 @@
                     <h2 id="review-title">Ringkasan pengajuan</h2>
                     <p class="asset-detail">Ruangan dan seluruh sarana di bawah ini tercakup dalam satu pengajuan dengan jadwal yang sama.</p>
                     <dl class="review-values" id="review-values"></dl>
-                    <p class="booking-review-notice">Masuk ke akun untuk melanjutkan pengiriman pengajuan kepada Admin Logistik.</p>
+                    <p class="booking-review-notice">Masuk ke akun untuk melanjutkan pengajuan. Stok pada tanggal penggunaan memerlukan konfirmasi Sarpras.</p>
                     <div class="booking-actions">
                         <button class="btn btn-outline-primary booking-button" type="button" id="edit-booking">Ubah isian</button>
                         <a class="btn btn-primary booking-button" href="{{ route('login') }}">Masuk untuk mengirim</a>

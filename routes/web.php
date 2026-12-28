@@ -63,6 +63,7 @@ Route::middleware('auth:mahasiswa')->group(function () {
 });
 Route::get('/ruangan', [RoomCatalogController::class, 'index'])->name('rooms.index');
 Route::get('/ruangan/{room}', [RoomCatalogController::class, 'show'])->name('rooms.show');
-Route::get('/sarana', EquipmentCatalogController::class)->name('equipment.index');
+Route::get('/sarana', [EquipmentCatalogController::class, 'index'])->name('equipment.index');
+Route::get('/sarana/{equipment:slug}', [EquipmentCatalogController::class, 'show'])->name('equipment.show');
 Route::get('/peminjaman/baru', [BorrowingController::class, 'create'])->name('borrowings.create');
 Route::view('/jadwal-stok', 'availability', $availabilityDemo)->name('availability');

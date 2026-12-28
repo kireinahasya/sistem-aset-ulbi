@@ -55,7 +55,7 @@
             } else if (field.type === 'number' && (field.validity.stepMismatch || field.validity.rangeUnderflow)) {
                 showError(field, 'Masukkan jumlah dalam bilangan bulat sesuai batas minimum.');
             } else if (field.hasAttribute('data-equipment') && field.validity.rangeOverflow) {
-                showError(field, 'Stok tidak cukup. Tersedia ' + field.max + ' ' + field.dataset.unit + '.');
+                showError(field, 'Stok tidak cukup. Stok tercatat ' + field.max + ' ' + field.dataset.unit + '.');
             }
         }
 

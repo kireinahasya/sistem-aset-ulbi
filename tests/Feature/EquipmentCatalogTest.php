@@ -1,0 +1,91 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Equipment;
+use App\Services\DatasetImporter;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class EquipmentCatalogTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function importEquipment(): void
+    {
+        app(DatasetImporter::class)->importEquipment(base_path('tests/Fixtures/datasets/logistik.csv'));
+    }
+
+    public function test_catalog_reads_database_and_filters_by_category_and_quantity(): void
+    {
+        $this->importEquipment();
+
+        $this->get('/sarana')->assertOk()
+            ->assertSeeText('2 sarana ditemukan')
+            ->assertSeeText('Mikrofon Uji')
+            ->assertSeeText('Tiang Uji');
+
+        $this->get('/sarana?kategori=audio&jumlah=5')->assertOk()
+            ->assertSeeText('Mikrofon Uji')
+            ->assertDontSeeText('Tiang Uji');
+
+        $this->get('/sarana?q=tiang&jumlah=5')->assertOk()
+            ->assertSeeText('Tidak ada sarana yang ditemukan.');
+    }
+
+    public function test_details_preserve_set_components_and_recorded_stock(): void
+    {
+        $this->importEquipment();
+
+        $this->get('/sarana/l-test-002')->assertOk()
+            ->assertSeeText('Isi setiap set')
+            ->assertSeeText('1 tiang')
+            ->assertSeeText('1 tatakan')
+            ->assertSeeText('4 set')
+            ->assertSeeText('07/12/2026')
+            ->assertSeeText('Foto sarana belum tersedia')
+            ->assertSeeText('Pilih sarana');
+
+        $this->get('/sarana/unknown')->assertNotFound();
+    }
+
+    public function test_unavailable_items_cannot_be_selected(): void
+    {
+        $this->importEquipment();
+        Equipment::where('slug', 'l-test-001')->update(['siap_pinjam' => 0]);
+
+        $this->get('/sarana?status=habis')->assertOk()
+            ->assertSeeText('Mikrofon Uji')
+            ->assertDontSeeText('Tiang Uji');
+
+        $this->get('/sarana/l-test-001')->assertOk()
+            ->assertSeeText('Stok habis')
+            ->assertDontSeeText('Pilih sarana');
+    }
+
+    public function test_selected_equipment_and_quantity_are_carried_to_borrowing_form(): void
+    {
+        $this->importEquipment();
+
+        $this->get('/peminjaman/baru?sarana=l-test-002&jumlah_sarana=3')->assertOk()
+            ->assertViewHas('equipment', fn (array $items): bool => collect($items)->contains(
+                fn (array $item): bool => $item['slug'] === 'l-test-002' && $item['available'] === 4
+            ))
+            ->assertSee('id="sarana-l-test-002"', false)
+            ->assertSee('value="3"', false)
+            ->assertSeeText('1 tiang, 1 tatakan');
+
+        $this->get('/peminjaman/baru?sarana=l-test-002&jumlah_sarana=99')->assertOk()
+            ->assertSee('value="4"', false);
+    }
+
+    public function test_reference_photo_is_local_and_attributed(): void
+    {
+        app(DatasetImporter::class)->importEquipment(base_path('database/seeders/data/logistik.csv'));
+
+        $this->get('/sarana/l-sar-001')->assertOk()
+            ->assertSeeText('Foto referensi, bukan dokumentasi inventaris ULBI.')
+            ->assertSeeText('wikidienst')
+            ->assertSee('assets/equipment/references/l-sar-001.webp', false);
+    }
+}
