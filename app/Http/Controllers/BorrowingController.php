@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Room;
-use App\Services\EquipmentCatalog;
 use App\Services\DemoRoomSchedule;
+use App\Services\EquipmentCatalog;
 use App\Services\RoomCatalog;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;

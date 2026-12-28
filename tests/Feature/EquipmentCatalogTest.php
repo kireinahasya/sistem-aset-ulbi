@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Equipment;
 use App\Services\DatasetImporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class EquipmentCatalogTest extends TestCase
@@ -87,6 +88,56 @@ class EquipmentCatalogTest extends TestCase
             ->assertSeeText('Foto referensi, bukan dokumentasi inventaris ULBI.')
             ->assertSeeText('Morningfrost')
             ->assertSee('assets/equipment/references/l-sar-004.webp', false);
+    }
+
+    public function test_every_reference_photo_mapping_has_a_file_and_matching_provenance_metadata(): void
+    {
+        $photos = config('equipment-photos');
+
+        $this->assertIsArray($photos);
+        $this->assertNotEmpty($photos);
+
+        foreach ($photos as $code => $photo) {
+            $this->assertMatchesRegularExpression('/^L-SAR-\d{3}$/', $code);
+            $this->assertArrayHasKey('path', $photo, $code);
+            $this->assertArrayHasKey('title', $photo, $code);
+            $this->assertNotSame('', $photo['title'], $code);
+            $this->assertFileExists(public_path($photo['path']), "Foto referensi {$code} tidak ditemukan.");
+
+            if (($photo['origin'] ?? null) === 'provided') {
+                $this->assertArrayNotHasKey('license', $photo, "Foto provided {$code} tidak boleh diklaim berlisensi.");
+                $this->assertArrayNotHasKey('license_url', $photo, "Foto provided {$code} tidak boleh diklaim berlisensi.");
+            } else {
+                foreach (['author', 'license', 'license_url', 'source'] as $field) {
+                    $this->assertNotEmpty($photo[$field] ?? null, "Metadata {$field} untuk {$code} belum lengkap.");
+                }
+
+                $this->assertStringStartsWith('https://commons.wikimedia.org/wiki/File:', $photo['source'], $code);
+                $this->assertStringStartsWith('https://creativecommons.org/', $photo['license_url'], $code);
+            }
+        }
+    }
+
+    public function test_inventory_photo_takes_priority_over_reference_photo(): void
+    {
+        app(DatasetImporter::class)->importEquipment(base_path('database/seeders/data/logistik.csv'));
+
+        $directory = public_path('assets/equipment/l-sar-004');
+        $this->assertDirectoryDoesNotExist($directory);
+
+        File::makeDirectory($directory, 0755, true);
+
+        try {
+            File::put($directory.'/01.jpg', 'image fixture');
+
+            $this->get('/sarana/l-sar-004')->assertOk()
+                ->assertSee('assets/equipment/l-sar-004/01.jpg', false)
+                ->assertDontSee('assets/equipment/references/l-sar-004.webp', false)
+                ->assertSeeText('Dokumentasi sarana ULBI')
+                ->assertDontSeeText('Foto referensi, bukan dokumentasi inventaris ULBI.');
+        } finally {
+            File::deleteDirectory($directory);
+        }
     }
 
     public function test_supplied_photos_match_equipment_codes_without_claiming_a_verified_license(): void
