@@ -23,6 +23,7 @@ class EquipmentCatalogTest extends TestCase
 
         $this->get('/sarana')->assertOk()
             ->assertSeeText('2 sarana ditemukan')
+            ->assertSeeText('Stok siap pinjam minimal')
             ->assertSeeText('Mikrofon Uji')
             ->assertSeeText('Tiang Uji');
 
@@ -40,7 +41,8 @@ class EquipmentCatalogTest extends TestCase
         $this->get('/sarana')->assertOk()
             ->assertSeeText('Data sarana belum tersedia.')
             ->assertDontSeeText('Tidak ada sarana yang cocok.')
-            ->assertDontSeeText('Lihat semua sarana');
+            ->assertDontSeeText('Lihat semua sarana')
+            ->assertDontSeeText('Jumlah siap pinjam mengikuti data inventaris');
     }
 
     public function test_equipment_detail_marks_equipment_catalog_navigation_as_current(): void
@@ -97,6 +99,9 @@ class EquipmentCatalogTest extends TestCase
             ->assertSee('value="3"', false)
             ->assertSeeText('1 tiang, 1 tatakan');
 
+        $this->get('/sarana/l-test-002')->assertOk()
+            ->assertSee('action="'.route('borrowings.create').'#aset-peminjaman"', false);
+
         $this->get('/peminjaman/baru?sarana=l-test-002&jumlah_sarana=99')->assertOk()
             ->assertSee('value="4"', false);
     }
@@ -108,7 +113,8 @@ class EquipmentCatalogTest extends TestCase
         $this->get('/sarana/l-sar-004')->assertOk()
             ->assertSeeText('Foto referensi, bukan dokumentasi inventaris ULBI.')
             ->assertSeeText('Morningfrost')
-            ->assertSee('assets/equipment/references/l-sar-004.webp', false);
+            ->assertSee('assets/equipment/references/l-sar-004.webp', false)
+            ->assertSee('loading="eager"', false);
     }
 
     public function test_every_reference_photo_mapping_has_a_file_and_matching_provenance_metadata(): void

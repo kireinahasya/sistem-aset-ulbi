@@ -25,7 +25,7 @@
         <div class="directory-detail-layout">
             <div class="directory-detail-main">
                 <figure class="directory-gallery equipment-gallery m-0">
-                    @include('equipment.partials.photo', ['item' => $item])
+                    @include('equipment.partials.photo', ['item' => $item, 'eager' => true])
                     @if ($item['photo'] && $item['photo']['kind'] === 'reference')
                         <figcaption class="equipment-credit">
                             Foto referensi, bukan dokumentasi inventaris ULBI.
@@ -70,7 +70,7 @@
                     </dl>
                     <p class="directory-muted">@if ($item['unverified']) Data inventaris belum diverifikasi oleh Sarpras. @endif Stok pada tanggal penggunaan masih perlu dikonfirmasi oleh Sarpras.</p>
                     @if ($item['available'] > 0)
-                        <form method="get" action="{{ route('borrowings.create') }}">
+                        <form method="get" action="{{ route('borrowings.create') }}#aset-peminjaman">
                             <input type="hidden" name="sarana" value="{{ $item['slug'] }}">
                             <label class="form-label fw-semibold" for="quantity">Jumlah {{ $item['unit'] }} yang diperlukan</label>
                             <input id="quantity" class="form-control" name="jumlah_sarana" type="number" min="1" max="{{ $item['available'] }}" value="1" step="1" required>
@@ -81,7 +81,7 @@
                         <p class="directory-restriction mb-0">Sarana ini belum dapat dipilih karena stok siap pinjam tercatat habis.</p>
                     @endif
                 </section>
-                <a href="{{ route('equipment.index') }}" class="directory-reset">← Kembali ke katalog sarana</a>
+                <a href="{{ route('equipment.index') }}" class="directory-reset"><span aria-hidden="true">←</span> Kembali ke katalog sarana</a>
             </aside>
         </div>
     </div>

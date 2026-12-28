@@ -1,3 +1,4 @@
+@php($eager = $eager ?? false)
 <div class="directory-photo equipment-photo" data-equipment-photo>
     <div class="directory-photo-placeholder equipment-photo-placeholder" @if ($item['photo']) hidden @endif>
         <span class="directory-placeholder-icon" aria-hidden="true">
@@ -8,7 +9,8 @@
         <span>Foto sarana belum tersedia</span>
     </div>
     @if ($item['photo'])
-        <img src="{{ $item['photo']['url'] }}" alt="{{ $item['photo']['kind'] === 'reference' ? 'Foto referensi ' : 'Foto ' }}{{ $item['name'] }}" loading="lazy" decoding="async">
+        <img src="{{ $item['photo']['url'] }}" alt="{{ $item['photo']['kind'] === 'reference' ? 'Foto referensi ' : 'Foto ' }}{{ $item['name'] }}"
+            loading="{{ $eager ? 'eager' : 'lazy' }}" @if ($eager) fetchpriority="high" @endif decoding="async">
         @if ($item['photo']['kind'] === 'reference')
             <span class="equipment-photo-label">Foto referensi</span>
         @endif

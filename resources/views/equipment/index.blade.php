@@ -14,7 +14,7 @@
             <p>Cari perlengkapan kegiatan yang dikelola Sarpras, lalu tambahkan bersama ruangan atau pinjam secara terpisah.</p>
         </header>
 
-        <form class="directory-filters" method="get" action="{{ route('equipment.index') }}">
+        <form class="directory-filters" method="get" action="{{ route('equipment.index') }}" role="search" aria-label="Filter katalog sarana">
             <div>
                 <label for="equipment-search">Cari sarana</label>
                 <input class="form-control" id="equipment-search" name="q" maxlength="120" value="{{ $filters['q'] }}" placeholder="Nama atau kode sarana">
@@ -37,7 +37,7 @@
                 </select>
             </div>
             <div>
-                <label for="equipment-quantity">Minimal jumlah siap pinjam</label>
+                <label for="equipment-quantity">Stok siap pinjam minimal</label>
                 <input class="form-control" id="equipment-quantity" name="jumlah" type="number" min="1" max="100000" value="{{ $filters['jumlah'] }}" placeholder="Contoh: 10">
             </div>
             <div class="directory-filter-actions equipment-filter-actions">
@@ -52,7 +52,9 @@
                 <span>Menampilkan {{ $equipment->firstItem() }}–{{ $equipment->lastItem() }} dari {{ $equipment->total() }}</span>
             @endif
         </div>
-        <p class="equipment-stock-note">Jumlah siap pinjam mengikuti data inventaris yang tercatat, bukan jaminan ketersediaan pada tanggal kegiatan. Konfirmasi kepada Sarpras.</p>
+        @if ($hasEquipment)
+            <p class="directory-data-note">Jumlah siap pinjam mengikuti data inventaris yang tercatat, bukan jaminan ketersediaan pada tanggal kegiatan. Konfirmasi kepada Sarpras.</p>
+        @endif
 
         @if ($equipment->isEmpty())
             <section class="directory-empty">
@@ -93,11 +95,11 @@
                     @if ($equipment->onFirstPage())
                         <span class="directory-page-disabled">Sebelumnya</span>
                     @else
-                        <a href="{{ $equipment->previousPageUrl() }}">← Sebelumnya</a>
+                        <a href="{{ $equipment->previousPageUrl() }}"><span aria-hidden="true">←</span> Sebelumnya</a>
                     @endif
                     <span>Halaman {{ $equipment->currentPage() }} dari {{ $equipment->lastPage() }}</span>
                     @if ($equipment->hasMorePages())
-                        <a href="{{ $equipment->nextPageUrl() }}">Berikutnya →</a>
+                        <a href="{{ $equipment->nextPageUrl() }}">Berikutnya <span aria-hidden="true">→</span></a>
                     @else
                         <span class="directory-page-disabled">Berikutnya</span>
                     @endif
