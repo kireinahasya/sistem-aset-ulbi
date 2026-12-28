@@ -98,7 +98,13 @@ class DatasetImporterTest extends TestCase
         $this->assertSame(0, $counts['ruangan']['updated']);
 
         $student = Mahasiswa::where('npm', '613239001')->firstOrFail();
-        $student->forceFill(['password' => Hash::make('rahasia123')])->save();
+        $student->forceFill([
+            'password' => Hash::make('rahasia123'),
+            'email' => 'akun.aktif@example.com',
+        ])->save();
+
+        $belumAktif = Mahasiswa::where('npm', '613249002')->firstOrFail();
+        $belumAktif->forceFill(['email' => 'email.lama@example.com'])->save();
 
         $second = $importer->importDirectory($directory);
         $secondCounts = [];
@@ -120,6 +126,49 @@ class DatasetImporterTest extends TestCase
 
         $reloaded = Mahasiswa::where('npm', '613239001')->firstOrFail();
         $this->assertTrue(Hash::check('rahasia123', $reloaded->password));
+        $this->assertSame('akun.aktif@example.com', $reloaded->email);
+
+        // Akun yang belum diaktifkan tetap mengikuti email dari dataset.
+        $reloadedBelumAktif = Mahasiswa::where('npm', '613249002')->firstOrFail();
+        $this->assertNull($reloadedBelumAktif->password);
+        $this->assertSame('rizky.uji@example.invalid', $reloadedBelumAktif->email);
+    }
+
+    public function test_default_dataset_location_is_used_by_import_command(): void
+    {
+        $this->artisan('dataset:import')
+            ->expectsOutputToContain('Dataset ruangan (ruangan.csv)')
+            ->expectsOutputToContain('Dataset logistik (logistik.csv)')
+            ->expectsOutputToContain('Dataset mahasiswa (mahasiswa.csv)')
+            ->expectsOutputToContain('Impor dataset selesai tanpa baris bermasalah.')
+            ->assertSuccessful();
+
+        $this->assertDatabaseCount('rooms', 107);
+        $this->assertDatabaseCount('equipment', 35);
+        $this->assertDatabaseCount('mahasiswa', 66);
+
+        $this->assertDatabaseHas('mahasiswa', [
+            'npm' => '613239001',
+            'nama_mahasiswa' => 'Alya Putri Ramadhani',
+            'status_data' => 'SINTETIS',
+        ]);
+        $this->assertDatabaseHas('mahasiswa', [
+            'npm' => '613230036',
+            'status_data' => 'SINTETIS',
+        ]);
+        $this->assertDatabaseMissing('mahasiswa', ['status_data' => 'DATA_PRIBADI']);
+    }
+
+    public function test_database_seeder_imports_public_datasets(): void
+    {
+        $this->seed();
+        $this->seed();
+
+        $this->assertDatabaseHas('users', ['email' => 'test@example.com']);
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('rooms', 107);
+        $this->assertDatabaseCount('equipment', 35);
+        $this->assertDatabaseCount('mahasiswa', 66);
     }
 
     public function test_invalid_rows_are_skipped_and_reported_without_losing_valid_rows(): void

@@ -1,0 +1,70 @@
+;;;;;;;;;;;;;
+x;Data Mahasiswa ULBI;;;;;;;;;;;;
+;;;;;;;;;;;;;
+;id_mahasiswa;npm;nama_mahasiswa;email;program_studi;kode_prodi_npm_contoh;angkatan;status_mahasiswa;organisasi;status_data;school;jumlah_organisasi;kategori_keikutsertaan
+;1;613239001;Alya Putri Ramadhani;mahasiswa01@example.invalid;D3 Teknik Informatika;613;2023;aktif;;SINTETIS;School of Information Technology;0;Tidak mengikuti
+;2;613249002;Rizky Aditya Pratama;mahasiswa02@example.invalid;D3 Teknik Informatika;613;2024;aktif;HIMATIF;SINTETIS;School of Information Technology;1;1 organisasi
+;3;613259003;Nabila Azzahra;mahasiswa03@example.invalid;D3 Teknik Informatika;613;2025;aktif;"UKM Basket; ACS";SINTETIS;School of Information Technology;2;2 organisasi
+;4;613249004;Fajar Maulana;mahasiswa04@example.invalid;D3 Teknik Informatika;613;2024;aktif;"HIMATIF; UKM Bulu Tangkis; PSM";SINTETIS;School of Information Technology;3;Lebih dari 2 organisasi
+;5;613269005;Dinda Safitri;mahasiswa05@example.invalid;D3 Teknik Informatika;613;2026;aktif;"BEM ULBI; UKM Voli; UKM Tari; IRC";SINTETIS;School of Information Technology;4;Lebih dari 2 organisasi
+;6;611239006;Bagas Saputra;mahasiswa06@example.invalid;D3 Administrasi Logistik;611;2023;aktif;;SINTETIS;School of Logistics and Transport;0;Tidak mengikuti
+;7;611249007;Salsabila Nuraini;mahasiswa07@example.invalid;D3 Administrasi Logistik;611;2024;aktif;BEM ULBI;SINTETIS;School of Logistics and Transport;1;1 organisasi
+;8;611259008;Farhan Ramadhan;mahasiswa08@example.invalid;D3 Administrasi Logistik;611;2025;aktif;"UKM Bulu Tangkis; PSM";SINTETIS;School of Logistics and Transport;2;2 organisasi
+;9;611249009;Citra Ayu Lestari;mahasiswa09@example.invalid;D3 Administrasi Logistik;611;2024;aktif;"BEM ULBI; UKM Voli; UKM Tari";SINTETIS;School of Logistics and Transport;3;Lebih dari 2 organisasi
+;10;611269010;Dimas Arya Nugraha;mahasiswa10@example.invalid;D3 Administrasi Logistik;611;2026;aktif;"DPM ULBI; UKM Futsal; Wasenda; GEMPAR";SINTETIS;School of Logistics and Transport;4;Lebih dari 2 organisasi
+;11;612239011;Nadia Khairunnisa;mahasiswa11@example.invalid;D3 Manajemen Pemasaran;612;2023;aktif;;SINTETIS;School of Business and Management;0;Tidak mengikuti
+;12;612249012;Rafi Alfarizi;mahasiswa12@example.invalid;D3 Manajemen Pemasaran;612;2024;aktif;BEM ULBI;SINTETIS;School of Business and Management;1;1 organisasi
+;13;612259013;Putri Anindya;mahasiswa13@example.invalid;D3 Manajemen Pemasaran;612;2025;aktif;"UKM Voli; UKM Tari";SINTETIS;School of Business and Management;2;2 organisasi
+;14;612249014;Ilham Fadillah;mahasiswa14@example.invalid;D3 Manajemen Pemasaran;612;2024;aktif;"BEM ULBI; UKM Futsal; Wasenda";SINTETIS;School of Business and Management;3;Lebih dari 2 organisasi
+;15;612269015;Zahra Maharani;mahasiswa15@example.invalid;D3 Manajemen Pemasaran;612;2026;aktif;"BEM ULBI; UKM Taekwondo; KGC; Logic Coffee";SINTETIS;School of Business and Management;4;Lebih dari 2 organisasi
+;16;713239016;Kevin Adrian;mahasiswa16@example.invalid;D4 Teknik Informatika;713;2023;aktif;;SINTETIS;School of Information Technology;0;Tidak mengikuti
+;17;713249017;Intan Permatasari;mahasiswa17@example.invalid;D4 Teknik Informatika;713;2024;aktif;HIMATIF;SINTETIS;School of Information Technology;1;1 organisasi
+;18;713259018;Reza Firmansyah;mahasiswa18@example.invalid;D4 Teknik Informatika;713;2025;aktif;"UKM Futsal; Wasenda";SINTETIS;School of Information Technology;2;2 organisasi
+;19;713249019;Melati Wulandari;mahasiswa19@example.invalid;D4 Teknik Informatika;713;2024;aktif;"HIMATIF; UKM Taekwondo; KGC";SINTETIS;School of Information Technology;3;Lebih dari 2 organisasi
+;20;713269020;Arga Prasetyo;mahasiswa20@example.invalid;D4 Teknik Informatika;713;2026;aktif;"DPM ULBI; UKM Pencak Silat; UKM Marching Band; IRC";SINTETIS;School of Information Technology;4;Lebih dari 2 organisasi
+;21;714239021;Salma Aulia;mahasiswa21@example.invalid;D4 Logistik Bisnis;714;2023;aktif;;SINTETIS;School of Logistics and Transport;0;Tidak mengikuti
+;22;714249022;Gilang Mahendra;mahasiswa22@example.invalid;D4 Logistik Bisnis;714;2024;aktif;HIMALOGBIS;SINTETIS;School of Logistics and Transport;1;1 organisasi
+;23;714259023;Tiara Febriani;mahasiswa23@example.invalid;D4 Logistik Bisnis;714;2025;aktif;"UKM Taekwondo; KGC";SINTETIS;School of Logistics and Transport;2;2 organisasi
+;24;714249024;Rangga Wiratama;mahasiswa24@example.invalid;D4 Logistik Bisnis;714;2024;aktif;"HIMALOGBIS; UKM Pencak Silat; UKM Marching Band";SINTETIS;School of Logistics and Transport;3;Lebih dari 2 organisasi
+;25;714269025;Hana Amalia;mahasiswa25@example.invalid;D4 Logistik Bisnis;714;2026;aktif;"BEM ULBI; UKM Tenis; K-Radio; KSR";SINTETIS;School of Logistics and Transport;4;Lebih dari 2 organisasi
+;26;715239026;Naufal Hakim;mahasiswa26@example.invalid;D4 Akuntansi Keuangan;715;2023;aktif;;SINTETIS;School of Business and Management;0;Tidak mengikuti
+;27;715249027;Vina Kartika;mahasiswa27@example.invalid;D4 Akuntansi Keuangan;715;2024;aktif;HMA;SINTETIS;School of Business and Management;1;1 organisasi
+;28;715259028;Yoga Setiawan;mahasiswa28@example.invalid;D4 Akuntansi Keuangan;715;2025;aktif;"UKM Pencak Silat; UKM Marching Band";SINTETIS;School of Business and Management;2;2 organisasi
+;29;715249029;Nisa Rahmawati;mahasiswa29@example.invalid;D4 Akuntansi Keuangan;715;2024;aktif;"HMA; UKM Tenis; K-Radio";SINTETIS;School of Business and Management;3;Lebih dari 2 organisasi
+;30;715269030;Fikri Hidayat;mahasiswa30@example.invalid;D4 Akuntansi Keuangan;715;2026;aktif;"DPM ULBI; UKM Basket; ILBBEC; GEMPAR";SINTETIS;School of Business and Management;4;Lebih dari 2 organisasi
+;31;716239031;Adelia Rahma;mahasiswa31@example.invalid;D4 Manajemen Perusahaan;716;2023;aktif;;SINTETIS;School of Business and Management;0;Tidak mengikuti
+;32;716249032;Bima Pradana;mahasiswa32@example.invalid;D4 Manajemen Perusahaan;716;2024;aktif;BEM ULBI;SINTETIS;School of Business and Management;1;1 organisasi
+;33;716259033;Cahya Anugrah;mahasiswa33@example.invalid;D4 Manajemen Perusahaan;716;2025;aktif;"UKM Tenis; K-Radio";SINTETIS;School of Business and Management;2;2 organisasi
+;34;716249034;Dewi Larasati;mahasiswa34@example.invalid;D4 Manajemen Perusahaan;716;2024;aktif;"BEM ULBI; UKM Basket; ILBBEC";SINTETIS;School of Business and Management;3;Lebih dari 2 organisasi
+;35;716269035;Evan Ramdani;mahasiswa35@example.invalid;D4 Manajemen Perusahaan;716;2026;aktif;"BEM ULBI; UKM Bulu Tangkis; ACS; Logic Coffee";SINTETIS;School of Business and Management;4;Lebih dari 2 organisasi
+;36;816239036;Fauzan Akbar;mahasiswa36@example.invalid;S1 Sains Data;816;2023;aktif;;SINTETIS;School of Information Technology;0;Tidak mengikuti
+;37;816249037;Gita Puspita;mahasiswa37@example.invalid;S1 Sains Data;816;2024;aktif;HIMASTA;SINTETIS;School of Information Technology;1;1 organisasi
+;38;816259038;Hafiz Prakoso;mahasiswa38@example.invalid;S1 Sains Data;816;2025;aktif;"UKM Basket; ILBBEC";SINTETIS;School of Information Technology;2;2 organisasi
+;39;816249039;Indah Maharani;mahasiswa39@example.invalid;S1 Sains Data;816;2024;aktif;"HIMASTA; UKM Bulu Tangkis; ACS";SINTETIS;School of Information Technology;3;Lebih dari 2 organisasi
+;40;816269040;Jihan Syafira;mahasiswa40@example.invalid;S1 Sains Data;816;2026;aktif;"DPM ULBI; UKM Voli; PSM; HIPMI PT";SINTETIS;School of Information Technology;4;Lebih dari 2 organisasi
+;41;811239041;Kirana Dewanti;mahasiswa41@example.invalid;S1 Manajemen Logistik;811;2023;aktif;;SINTETIS;School of Logistics and Transport;0;Tidak mengikuti
+;42;811249042;Luthfi Hidayat;mahasiswa42@example.invalid;S1 Manajemen Logistik;811;2024;aktif;HIMAGIS;SINTETIS;School of Logistics and Transport;1;1 organisasi
+;43;811259043;Maya Andriani;mahasiswa43@example.invalid;S1 Manajemen Logistik;811;2025;aktif;"UKM Bulu Tangkis; ACS";SINTETIS;School of Logistics and Transport;2;2 organisasi
+;44;811249044;Nanda Pratama;mahasiswa44@example.invalid;S1 Manajemen Logistik;811;2024;aktif;"HIMAGIS; UKM Voli; PSM";SINTETIS;School of Logistics and Transport;3;Lebih dari 2 organisasi
+;45;811269045;Oktavia Sari;mahasiswa45@example.invalid;S1 Manajemen Logistik;811;2026;aktif;"BEM ULBI; UKM Futsal; UKM Tari; KSR";SINTETIS;School of Logistics and Transport;4;Lebih dari 2 organisasi
+;46;812239046;Pandu Wicaksana;mahasiswa46@example.invalid;S1 Manajemen Rekayasa;812;2023;aktif;;SINTETIS;School of Logistics and Transport;0;Tidak mengikuti
+;47;812249047;Qonita Azizah;mahasiswa47@example.invalid;S1 Manajemen Rekayasa;812;2024;aktif;HIMAMERA;SINTETIS;School of Logistics and Transport;1;1 organisasi
+;48;812259048;Rendra Saputra;mahasiswa48@example.invalid;S1 Manajemen Rekayasa;812;2025;aktif;"UKM Voli; PSM";SINTETIS;School of Logistics and Transport;2;2 organisasi
+;49;812249049;Syifa Nurlaila;mahasiswa49@example.invalid;S1 Manajemen Rekayasa;812;2024;aktif;"HIMAMERA; UKM Futsal; UKM Tari";SINTETIS;School of Logistics and Transport;3;Lebih dari 2 organisasi
+;50;812269050;Tegar Firmansyah;mahasiswa50@example.invalid;S1 Manajemen Rekayasa;812;2026;aktif;"DPM ULBI; UKM Taekwondo; Wasenda; GEMPAR";SINTETIS;School of Logistics and Transport;4;Lebih dari 2 organisasi
+;51;813239051;Utami Pertiwi;mahasiswa51@example.invalid;S1 Manajemen Transportasi;813;2023;aktif;;SINTETIS;School of Logistics and Transport;0;Tidak mengikuti
+;52;813249052;Vito Mahardika;mahasiswa52@example.invalid;S1 Manajemen Transportasi;813;2024;aktif;HIMAPORTA;SINTETIS;School of Logistics and Transport;1;1 organisasi
+;53;813259053;Wulan Anggraini;mahasiswa53@example.invalid;S1 Manajemen Transportasi;813;2025;aktif;"UKM Futsal; UKM Tari";SINTETIS;School of Logistics and Transport;2;2 organisasi
+;54;813249054;Yusuf Kurniawan;mahasiswa54@example.invalid;S1 Manajemen Transportasi;813;2024;aktif;"HIMAPORTA; UKM Taekwondo; Wasenda";SINTETIS;School of Logistics and Transport;3;Lebih dari 2 organisasi
+;55;813269055;Zaki Ramadhan;mahasiswa55@example.invalid;S1 Manajemen Transportasi;813;2026;aktif;"BEM ULBI; UKM Pencak Silat; KGC; Logic Coffee";SINTETIS;School of Logistics and Transport;4;Lebih dari 2 organisasi
+;56;817239056;Anisa Fitriani;mahasiswa56@example.invalid;S1 Bisnis Digital;817;2023;aktif;;SINTETIS;School of Business and Management;0;Tidak mengikuti
+;57;817249057;Bayu Santoso;mahasiswa57@example.invalid;S1 Bisnis Digital;817;2024;aktif;HIMABIG;SINTETIS;School of Business and Management;1;1 organisasi
+;58;817259058;Cantika Maharani;mahasiswa58@example.invalid;S1 Bisnis Digital;817;2025;aktif;"UKM Taekwondo; Wasenda";SINTETIS;School of Business and Management;2;2 organisasi
+;59;817249059;Daffa Rizqullah;mahasiswa59@example.invalid;S1 Bisnis Digital;817;2024;aktif;"HIMABIG; UKM Pencak Silat; KGC";SINTETIS;School of Business and Management;3;Lebih dari 2 organisasi
+;60;817269060;Elsa Novitasari;mahasiswa60@example.invalid;S1 Bisnis Digital;817;2026;aktif;"DPM ULBI; UKM Tenis; UKM Marching Band; HIPMI PT";SINTETIS;School of Business and Management;4;Lebih dari 2 organisasi
+;61;911259061;Galih Wibowo;mahasiswa61@example.invalid;S2 Manajemen Logistik;911;2025;aktif;;SINTETIS;School of Logistics and Transport;0;Tidak mengikuti
+;62;911269062;Ratna Kusumawati;mahasiswa62@example.invalid;S2 Manajemen Logistik;911;2026;aktif;HIPMI PT;SINTETIS;School of Logistics and Transport;1;1 organisasi
+;63;911259063;Surya Pranata;mahasiswa63@example.invalid;S2 Manajemen Logistik;911;2025;aktif;"UKM Pencak Silat; KGC";SINTETIS;School of Logistics and Transport;2;2 organisasi
+;64;911269064;Mentari Handayani;mahasiswa64@example.invalid;S2 Manajemen Logistik;911;2026;aktif;"HIPMI PT; UKM Tenis; UKM Marching Band";SINTETIS;School of Logistics and Transport;3;Lebih dari 2 organisasi
+;65;911269065;Damar Wijaya;mahasiswa65@example.invalid;S2 Manajemen Logistik;911;2026;aktif;"BEM ULBI; UKM Basket; K-Radio; KSR";SINTETIS;School of Logistics and Transport;4;Lebih dari 2 organisasi
+;66;613230036;Rayshan Gani Putra;mahasiswa66@example.invalid;D3 Teknik Informatika;613;2023;aktif;;SINTETIS;School of Information Technology;0;Tidak mengikuti

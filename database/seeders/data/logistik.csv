@@ -1,0 +1,39 @@
+;;;;;;;;;;;;;;;;;
+x;Data Logistik ULBI;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;;;;;;
+;id_logistik;kode_logistik;nama_logistik;kategori;satuan;isi_set;pengelola;lokasi_simpan;total;layak_pakai;rusak;dalam_perbaikan;minimum_contoh;sedang_dipinjam;siap_pinjam;tanggal_update;status_data
+;1;L-SAR-001;Mikrofon nirkabel;audio;unit;;Sarpras;Gudang  Sarpras;12;10;1;1;4;4;6;2026-12-07;SINTETIS
+;2;L-SAR-002;Mikrofon kabel;audio;unit;;Sarpras;Gudang  Sarpras;10;8;1;1;3;2;6;2026-12-07;SINTETIS
+;3;L-SAR-003;Speaker portabel;audio;unit;;Sarpras;Gudang  Sarpras;6;5;1;0;2;2;3;2026-12-07;SINTETIS
+;4;L-SAR-004;Mixer audio;audio;unit;;Sarpras;Gudang  Sarpras;3;2;0;1;1;1;1;2026-12-07;SINTETIS
+;5;L-SAR-005;Proyektor portabel;presentasi;unit;;Sarpras;Gudang  Sarpras;8;6;1;1;3;3;3;2026-12-07;SINTETIS
+;6;L-SAR-006;Layar proyektor portabel;presentasi;unit;;Sarpras;Gudang  Sarpras;5;4;1;0;2;1;3;2026-12-07;SINTETIS
+;7;L-SAR-007;Mimbar;perabot;unit;;Sarpras;Gudang  Sarpras;4;3;1;0;1;1;2;2026-12-07;SINTETIS
+;8;L-SAR-008;Kursi lipat;perabot;unit;;Sarpras;Gudang  Sarpras;200;180;15;5;100;60;120;2026-12-07;SINTETIS
+;9;L-SAR-009;Meja lipat tambahan;perabot;unit;;Sarpras;Gudang  Sarpras;30;26;2;2;10;10;16;2026-12-07;SINTETIS
+;10;L-SAR-010;Meja tamu;perabot;unit;;Sarpras;Gudang  Sarpras;6;5;1;0;2;2;3;2026-12-07;SINTETIS
+;11;L-SAR-011;Sofa dosen;perabot;unit;;Sarpras;Gudang  Sarpras;4;3;1;0;2;1;2;2026-12-07;SINTETIS
+;12;L-SAR-012;Set tiang dan tatakan bendera;upacara;set;"1 tiang bendera; 1 tatakan bendera";Sarpras;Gudang  Sarpras;8;7;1;0;4;2;5;2026-12-07;SINTETIS
+;14;L-SAR-014;Bendera Indonesia;upacara;unit;;Sarpras;Gudang  Sarpras;6;5;1;0;3;2;3;2026-12-07;SINTETIS
+;16;L-SAR-016;Kabel roll;kelistrikan;unit;;Sarpras;Gudang  Sarpras;12;10;1;1;4;4;6;2026-12-07;SINTETIS
+;17;L-SAR-017;Lampu sorot portabel;pencahayaan;unit;;Sarpras;Gudang  Sarpras;6;4;1;1;2;2;2;2026-12-07;SINTETIS
+;18;L-SAR-018;Tripod kamera;dokumentasi;unit;;Sarpras;Gudang  Sarpras;4;3;1;0;2;1;2;2026-12-07;SINTETIS
+;19;L-SAR-019;Kipas angin portabel;pendukung_acara;unit;;Sarpras;Gudang  Sarpras;8;6;1;1;3;3;3;2026-12-07;SINTETIS
+;20;L-SAR-020;Papan penunjuk portabel;pendukung_acara;unit;;Sarpras;Gudang  Sarpras;2;0;1;1;1;0;0;2026-12-07;SINTETIS
+;21;L-SAR-021;Bendera ULBI;upacara;unit;;Sarpras;Gudang  Sarpras;6;5;1;0;3;2;3;2026-12-07;SINTETIS
+;22;L-SAR-022;Bendera Fakultas;upacara;unit;;Sarpras;Gudang  Sarpras;8;7;1;0;3;2;5;2026-12-07;SINTETIS
+;23;L-SAR-023;Kursi futura;perabot;unit;;Sarpras;Gudang  Sarpras;120;110;8;2;50;30;80;2026-12-07;SINTETIS
+;24;L-SAR-024;Stand mikrofon;audio;unit;;Sarpras;Gudang  Sarpras;10;9;1;0;4;3;6;2026-12-07;SINTETIS
+;25;L-SAR-025;Clicker presenter;presentasi;unit;;Sarpras;Gudang  Sarpras;6;5;1;0;2;2;3;2026-12-07;SINTETIS
+;26;L-SAR-026;Webcam eksternal;dokumentasi;unit;;Sarpras;Gudang  Sarpras;5;4;1;0;2;1;3;2026-12-07;SINTETIS
+;27;L-SAR-027;Kamera dokumentasi;dokumentasi;unit;;Sarpras;Gudang  Sarpras;4;3;0;1;2;1;2;2026-12-07;SINTETIS
+;28;L-SAR-028;Papan tulis portabel;presentasi;unit;;Sarpras;Gudang  Sarpras;6;5;1;0;2;2;3;2026-12-07;SINTETIS
+;29;L-SAR-029;Papan pameran portabel;pendukung_acara;unit;;Sarpras;Gudang  Sarpras;12;10;1;1;4;4;6;2026-12-07;SINTETIS
+;30;L-SAR-030;Stand backdrop;pendukung_acara;set;"1 rangka backdrop; 2 penyangga";Sarpras;Gudang  Sarpras;4;3;1;0;2;1;2;2026-12-07;SINTETIS
+;31;L-SAR-031;Tenda lipat;pendukung_acara;set;"1 kerangka; 1 atap kain; 4 pasak";Sarpras;Gudang  Sarpras;6;5;0;1;2;2;3;2026-12-07;SINTETIS
+;32;L-SAR-032;Meja registrasi;perabot;unit;;Sarpras;Gudang  Sarpras;8;7;1;0;3;2;5;2026-12-07;SINTETIS
+;33;L-SAR-033;Meja konsumsi;perabot;unit;;Sarpras;Gudang  Sarpras;10;8;1;1;4;3;5;2026-12-07;SINTETIS
+;34;L-SAR-034;Karpet gulung;pendukung_acara;gulung;;Sarpras;Gudang  Sarpras;8;6;1;1;3;2;4;2026-12-07;SINTETIS
+;35;L-SAR-035;Bola futsal;olahraga;unit;;Sarpras;Gudang  Sarpras;8;7;1;0;3;2;5;2026-12-07;SINTETIS
+;36;L-SAR-036;Bola basket;olahraga;unit;;Sarpras;Gudang  Sarpras;8;6;1;1;3;2;4;2026-12-07;SINTETIS
+;37;L-SAR-037;Bola voli;olahraga;unit;;Sarpras;Gudang  Sarpras;8;7;1;0;3;2;5;2026-12-07;SINTETIS

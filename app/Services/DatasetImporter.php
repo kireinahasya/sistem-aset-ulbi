@@ -303,7 +303,8 @@ final class DatasetImporter
             }
 
             try {
-                $student = Mahasiswa::updateOrCreate(['npm' => $npm], [
+                $existing = Mahasiswa::where('npm', $npm)->first();
+                $attributes = [
                     'nama_mahasiswa' => $nama,
                     'email' => $email,
                     'program_studi' => $this->text($data['program_studi'] ?? ''),
@@ -315,7 +316,15 @@ final class DatasetImporter
                     'kategori_keikutsertaan' => $this->nullable($data['kategori_keikutsertaan'] ?? ''),
                     'school' => $this->nullable($data['school'] ?? ''),
                     'status_data' => $this->nullable($data['status_data'] ?? ''),
-                ]);
+                ];
+
+                // Email akun yang sudah diaktifkan diisi oleh mahasiswa sendiri,
+                // jadi jangan ditimpa ulang dengan email dummy dari dataset.
+                if ($existing !== null && $existing->password !== null) {
+                    unset($attributes['email']);
+                }
+
+                $student = Mahasiswa::updateOrCreate(['npm' => $npm], $attributes);
             } catch (Throwable $e) {
                 $this->skip($stats, $line, "gagal menyimpan {$npm}: {$e->getMessage()}");
 
