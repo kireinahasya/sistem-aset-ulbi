@@ -1,9 +1,11 @@
+@php($eager = $eager ?? false)
 <div class="directory-photo">
     @if ($room['photos'])
-        <img src="{{ $room['photos'][0] }}" alt="Foto {{ $room['name'] }}" loading="lazy" decoding="async">
+        <img src="{{ $room['photos'][0] }}" alt="Foto {{ $room['name'] }}"
+            loading="{{ $eager ? 'eager' : 'lazy' }}" @if ($eager) fetchpriority="high" @endif decoding="async">
     @elseif ($room['buildingPhoto'])
         <img src="{{ $room['buildingPhoto'] }}" alt="Foto gedung {{ $room['building'] }}, bukan interior ruangan"
-            loading="lazy" decoding="async">
+            loading="{{ $eager ? 'eager' : 'lazy' }}" @if ($eager) fetchpriority="high" @endif decoding="async">
         <span class="directory-photo-caption">Foto gedung · Foto ruang belum tersedia</span>
     @else
         <div class="directory-photo-placeholder">

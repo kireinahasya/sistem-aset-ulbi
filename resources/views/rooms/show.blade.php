@@ -27,7 +27,7 @@
         <div class="directory-detail-layout">
             <div class="directory-detail-main">
                 <section class="directory-gallery" aria-label="Foto ruangan">
-                    @include('rooms.partials.photo', ['room' => $room])
+                    @include('rooms.partials.photo', ['room' => $room, 'eager' => true])
                     @if (count($room['photos']) > 1)
                         <div class="directory-thumbnails">
                             @foreach ($room['photos'] as $photo)
@@ -37,7 +37,7 @@
                             @endforeach
                         </div>
                     @elseif (count($room['photos']) === 1)
-                        <a class="directory-full-photo" href="{{ $room['photos'][0] }}" target="_blank" rel="noopener">Buka foto ukuran penuh ↗</a>
+                        <a class="directory-full-photo" href="{{ $room['photos'][0] }}" target="_blank" rel="noopener">Buka foto ukuran penuh <span aria-hidden="true">↗</span></a>
                     @endif
                 </section>
 
@@ -92,7 +92,7 @@
                         <p class="directory-muted mb-0">Ruangan ini tidak dapat dipilih untuk peminjaman.</p>
                     @endif
                 </section>
-                <a href="{{ route('rooms.index') }}" class="directory-reset">← Kembali ke katalog</a>
+                <a href="{{ route('rooms.index') }}" class="directory-reset"><span aria-hidden="true">←</span> Kembali ke katalog</a>
             </aside>
         </div>
     </div>
