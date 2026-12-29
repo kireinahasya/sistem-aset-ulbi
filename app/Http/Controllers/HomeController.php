@@ -53,19 +53,47 @@ final class HomeController extends Controller
             ];
         }
 
+        $now = CarbonImmutable::now('Asia/Jakarta');
         $validator = Validator::make($input, $rules, $messages);
 
         if ($isSearch) {
-            $validator->after(function ($validator) use ($input): void {
-                if (! $validator->errors()->hasAny(['jam_mulai', 'jam_selesai'])
-                    && $input['jam_selesai'] <= $input['jam_mulai']) {
+            $validator->after(function ($validator) use ($input, $now): void {
+                if ($validator->errors()->hasAny(['jam_mulai', 'jam_selesai'])) {
+                    return;
+                }
+
+                if ($input['jam_selesai'] <= $input['jam_mulai']) {
                     $validator->errors()->add('jam_selesai', 'Jam selesai harus setelah jam mulai.');
+
+                    return;
+                }
+
+                if ($validator->errors()->has('tanggal')) {
+                    return;
+                }
+
+                if ($now->format('Y-m-d H:i') >= $input['tanggal'].' '.$input['jam_mulai']) {
+                    if ($input['tanggal'] < $now->toDateString()) {
+                        $validator->errors()->add('tanggal', 'Pilih tanggal hari ini atau setelahnya.');
+                    } else {
+                        $validator->errors()->add('jam_mulai', 'Jam mulai sudah lewat. Pilih waktu setelah '.$now->format('H.i').' WIB.');
+                    }
                 }
             });
         }
 
         $errors = $validator->errors();
-        $today = CarbonImmutable::today('Asia/Jakarta');
+        $today = $now->startOfDay();
+        $firstErrorField = null;
+        foreach (['tanggal', 'jam_mulai', 'jam_selesai', 'jumlah_peserta', 'gedung'] as $field) {
+            if ($errors->has($field)) {
+                $firstErrorField = $field;
+                break;
+            }
+        }
+        if ($firstErrorField === null && ($errors->has('fasilitas') || $errors->has('fasilitas.*'))) {
+            $firstErrorField = 'fasilitas';
+        }
         $selectedDate = isset($input['tanggal']) && ! $errors->has('tanggal')
             ? CarbonImmutable::createFromFormat('!Y-m-d', $input['tanggal'], 'Asia/Jakarta')
             : $today;
@@ -96,6 +124,8 @@ final class HomeController extends Controller
             'buildings' => $buildings,
             'bookingFields' => $recommendations === null ? [] : $validator->safe()->only(['tanggal', 'jam_mulai', 'jam_selesai', 'jumlah_peserta']),
             'selectedDate' => $selectedDate,
+            'minimumDate' => $today->toDateString(),
+            'firstErrorField' => $firstErrorField,
             'availableRooms' => array_filter($rooms, fn (array $room): bool => $room['slots'] !== []),
             'facilityLabels' => $facilityLabels,
             'form' => $form,

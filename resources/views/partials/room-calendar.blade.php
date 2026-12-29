@@ -1,11 +1,16 @@
+@php
+    $previousMonthFilters = $calendar['previousMonth'] < $minimumDate ? [] : $calendarFilters;
+    $nextMonthFilters = $calendar['nextMonth'] < $minimumDate ? [] : $calendarFilters;
+@endphp
+
 <section class="availability-panel finder-panel home-calendar-panel" aria-labelledby="ketersediaan">
     <h3 id="ketersediaan" tabindex="-1">Kalender ketersediaan</h3>
 
     <div class="calendar-nav">
-        <a class="calendar-arrow" href="{{ route('home', ['tanggal' => $calendar['previousMonth']] + $calendarFilters) }}#ketersediaan"
+        <a class="calendar-arrow" href="{{ route('home', ['tanggal' => $calendar['previousMonth']] + $previousMonthFilters) }}#ketersediaan"
             aria-label="Bulan sebelumnya">&lsaquo;</a>
         <span>{{ $calendar['month'] }}</span>
-        <a class="calendar-arrow" href="{{ route('home', ['tanggal' => $calendar['nextMonth']] + $calendarFilters) }}#ketersediaan"
+        <a class="calendar-arrow" href="{{ route('home', ['tanggal' => $calendar['nextMonth']] + $nextMonthFilters) }}#ketersediaan"
             aria-label="Bulan berikutnya">&rsaquo;</a>
     </div>
 
@@ -24,8 +29,9 @@
                     @foreach ($week as $day)
                         <td>
                             @if ($day)
+                                @php($dayFilters = $day['date'] < $minimumDate ? [] : $calendarFilters)
                                 <a class="calendar-day @if ($day['roomCount'] > 0) has-openings @endif @if ($day['selected']) is-selected @endif @if ($day['today']) is-today @endif"
-                                    href="{{ route('home', ['tanggal' => $day['date']] + $calendarFilters) }}#ketersediaan"
+                                    href="{{ route('home', ['tanggal' => $day['date']] + $dayFilters) }}#ketersediaan"
                                     aria-label="{{ $day['label'] }}{{ $day['today'] ? ', hari ini' : '' }}{{ $day['roomCount'] === null ? ', jadwal belum tercatat' : ', '.$day['roomCount'].' ruangan dengan jam kosong' }}"
                                     @if ($day['selected']) aria-current="date" @endif>
                                     <span>{{ $day['number'] }}</span>

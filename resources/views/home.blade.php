@@ -2,6 +2,10 @@
 
 @section('title', 'Beranda | Sistem Aset ULBI')
 
+@push('head')
+    <link rel="preload" as="image" href="{{ asset('assets/ulbi/gedung-ulbi.webp') }}" fetchpriority="high">
+@endpush
+
 @section('content')
     <div class="home-page">
         <section class="home-hero home-hero-bg home-hero-full" aria-labelledby="judul-halaman"
@@ -24,22 +28,34 @@
                 </div>
             </div>
 
-            <div class="campus-collage" aria-label="Foto kampus Universitas Logistik &amp; Bisnis Internasional">
+            <div class="campus-collage" role="group" aria-label="Foto kampus Universitas Logistik &amp; Bisnis Internasional">
                 <figure class="campus-photo-card campus-p1">
-                    <img src="{{ asset('assets/ulbi/gedung-pendidikan.png') }}"
-                        alt="Gedung Pendidikan ULBI" loading="eager" decoding="async">
+                    <img src="{{ asset('assets/ulbi/gedung-pendidikan-800.webp') }}"
+                        srcset="{{ asset('assets/ulbi/gedung-pendidikan-800.webp') }} 800w, {{ asset('assets/ulbi/gedung-pendidikan-1600.webp') }} 1600w"
+                        sizes="(max-width: 575.98px) 60vw, (max-width: 991.98px) 56vw, 28vw"
+                        width="800" height="450" alt="Gedung Pendidikan ULBI"
+                        loading="eager" fetchpriority="high" decoding="async">
                 </figure>
                 <figure class="campus-photo-card campus-p2">
-                    <img src="{{ asset('assets/ulbi/auditorium.png') }}"
-                        alt="Auditorium ULBI" loading="lazy" decoding="async">
+                    <img src="{{ asset('assets/ulbi/auditorium-800.webp') }}"
+                        srcset="{{ asset('assets/ulbi/auditorium-800.webp') }} 800w, {{ asset('assets/ulbi/auditorium-1600.webp') }} 1600w"
+                        sizes="(max-width: 575.98px) 56vw, (max-width: 991.98px) 53vw, 27vw"
+                        width="800" height="450" alt="Auditorium ULBI"
+                        loading="lazy" decoding="async">
                 </figure>
                 <figure class="campus-photo-card campus-p3">
-                    <img src="{{ asset('assets/ulbi/perpustakaan.png') }}"
-                        alt="Perpustakaan ULBI" loading="lazy" decoding="async">
+                    <img src="{{ asset('assets/ulbi/perpustakaan-800.webp') }}"
+                        srcset="{{ asset('assets/ulbi/perpustakaan-800.webp') }} 800w, {{ asset('assets/ulbi/perpustakaan-1600.webp') }} 1600w"
+                        sizes="(max-width: 575.98px) 54vw, (max-width: 991.98px) 50vw, 25vw"
+                        width="800" height="450" alt="Perpustakaan ULBI"
+                        loading="lazy" decoding="async">
                 </figure>
                 <figure class="campus-photo-card campus-p4">
-                    <img src="{{ asset('assets/ulbi/lapang-tenis.png') }}"
-                        alt="Lapangan tenis ULBI" loading="lazy" decoding="async">
+                    <img src="{{ asset('assets/ulbi/lapang-tenis-800.webp') }}"
+                        srcset="{{ asset('assets/ulbi/lapang-tenis-800.webp') }} 800w, {{ asset('assets/ulbi/lapang-tenis-1600.webp') }} 1600w"
+                        sizes="(max-width: 575.98px) 56vw, (max-width: 991.98px) 53vw, 27vw"
+                        width="800" height="450" alt="Lapangan tenis ULBI"
+                        loading="lazy" decoding="async">
                 </figure>
             </div>
         </section>
