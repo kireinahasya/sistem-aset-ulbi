@@ -66,6 +66,9 @@
                                 <input class="form-control w-auto" id="tanggal" name="tanggal" type="date" value="{{ $date }}" required>
                                 <button class="btn btn-primary">Cek jadwal</button>
                             </div>
+                            @foreach (Arr::except($bookingFields, ['tanggal']) as $name => $value)
+                                <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                            @endforeach
                         </form>
                     @endisset
                     @if (! $room['canRequest'])

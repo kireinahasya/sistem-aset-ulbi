@@ -70,7 +70,7 @@ final class BorrowingController extends Controller
         ]);
     }
 
-    public function check(Request $request, RoomTimetable $timetable): JsonResponse
+    public function check(Request $request, DemoRoomSchedule $schedule, RoomTimetable $timetable): JsonResponse
     {
         $data = $request->validate([
             'ruangan' => ['required', 'string', 'max:80'],
@@ -81,7 +81,9 @@ final class BorrowingController extends Controller
         ]);
         $room = Room::query()->borrowable()->where('slug', $data['ruangan'])->first();
         if ($room === null) {
-            $status = 'unavailable';
+            $isLegacyDemoRoom = ! Room::query()->where('slug', $data['ruangan'])->exists()
+                && Arr::first($schedule->rooms(), fn (array $entry): bool => $entry['slug'] === $data['ruangan']) !== null;
+            $status = $isLegacyDemoRoom ? 'unknown' : 'unavailable';
         } elseif ($room->kapasitas_orang < (int) $data['jumlah_peserta']) {
             $status = 'capacity';
         } else {

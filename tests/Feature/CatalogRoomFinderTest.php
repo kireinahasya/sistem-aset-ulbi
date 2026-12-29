@@ -99,9 +99,14 @@ class CatalogRoomFinderTest extends TestCase
     public function test_explicit_legacy_room_remains_selected_without_listing_other_demo_rooms(): void
     {
         $this->importRooms();
+        $check = [
+            'tanggal' => '2027-02-09', 'jam_mulai' => '10:00', 'jam_selesai' => '11:00', 'jumlah_peserta' => 30,
+        ];
 
         $this->get('/ruangan/ruang-c')->assertOk()
             ->assertSee(route('borrowings.create', ['ruangan' => 'ruang-c']).'#aset-peminjaman');
+        $this->getJson(route('borrowings.check', ['ruangan' => 'ruang-c'] + $check))
+            ->assertOk()->assertExactJson(['status' => 'unknown']);
 
         $this->get('/peminjaman/baru?ruangan=ruang-c')->assertOk()
             ->assertViewHas('rooms', fn (array $rooms): bool => collect($rooms)->contains(
@@ -123,6 +128,8 @@ class CatalogRoomFinderTest extends TestCase
 
         $this->get('/peminjaman/baru?ruangan=ruang-b')->assertOk()
             ->assertViewHas('rooms', fn (array $rooms): bool => ! collect($rooms)->contains('slug', 'ruang-b'));
+        $this->getJson(route('borrowings.check', ['ruangan' => 'ruang-b'] + $check))
+            ->assertOk()->assertExactJson(['status' => 'unavailable']);
     }
 
     public function test_building_is_applied_before_ranking_and_the_five_room_limit(): void
@@ -180,10 +187,14 @@ class CatalogRoomFinderTest extends TestCase
 
         $this->get($detail.'&ruangan=r-test-201&email=leak%40example.org')->assertOk()
             ->assertSee(route('borrowings.create', ['ruangan' => 'r-test-101'] + $fields).'#aset-peminjaman')
+            ->assertSee('type="hidden" name="jam_mulai" value="10:00"', false)
+            ->assertSee('type="hidden" name="jam_selesai" value="11:00"', false)
+            ->assertSee('type="hidden" name="jumlah_peserta" value="30"', false)
             ->assertDontSee('leak%40example.org');
 
         $this->get('/ruangan/r-test-101?tanggal=2027-02-09&jam_mulai=10:00&jam_selesai=09:00&jumlah_peserta=30')
-            ->assertOk()->assertDontSee('jam_mulai=');
+            ->assertOk()->assertDontSee('jam_mulai=')
+            ->assertDontSee('type="hidden" name="jam_mulai"', false);
     }
 
     public function test_unavailable_rooms_and_small_rooms_are_excluded(): void
