@@ -29,18 +29,14 @@ final class RoomCatalog
     }
 
     /**
-     * Return all choices for the form, or the five closest fits for a search.
-     * A match by capacity and facilities does not confirm a time slot.
+     * Keep all candidates until the timetable has excluded conflicting rooms.
      *
      * @param  list<string>  $facilities
      * @return list<array<string, mixed>>
      */
     public function choices(?int $participants = null, array $facilities = [], ?string $building = null): array
     {
-        $query = Room::query()
-            ->where('status_operasional', 'aktif')
-            ->where('status_peminjaman', 'boleh_dipinjam')
-            ->where('kapasitas_orang', '>=', $participants ?? 1);
+        $query = Room::query()->borrowable();
 
         if ($building !== null) {
             $query->where('gedung', $building);
@@ -51,7 +47,7 @@ final class RoomCatalog
         }
 
         if ($participants !== null) {
-            $query->orderBy('kapasitas_orang')->limit(5);
+            $query->where('kapasitas_orang', '>=', $participants)->orderBy('kapasitas_orang');
         }
 
         return $query->orderBy('gedung')->orderBy('kode_ruangan')

@@ -11,7 +11,10 @@ use App\Http\Controllers\MahasiswaProfileController;
 use App\Http\Controllers\RoomCatalogController;
 use App\Services\EquipmentCatalog;
 use App\Services\RoomCatalog;
+use App\Services\RoomTimetable;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 $availabilityDemo = [
@@ -69,6 +72,18 @@ Route::get('/ruangan/{room}', [RoomCatalogController::class, 'show'])->name('roo
 Route::get('/sarana', [EquipmentCatalogController::class, 'index'])->name('equipment.index');
 Route::get('/sarana/{equipment:slug}', [EquipmentCatalogController::class, 'show'])->name('equipment.show');
 Route::get('/peminjaman/baru', [BorrowingController::class, 'create'])->name('borrowings.create');
-Route::get('/jadwal-stok', function (RoomCatalog $rooms, EquipmentCatalog $equipment) use ($availabilityDemo): View {
-    return view('availability', $rooms->isInstalled() ? ['inventory' => $equipment->items()] : $availabilityDemo);
+Route::get('/peminjaman/cek-jadwal', [BorrowingController::class, 'check'])->name('borrowings.check');
+Route::get('/jadwal-stok', function (Request $request, RoomCatalog $rooms, EquipmentCatalog $equipment, RoomTimetable $timetable) use ($availabilityDemo): View {
+    if (! $rooms->isInstalled()) {
+        return view('availability', $availabilityDemo);
+    }
+
+    $input = $request->validate(['tanggal' => ['sometimes', 'date_format:Y-m-d']]);
+    $date = $input['tanggal'] ?? CarbonImmutable::today('Asia/Jakarta')->toDateString();
+
+    return view('availability', [
+        'inventory' => $equipment->items(),
+        'date' => $date,
+        'scheduledRooms' => $timetable->on($date),
+    ]);
 })->name('availability');

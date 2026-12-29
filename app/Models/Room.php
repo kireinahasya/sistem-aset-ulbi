@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 #[Fillable([
@@ -27,6 +29,14 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class Room extends Model
 {
+    #[Scope]
+    protected function borrowable(Builder $query): void
+    {
+        $query->where('status_operasional', 'aktif')
+            ->where('status_peminjaman', 'boleh_dipinjam')
+            ->where('kapasitas_orang', '>', 0);
+    }
+
     /**
      * @return array<string, string>
      */

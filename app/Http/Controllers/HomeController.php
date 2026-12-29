@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\DemoRoomSchedule;
 use App\Services\RoomCatalog;
+use App\Services\RoomTimetable;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -12,7 +13,7 @@ use Illuminate\Validation\Rule;
 
 final class HomeController extends Controller
 {
-    public function __invoke(Request $request, DemoRoomSchedule $schedule, RoomCatalog $catalog): View
+    public function __invoke(Request $request, DemoRoomSchedule $schedule, RoomCatalog $catalog, RoomTimetable $timetable): View
     {
         $useCatalog = $catalog->isInstalled();
         $facilityLabels = $useCatalog ? RoomCatalog::FACILITIES : DemoRoomSchedule::FACILITIES;
@@ -27,8 +28,8 @@ final class HomeController extends Controller
 
         if ($isSearch) {
             $rules += [
-                'jam_mulai' => ['bail', 'required', 'date_format:H:i', 'after_or_equal:'.DemoRoomSchedule::OPENS_AT],
-                'jam_selesai' => ['bail', 'required', 'date_format:H:i', 'before_or_equal:'.DemoRoomSchedule::CLOSES_AT],
+                'jam_mulai' => ['bail', 'required', 'date_format:H:i', 'after_or_equal:'.RoomTimetable::OPENS_AT],
+                'jam_selesai' => ['bail', 'required', 'date_format:H:i', 'before_or_equal:'.RoomTimetable::CLOSES_AT],
                 'jumlah_peserta' => ['required', 'integer', 'min:1'],
                 'gedung' => ['nullable', 'string', Rule::in($buildings)],
                 'fasilitas' => ['sometimes', 'array', 'list'],
@@ -69,7 +70,10 @@ final class HomeController extends Controller
             ? CarbonImmutable::createFromFormat('!Y-m-d', $input['tanggal'], 'Asia/Jakarta')
             : $today;
         $selectedDate = $selectedDate->locale('id');
-        $rooms = $useCatalog ? [] : $schedule->roomsOn($selectedDate);
+        $month = $useCatalog
+            ? $timetable->between($selectedDate->startOfMonth()->toDateString(), $selectedDate->endOfMonth()->toDateString())
+            : [];
+        $rooms = $useCatalog ? ($month[$selectedDate->toDateString()] ?? []) : $schedule->roomsOn($selectedDate);
         $form = array_filter($input, 'is_string') + [
             'jam_mulai' => '09:00',
             'jam_selesai' => '10:00',
@@ -80,13 +84,14 @@ final class HomeController extends Controller
         if ($isSearch && $errors->isEmpty()) {
             $participants = (int) $input['jumlah_peserta'];
             $recommendations = $useCatalog
-                ? $catalog->choices($participants, $facilities, $input['gedung'] ?? null)
+                ? $timetable->recommendations($catalog->choices($participants, $facilities, $input['gedung'] ?? null), $rooms, $input['jam_mulai'], $input['jam_selesai'])
                 : $schedule->recommendations($rooms, $input['jam_mulai'], $input['jam_selesai'], $participants, $facilities);
         }
 
         return view('home', [
             'useCatalog' => $useCatalog,
-            'calendar' => $this->calendar($selectedDate, $today, $useCatalog ? null : $schedule),
+            'calendar' => $this->calendar($selectedDate, $today, $useCatalog ? null : $schedule, $month),
+            'scheduledCount' => count($rooms),
             'calendarFilters' => $recommendations === null ? [] : ['cari' => 1] + $validator->validated(),
             'buildings' => $buildings,
             'bookingFields' => $recommendations === null ? [] : $validator->safe()->only(['tanggal', 'jam_mulai', 'jam_selesai', 'jumlah_peserta']),
@@ -100,17 +105,18 @@ final class HomeController extends Controller
         ]);
     }
 
-    private function calendar(CarbonImmutable $selectedDate, CarbonImmutable $today, ?DemoRoomSchedule $schedule): array
+    private function calendar(CarbonImmutable $selectedDate, CarbonImmutable $today, ?DemoRoomSchedule $schedule, array $month): array
     {
         $firstDay = $selectedDate->startOfMonth();
         $days = array_fill(0, $firstDay->dayOfWeekIso - 1, null);
 
         for ($day = $firstDay; $day->isSameMonth($firstDay); $day = $day->addDay()) {
+            $entries = $schedule?->roomsOn($day) ?? $month[$day->toDateString()] ?? [];
             $days[] = [
                 'date' => $day->toDateString(),
                 'label' => $day->translatedFormat('l, j F Y'),
                 'number' => $day->day,
-                'roomCount' => $schedule === null ? null : count(array_filter($schedule->roomsOn($day), fn (array $room): bool => $room['slots'] !== [])),
+                'roomCount' => $entries === [] ? null : count(array_filter($entries, fn (array $room): bool => $room['slots'] !== [])),
                 'selected' => $day->isSameDay($selectedDate),
                 'today' => $day->isSameDay($today),
             ];

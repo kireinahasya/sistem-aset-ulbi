@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Room;
 use App\Services\DemoRoomSchedule;
 use App\Services\RoomCatalog;
+use App\Services\RoomTimetable;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -77,7 +79,7 @@ final class RoomCatalogController extends Controller
         ]);
     }
 
-    public function show(Request $request, DemoRoomSchedule $schedule, RoomCatalog $catalog, string $room): View
+    public function show(Request $request, DemoRoomSchedule $schedule, RoomCatalog $catalog, RoomTimetable $timetable, string $room): View
     {
         $validator = Validator::make($request->query(), [
             'tanggal' => ['required', 'date_format:Y-m-d'],
@@ -90,11 +92,22 @@ final class RoomCatalogController extends Controller
         if (Schema::hasTable('rooms')) {
             $detail = Room::where('slug', $room)->first();
             if ($detail !== null) {
-                return view('rooms.show', ['room' => $catalog->describe($detail), 'bookingFields' => $bookingFields]);
+                $input = $request->validate(['tanggal' => ['sometimes', 'date_format:Y-m-d']]);
+                $date = $input['tanggal'] ?? CarbonImmutable::today('Asia/Jakarta')->toDateString();
+                $entry = $timetable->on($date, $detail->id)[$room] ?? null;
+                $roomData = $catalog->describe($detail);
+                $roomData['scheduleKnown'] = $entry !== null;
+
+                return view('rooms.show', [
+                    'room' => $roomData,
+                    'date' => $date,
+                    'slots' => $entry['slots'] ?? null,
+                    'bookingFields' => $bookingFields,
+                ]);
             }
         }
 
-        // Keep links from the existing calendar and search working until those pages use campus schedules.
+        // Keep old bookmarks for rooms outside the imported catalog working.
         $legacy = Arr::first($schedule->rooms(), fn (array $entry): bool => $entry['slug'] === $room);
         abort_if($legacy === null, 404);
 

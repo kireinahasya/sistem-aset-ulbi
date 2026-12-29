@@ -80,14 +80,17 @@
             </fieldset>
         </details>
 
-        @unless ($useCatalog)
-            <div class="method-note" aria-label="Metode pencarian">
+        <div class="method-note" aria-label="Metode pencarian">
+            @if ($useCatalog)
+                <span>Best-Fit</span>
+                <span>Prioritas untuk jadwal yang tersedia</span>
+            @else
                 <span>Interval conflict detection</span>
                 <span>Tidak bentrok</span>
                 <span>Kapasitas cukup</span>
                 <span>Best-Fit</span>
-            </div>
-        @endunless
+            @endif
+        </div>
 
         <button class="btn btn-primary room-search-submit" type="submit">Cari rekomendasi</button>
     </form>
@@ -100,14 +103,14 @@
                     @if (isset($calendarFilters['gedung']))
                         <a class="back-link" href="{{ route('home', Arr::except($calendarFilters, 'gedung')) }}#hasil-pencarian">Cari di semua gedung</a>
                     @else
-                        {{ $useCatalog ? 'Periksa jumlah peserta dan fasilitas yang dipilih.' : 'Coba ganti jam, jumlah peserta, atau fasilitas.' }}
+                        {{ $useCatalog ? 'Coba ganti waktu, jumlah peserta, atau fasilitas.' : 'Coba ganti jam, jumlah peserta, atau fasilitas.' }}
                     @endif
                 </p>
             @else
                 <p class="asset-detail recommendation-explanation">
                     @if ($useCatalog)
                         {{ $selectedDate->translatedFormat('j F Y') }} · {{ $form['jam_mulai'] }}–{{ $form['jam_selesai'] }} WIB · {{ $form['jumlah_peserta'] }} peserta<br>
-                        Best-Fit menampilkan hingga lima ruangan dengan sisa kursi paling sedikit. Jadwal perlu dikonfirmasi kepada pengelola.
+                        Ruangan dengan jadwal yang tersedia diprioritaskan, lalu diurutkan dari sisa kursi paling sedikit. Jadwal yang belum tercatat perlu dikonfirmasi.
                     @else
                         Ruangan tersedia pada jam pilihanmu, diurutkan dari sisa kursi paling sedikit.
                     @endif
@@ -116,7 +119,7 @@
                     @foreach ($recommendations as $room)
                         <li class="recommendation-card">
                             <div class="recommendation-title">
-                                <strong><a class="room-detail-link" href="{{ route('rooms.show', ['room' => $room['slug']] + $bookingFields) }}">{{ $room['name'] }}</a></strong>
+                                <strong><a class="room-detail-link" href="{{ route('rooms.show', ['room' => $room['slug'], 'tanggal' => $selectedDate->toDateString()] + $bookingFields) }}">{{ $room['name'] }}</a></strong>
                                 @if ($loop->first)
                                     <span class="recommendation-rank">Best-Fit</span>
                                 @endif
@@ -125,11 +128,10 @@
                                 <span class="asset-detail">{{ $room['building'] }} · {{ $room['code'] }}</span>
                             @endif
                             <div class="recommendation-badges" aria-label="Status kecocokan">
-                                @if ($useCatalog)
-                                    <span class="asset-status status-low">Konfirmasi jadwal ke {{ $room['manager'] ?: 'pengelola' }}</span>
+                                @if ($useCatalog && ! $room['scheduleKnown'])
+                                    <span class="asset-status status-low">Jadwal perlu dikonfirmasi ke {{ $room['manager'] ?: 'pengelola' }}</span>
                                 @else
-                                    <span class="asset-status status-available">Tidak bentrok</span>
-                                    <span class="asset-status status-available">Kapasitas cukup</span>
+                                    <span class="asset-status status-available">Tersedia pada jam pilihanmu</span>
                                 @endif
                             </div>
                             <span>Kapasitas {{ $room['capacity'] }} orang · {{ $room['spareSeats'] === 0 ? 'Kapasitas pas' : 'Sisa '.$room['spareSeats'].' kursi' }}</span>
