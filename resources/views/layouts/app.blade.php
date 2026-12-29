@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Sistem Aset ULBI')</title>
+    <script src="{{ asset('assets/ulbi/scroll.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/ulbi/theme.css') }}">
     @stack('head')

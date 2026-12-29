@@ -43,6 +43,22 @@ class HomeContentTest extends TestCase
         ]);
     }
 
+    public function test_home_loads_scroll_restoration_script_and_scroll_targets(): void
+    {
+        $response = $this->get('/')->assertOk()
+            ->assertSee('<script src="'.asset('assets/ulbi/scroll.js').'"></script>', false)
+            ->assertSee('id="ketersediaan" tabindex="-1"', false)
+            ->assertSee('id="cari-ruangan" tabindex="-1"', false)
+            ->assertSee('action="'.route('home').'#hasil-pencarian"', false);
+
+        $html = $response->getContent();
+        $this->assertLessThan(
+            strpos($html, 'assets/ulbi/theme.css'),
+            strpos($html, 'assets/ulbi/scroll.js')
+        );
+        $this->assertFileExists(public_path('assets/ulbi/scroll.js'));
+    }
+
     public function test_home_has_search_metadata_open_graph_and_quick_links_for_guests(): void
     {
         $description = 'Cek ketersediaan ruangan dan sarana kampus ULBI, cari ruang sesuai kapasitas dan fasilitas, lalu ajukan peminjaman secara daring.';
