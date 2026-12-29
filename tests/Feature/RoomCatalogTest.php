@@ -2,33 +2,170 @@
 
 namespace Tests\Feature;
 
+use App\Models\Room;
+use App\Services\DatasetImporter;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RoomCatalogTest extends TestCase
 {
-    public function test_the_catalog_links_to_each_rooms_own_detail_page(): void
+    use RefreshDatabase;
+
+    private function importRooms(): void
     {
-        $catalog = $this->get('/ruangan')->assertOk();
+        app(DatasetImporter::class)->importRooms(base_path('tests/Fixtures/datasets/ruangan.csv'));
+    }
 
-        foreach (['a', 'b', 'c', 'd', 'e'] as $letter) {
-            $slug = 'ruang-'.$letter;
+    public function test_catalog_reads_imported_rooms_and_links_to_their_unique_codes(): void
+    {
+        $this->importRooms();
 
+        $catalog = $this->get('/ruangan')->assertOk()
+            ->assertSeeText('3 ruangan ditemukan')
+            ->assertSeeText('Kapasitas minimal')
+            ->assertSeeText('perlu dikonfirmasi kepada pengelola');
+
+        foreach (['r-test-101', 'r-test-102', 'r-test-201'] as $slug) {
             $catalog->assertSee('href="'.route('rooms.show', $slug).'"', false);
-            $this->get('/ruangan/'.$slug)
-                ->assertOk()
+
+            $this->get('/ruangan/'.$slug)->assertOk()
                 ->assertViewHas('room', fn (array $room): bool => $room['slug'] === $slug);
         }
     }
 
-    public function test_a_room_only_lists_its_own_builtin_facilities(): void
+    public function test_catalog_filters_location_capacity_facility_and_status(): void
     {
-        $this->get('/ruangan/ruang-c')
-            ->assertOk()
+        $this->importRooms();
+
+        $this->get('/ruangan?'.http_build_query([
+            'gedung' => 'Gedung Lain',
+            'lantai' => '2',
+            'pengelola' => 'BAAK',
+            'kapasitas' => '35',
+            'fasilitas' => 'tv',
+            'status' => 'boleh',
+        ]))->assertOk()
+            ->assertSeeText('R-TEST-102')
+            ->assertDontSeeText('R-TEST-101')
+            ->assertDontSeeText('R-TEST-201');
+
+        $this->get('/ruangan?status=tidak')->assertOk()
+            ->assertSeeText('R-TEST-201')
+            ->assertDontSeeText('R-TEST-101');
+    }
+
+    public function test_catalog_has_an_empty_state_for_missing_data_and_filters(): void
+    {
+        $this->get('/ruangan')->assertOk()->assertSeeText('Data ruangan belum tersedia.');
+
+        $this->importRooms();
+
+        $this->get('/ruangan?q=tidak-ada-ruangan')->assertOk()
+            ->assertSeeText('Tidak ada ruangan yang cocok.');
+    }
+
+    public function test_imported_room_details_show_own_facilities_and_missing_photo(): void
+    {
+        $this->importRooms();
+
+        $this->get('/ruangan/r-test-101')->assertOk()
+            ->assertSeeText('30 orang')
+            ->assertSeeText('Gedung Uji')
+            ->assertSeeText('Papan tulis')
+            ->assertDontSeeText('papan tulis')
+            ->assertSeeText('Infocus / proyektor')
+            ->assertSeeText('Foto ruangan belum tersedia')
+            ->assertSeeText('Jadwal ruangan ini belum tercatat.');
+
+        $this->get('/ruangan/r-test-102')->assertOk()
+            ->assertSeeText('1.000 orang')
+            ->assertSeeText('TV')
+            ->assertDontSeeText('Infocus / proyektor');
+    }
+
+    public function test_blacklisted_room_explains_restriction_and_has_no_borrowing_link(): void
+    {
+        $this->importRooms();
+
+        $this->get('/ruangan/r-test-201')->assertOk()
+            ->assertSeeText('Tidak dapat dipinjam')
+            ->assertSeeText('CONTOH BLACKLIST: gudang')
+            ->assertDontSee('href="'.route('borrowings.create', ['ruangan' => 'r-test-201']).'#aset-peminjaman"', false);
+    }
+
+    public function test_photo_path_on_public_disk_is_used_without_claiming_a_building_photo_is_a_room_photo(): void
+    {
+        $this->importRooms();
+        Storage::fake('public');
+        Storage::disk('public')->put('ruangan/foto-uji.jpg', 'image fixture');
+        Room::where('slug', 'r-test-101')->update(['foto_ruangan' => 'ruangan/foto-uji.jpg']);
+
+        $this->get('/ruangan/r-test-101')->assertOk()
+            ->assertViewHas('room', fn (array $room): bool => count($room['photos']) === 1
+                && str_ends_with($room['photos'][0], '/ruangan/foto-uji.jpg'))
+            ->assertSeeText('Buka foto ukuran penuh')
+            ->assertSee('loading="eager"', false);
+
+        Room::where('slug', 'r-test-101')->update(['foto_ruangan' => '../foto-uji.jpg']);
+
+        $this->get('/ruangan/r-test-101')->assertOk()
+            ->assertViewHas('room', fn (array $room): bool => $room['photos'] === []);
+    }
+
+    public function test_selected_imported_room_is_carried_to_form_without_an_assumed_schedule(): void
+    {
+        $this->importRooms();
+
+        $this->get('/peminjaman/baru?ruangan=r-test-101')->assertOk()
+            ->assertViewHas('rooms', fn (array $rooms): bool => collect($rooms)->contains(
+                fn (array $room): bool => $room['slug'] === 'r-test-101' && $room['scheduleKnown'] === false
+            ))
+            ->assertSee('data-schedule-known="false"', false);
+
+        $this->get('/peminjaman/baru?ruangan=r-test-201')->assertOk()
+            ->assertViewHas('rooms', fn (array $rooms): bool => ! in_array('r-test-201', array_column($rooms, 'slug'), true));
+    }
+
+    public function test_legacy_room_links_from_calendar_still_work(): void
+    {
+        $this->get('/ruangan/ruang-c')->assertOk()
             ->assertSeeText('24 orang')
             ->assertSeeText('AC')
             ->assertSeeText('Papan tulis')
             ->assertDontSeeText('Proyektor')
             ->assertDontSeeText('Sound system');
+    }
+
+    public function test_database_room_takes_priority_when_its_slug_matches_a_demo_room(): void
+    {
+        $this->importRooms();
+
+        Room::create([
+            'kode_ruangan' => 'R-TEST-LEGACY',
+            'slug' => 'ruang-c',
+            'nama_ruangan' => 'Ruang C dari Dataset',
+            'kapasitas_orang' => 12,
+            'status_operasional' => 'aktif',
+            'status_peminjaman' => 'boleh_dipinjam',
+        ]);
+
+        $this->get('/ruangan/ruang-c')->assertOk()
+            ->assertSeeText('Ruang C dari Dataset')
+            ->assertSeeText('12 orang')
+            ->assertDontSeeText('24 orang');
+    }
+
+    public function test_room_detail_marks_room_catalog_navigation_as_current(): void
+    {
+        $this->importRooms();
+
+        $html = $this->get('/ruangan/r-test-101')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '~<a class="nav-link" href="'.preg_quote(route('rooms.index'), '~').'"\s+aria-current="page"\s*>Katalog ruangan</a>~',
+            $html,
+        );
     }
 
     public function test_an_unknown_room_returns_not_found(): void

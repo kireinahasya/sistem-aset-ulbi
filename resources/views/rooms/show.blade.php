@@ -2,34 +2,98 @@
 
 @section('title', $room['name'].' | Sistem Aset ULBI')
 
-@section('content')
-    <div class="container-xl availability-page">
-        <a class="back-link" href="{{ route('rooms.index') }}">Kembali ke katalog</a>
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/ulbi/rooms.css') }}">
+@endpush
 
-        <header class="availability-heading availability-page-heading">
-            <h1>{{ $room['name'] }}</h1>
+@section('content')
+    <div class="container-xl room-directory room-detail-page">
+        <nav class="directory-breadcrumb" aria-label="Navigasi halaman">
+            <a href="{{ route('rooms.index') }}">Katalog ruangan</a><span aria-hidden="true">/</span>
+            <span aria-current="page">{{ $room['name'] }}</span>
+        </nav>
+
+        <header class="directory-detail-heading">
+            <div>
+                @if ($room['code'])<p class="directory-code">{{ $room['code'] }} · {{ $room['type'] }}</p>@endif
+                <h1>{{ $room['name'] }}</h1>
+                @if ($room['building'] || $room['floor'])
+                    <p>{{ $room['building'] }}@if ($room['floor']) · Lantai {{ $room['floor'] }}@endif</p>
+                @endif
+            </div>
+            <span class="directory-status {{ $room['canRequest'] ? 'is-allowed' : 'is-restricted' }}">{{ $room['status'] }}</span>
         </header>
 
-        <div class="row g-3">
-            <div class="col-md-7">
-                <section class="availability-panel" aria-labelledby="fasilitas-ruangan">
-                    <h2 class="panel-heading" id="fasilitas-ruangan">Fasilitas bawaan</h2>
-                    <ul class="list-unstyled mb-0">
-                        @foreach ($room['facilities'] as $code)
-                            <li class="asset-entry">{{ $facilityLabels[$code] }}</li>
-                        @endforeach
-                    </ul>
+        <div class="directory-detail-layout">
+            <div class="directory-detail-main">
+                <section class="directory-gallery" aria-label="Foto ruangan">
+                    @include('rooms.partials.photo', ['room' => $room, 'eager' => true])
+                    @if (count($room['photos']) > 1)
+                        <div class="directory-thumbnails">
+                            @foreach ($room['photos'] as $photo)
+                                <a href="{{ $photo }}" target="_blank" rel="noopener" aria-label="Buka foto {{ $loop->iteration }} {{ $room['name'] }}">
+                                    <img src="{{ $photo }}" alt="Foto {{ $loop->iteration }} {{ $room['name'] }}" loading="lazy" decoding="async">
+                                </a>
+                            @endforeach
+                        </div>
+                    @elseif (count($room['photos']) === 1)
+                        <a class="directory-full-photo" href="{{ $room['photos'][0] }}" target="_blank" rel="noopener">Buka foto ukuran penuh <span aria-hidden="true">↗</span></a>
+                    @endif
+                </section>
+
+                <section class="directory-panel" aria-labelledby="room-facilities-heading">
+                    <h2 id="room-facilities-heading">Fasilitas bawaan</h2>
+                    @if ($room['facilities'])
+                        <ul class="directory-facility-grid list-unstyled mb-0">
+                            @foreach ($room['facilities'] as $facility)
+                                <li><span aria-hidden="true">✓</span>{{ $facility }}</li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <p class="directory-muted mb-0">Informasi fasilitas belum tercatat.</p>
+                    @endif
+                    @if ($room['unverified'])
+                        <p class="directory-note">Kapasitas, fasilitas, dan status peminjaman perlu dikonfirmasi kepada pengelola.</p>
+                    @endif
+                </section>
+
+                <section class="directory-panel" aria-labelledby="room-schedule-heading">
+                    <h2 id="room-schedule-heading">Jadwal penggunaan</h2>
+                    @if ($room['scheduleKnown'])
+                        <p class="directory-muted">Lihat jadwal melalui kalender ketersediaan.</p>
+                        <a class="directory-reset" href="{{ route('home') }}#ketersediaan">Lihat kalender ketersediaan</a>
+                    @else
+                        <p class="directory-muted mb-0">Jadwal ruangan ini belum tercatat. Ketersediaan pada tanggal dan jam kegiatan perlu dikonfirmasi kepada {{ $room['manager'] ?: 'pengelola' }}.</p>
+                    @endif
                 </section>
             </div>
 
-            <div class="col-md-5">
-                <section class="availability-panel room-card" aria-labelledby="kapasitas-ruangan">
-                    <h2 id="kapasitas-ruangan">Kapasitas</h2>
-                    <p class="room-capacity">{{ $room['capacity'] }} orang</p>
-                    <a class="btn btn-primary booking-button mt-3" href="{{ route('borrowings.create', ['ruangan' => $room['slug']]) }}#aset-peminjaman">Pinjam ruangan dan sarana</a>
-                    <a class="back-link" href="{{ route('home') }}#ketersediaan">Lihat kalender ketersediaan</a>
+            <aside class="directory-detail-side">
+                <section class="directory-panel directory-booking-panel" aria-labelledby="room-info-heading">
+                    <h2 id="room-info-heading">Informasi ruangan</h2>
+                    <dl class="directory-detail-meta">
+                        <div><dt>Kapasitas</dt><dd>{{ $room['capacity'] > 0 ? number_format($room['capacity'], 0, ',', '.').' orang' : 'Belum tercatat' }}</dd></div>
+                        <div><dt>Pengelola</dt><dd>{{ $room['manager'] ?: 'Belum tercatat' }}</dd></div>
+                        @if ($room['location'])<div><dt>Lokasi</dt><dd>{{ $room['location'] }}</dd></div>@endif
+                        @if ($room['operational'])<div><dt>Status operasional</dt><dd>{{ $room['operational'] }}</dd></div>@endif
+                    </dl>
+
+                    @if ($room['restriction'])
+                        <div class="directory-restriction"><strong>Alasan tidak dapat dipinjam</strong><p>{{ $room['restriction'] }}</p></div>
+                    @endif
+
+                    @if ($room['canRequest'])
+                        <p class="directory-muted">Sarana tambahan dapat dipilih bersama ruangan dalam satu formulir.</p>
+                        @if (! $room['scheduleKnown'])
+                            <p class="directory-note">Jadwal harus diperiksa sebelum pengajuan dapat diproses.</p>
+                        @endif
+                        <a class="btn btn-primary directory-borrow-btn" href="{{ route('borrowings.create', ['ruangan' => $room['slug']]) }}#aset-peminjaman">Pinjam ruangan dan sarana</a>
+                    @else
+                        <p class="directory-muted mb-0">Ruangan ini tidak dapat dipilih untuk peminjaman.</p>
+                    @endif
                 </section>
-            </div>
+                <a href="{{ route('rooms.index') }}" class="directory-reset"><span aria-hidden="true">←</span> Kembali ke katalog</a>
+            </aside>
         </div>
     </div>
 @endsection

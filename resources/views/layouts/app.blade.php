@@ -6,6 +6,7 @@
     <title>@yield('title', 'Sistem Aset ULBI')</title>
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/ulbi/theme.css') }}">
+    @stack('styles')
 </head>
 <body>
     <a class="skip-link" href="#konten">Lewati ke konten</a>
@@ -36,7 +37,7 @@
 
             <nav id="primary-nav" class="site-nav" aria-label="Navigasi utama">
                 <a class="nav-link" href="{{ route('rooms.index') }}"
-                    @if (request()->routeIs('rooms.index')) aria-current="page" @endif>Katalog ruangan</a>
+                    @if (request()->routeIs('rooms.*')) aria-current="page" @endif>Katalog ruangan</a>
                 <a class="nav-link" href="{{ route('equipment.index') }}"
                     @if (request()->routeIs('equipment.index')) aria-current="page" @endif>Sarana tambahan</a>
                 <a class="nav-link" href="{{ route('borrowings.create') }}"
