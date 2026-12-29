@@ -1,11 +1,11 @@
 <section class="availability-panel finder-panel home-search-panel room-finder" aria-labelledby="cari-ruangan">
     <header class="room-finder-heading">
         <h3 id="cari-ruangan" tabindex="-1">Cari ruangan</h3>
-        <p class="asset-detail search-hint">Masukkan tanggal, jam, &amp; perkiraan orang. Sistem cek jadwal bentrok otomatis lalu rekomendasikan ruangan Best-Fit.</p>
+        <p class="asset-detail search-hint">{{ $useCatalog ? 'Pilih fasilitas yang wajib ada di ruangan. Kamu bisa menambahkan sarana lain di formulir peminjaman.' : 'Masukkan waktu dan jumlah peserta untuk mencari ruangan yang tersedia.' }}</p>
     </header>
 
     @if ($formErrors->isNotEmpty())
-        <div class="search-errors" role="alert">
+        <div class="search-errors" id="hasil-pencarian" tabindex="-1" role="alert">
             <ul>
                 @foreach (array_unique($formErrors->all()) as $message)
                     <li>{{ $message }}</li>
@@ -14,7 +14,7 @@
         </div>
     @endif
 
-    <form action="{{ route('home') }}#cari-ruangan" method="get" class="room-search home-room-search room-search-method">
+    <form action="{{ route('home') }}#hasil-pencarian" method="get" class="room-search home-room-search room-search-method">
         <input type="hidden" name="cari" value="1">
 
         <div class="search-fields search-fields-primary">
@@ -65,37 +65,57 @@
         </details>
 
         <div class="method-note" aria-label="Metode pencarian">
-            <span>Interval conflict detection</span>
-            <span>Tidak bentrok</span>
-            <span>Kapasitas cukup</span>
-            <span>Best-Fit</span>
+            @if ($useCatalog)
+                <span>Best-Fit</span>
+                <span>Jadwal perlu dikonfirmasi</span>
+            @else
+                <span>Interval conflict detection</span>
+                <span>Tidak bentrok</span>
+                <span>Kapasitas cukup</span>
+                <span>Best-Fit</span>
+            @endif
         </div>
 
         <button class="btn btn-primary room-search-submit" type="submit">Cari rekomendasi</button>
     </form>
 
     @if ($recommendations !== null)
-        <section class="recommendation-results room-recommendations" aria-labelledby="judul-rekomendasi" aria-live="polite">
-            <h4 id="judul-rekomendasi">Rekomendasi ruangan</h4>
+        <section class="recommendation-results room-recommendations" aria-labelledby="hasil-pencarian" aria-live="polite">
+            <h4 id="hasil-pencarian" tabindex="-1">Rekomendasi ruangan</h4>
             @if ($recommendations === [])
-                <p class="asset-detail empty-state">Tidak ada ruangan yang cocok. Coba ganti jam, jumlah peserta, atau fasilitas.</p>
+                <p class="asset-detail empty-state">Tidak ada ruangan yang cocok. {{ $useCatalog ? 'Periksa jumlah peserta dan fasilitas yang dipilih.' : 'Coba ganti jam, jumlah peserta, atau fasilitas.' }}</p>
             @else
                 <p class="asset-detail recommendation-explanation">
-                    Sudah lolos <strong>cek konflik jadwal</strong>, kapasitas &amp; fasilitas; urutan <strong>Best-Fit</strong> dari sisa kursi paling sedikit.
+                    @if ($useCatalog)
+                        Hingga lima pilihan dengan sisa kursi paling sedikit. Konfirmasikan jadwal
+                        {{ $selectedDate->translatedFormat('j F Y') }} pukul {{ $form['jam_mulai'] }}–{{ $form['jam_selesai'] }} WIB
+                        kepada pengelola sebelum mengajukan peminjaman.
+                    @else
+                        Ruangan tersedia pada jam pilihanmu, diurutkan dari sisa kursi paling sedikit.
+                    @endif
                 </p>
                 <ol>
                     @foreach ($recommendations as $room)
                         <li class="recommendation-card">
                             <div class="recommendation-title">
                                 <strong><a class="room-detail-link" href="{{ route('rooms.show', $room['slug']) }}">{{ $room['name'] }}</a></strong>
-                                <span class="recommendation-rank">Best-Fit</span>
+                                @if ($loop->first)
+                                    <span class="recommendation-rank">Best-Fit</span>
+                                @endif
                             </div>
+                            @if ($useCatalog)
+                                <span class="asset-detail">{{ $room['building'] }} · {{ $room['code'] }}</span>
+                            @endif
                             <div class="recommendation-badges" aria-label="Status kecocokan">
-                                <span class="asset-status status-available">Tidak bentrok</span>
-                                <span class="asset-status status-available">Kapasitas cukup</span>
+                                @if ($useCatalog)
+                                    <span class="asset-status status-low">Jadwal perlu dikonfirmasi ke {{ $room['manager'] ?: 'pengelola' }}</span>
+                                @else
+                                    <span class="asset-status status-available">Tidak bentrok</span>
+                                    <span class="asset-status status-available">Kapasitas cukup</span>
+                                @endif
                             </div>
-                            <span>Kapasitas {{ $room['capacity'] }} orang · Sisa {{ $room['spareSeats'] }} kursi</span>
-                            <span class="asset-detail">Fasilitas: {{ implode(' · ', array_map(fn ($code) => $facilityLabels[$code], $room['facilities'])) }}</span>
+                            <span>Kapasitas {{ $room['capacity'] }} orang · {{ $room['spareSeats'] === 0 ? 'Kapasitas pas' : 'Sisa '.$room['spareSeats'].' kursi' }}</span>
+                            <span class="asset-detail">{{ implode(' · ', array_map(fn ($code) => $facilityLabels[$code], $room['facilities'])) ?: 'Fasilitas belum tercatat' }}</span>
                             <a class="back-link" href="{{ route('borrowings.create', [
                                 'ruangan' => $room['slug'],
                                 'tanggal' => $selectedDate->toDateString(),
