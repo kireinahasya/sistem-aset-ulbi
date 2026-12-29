@@ -114,6 +114,9 @@
                     @endif
                 </p>
             @else
+                <p class="recommendation-summary" role="status">
+                    Menampilkan <strong>{{ count($recommendations) }}</strong> dari <strong>{{ $recommendationTotal }}</strong> ruangan cocok
+                </p>
                 <p class="asset-detail recommendation-explanation">
                     @if ($useCatalog)
                         {{ $selectedDate->translatedFormat('j F Y') }} · {{ $form['jam_mulai'] }}–{{ $form['jam_selesai'] }} WIB · {{ $form['jumlah_peserta'] }} peserta<br>
@@ -132,7 +135,7 @@
                                 @endif
                             </div>
                             @if ($useCatalog)
-                                <span class="asset-detail">{{ $room['building'] }} · {{ $room['code'] }}</span>
+                                <span class="asset-detail">{{ $room['building'] }} · {{ $room['code'] }} · Pengelola {{ $room['manager'] ?: 'belum tercatat' }}</span>
                             @endif
                             <div class="recommendation-badges" aria-label="Status kecocokan">
                                 @if ($useCatalog && ! $room['scheduleKnown'])
@@ -143,10 +146,19 @@
                             </div>
                             <span>Kapasitas {{ $room['capacity'] }} orang · {{ $room['spareSeats'] === 0 ? 'Kapasitas pas' : 'Sisa '.$room['spareSeats'].' kursi' }}</span>
                             <span class="asset-detail">{{ implode(' · ', array_map(fn ($code) => $facilityLabels[$code], $room['facilities'])) ?: 'Fasilitas belum tercatat' }}</span>
+                            @if (! empty($room['slots']))
+                                <div class="recommendation-slots">
+                                    <span class="asset-detail">Jam kosong {{ $selectedDate->translatedFormat('j F Y') }}</span>
+                                    @include('partials.room-slots', ['slots' => $room['slots']])
+                                </div>
+                            @endif
                             <a class="back-link" href="{{ route('borrowings.create', ['ruangan' => $room['slug']] + $bookingFields) }}#aset-peminjaman">Pilih ruangan dan sarana</a>
                         </li>
                     @endforeach
                 </ol>
+                <div class="recommendation-more">
+                    <a class="back-link" href="{{ route('rooms.index', $catalogSearchFilters) }}">Lihat semua di katalog ruangan</a>
+                </div>
             @endif
         </section>
     @endif

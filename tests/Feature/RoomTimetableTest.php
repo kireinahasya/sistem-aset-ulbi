@@ -72,12 +72,20 @@ class RoomTimetableTest extends TestCase
             ->assertSee(route('rooms.show', ['room' => 'r-test-101', 'tanggal' => '2027-02-09']));
         $days = collect($response->viewData('calendar')['weeks'])->flatten(1)->filter()->keyBy('date');
         $this->assertSame(1, $days['2027-02-09']['roomCount']);
+        $this->assertSame(1, $days['2027-02-09']['scheduledCount']);
         $this->assertSame(0, $days['2027-02-10']['roomCount']);
         $this->assertNull($days['2027-02-16']['roomCount']);
+        $this->assertNull($days['2027-02-16']['scheduledCount']);
         $this->assertFalse($days->has('2027-03-01'));
 
+        $response->assertSeeText('1 dari 2 ruangan terjadwal')
+            ->assertSeeText('1 ruangan belum berjadwal')
+            ->assertSeeText('Belum tercatat');
         $this->get('/?tanggal=2027-02-10')->assertSeeText('Semua ruangan dengan jadwal tercatat sudah penuh');
-        $this->get('/?tanggal=2027-02-16')->assertSeeText('Jadwal tanggal ini belum tercatat.');
+        $this->get('/?tanggal=2027-02-16')
+            ->assertSeeText('Jadwal tanggal ini belum tercatat.')
+            ->assertSeeText('0 dari 2 ruangan terjadwal')
+            ->assertSeeText('2 ruangan belum berjadwal');
         $this->get('/?tanggal=2027-03-01')->assertSeeText('08.00–17.00 WIB');
         $this->get('/jadwal-stok?tanggal=2027-02-09')->assertSeeText('12.00–13.00 WIB');
         $this->get('/ruangan/r-test-101?tanggal=2027-02-09')->assertSeeText('12.00–13.00 WIB')

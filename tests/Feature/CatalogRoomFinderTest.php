@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Room;
+use App\Models\RoomSchedule;
 use App\Services\DatasetImporter;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -53,9 +54,29 @@ class CatalogRoomFinderTest extends TestCase
             ->assertSeeTextInOrder(['Gedung Uji', 'R-TEST-101', 'Gedung Lain', 'R-TEST-102'])
             ->assertDontSeeText('R-TEST-201')
             ->assertSeeText('Jadwal perlu dikonfirmasi')
+            ->assertSeeText('Pengelola BAAK')
+            ->assertDontSeeText('Jam kosong')
             ->assertDontSeeText('Tidak bentrok')
             ->assertDontSeeText('slot kosong')
             ->assertDontSeeText('Ruang A');
+    }
+
+    public function test_confirmed_matches_show_free_slots_and_catalog_link_with_filters(): void
+    {
+        $this->importRooms();
+        RoomSchedule::create([
+            'room_id' => Room::where('slug', 'r-test-101')->firstOrFail()->id,
+            'tanggal' => '2027-02-09',
+            'jam_terpakai' => [],
+        ]);
+
+        $this->get($this->search(['gedung' => 'Gedung Uji', 'fasilitas' => ['ac', 'proyektor']]))->assertOk()
+            ->assertSeeText('Menampilkan 1 dari 1 ruangan cocok')
+            ->assertSeeText('Pengelola BAAK')
+            ->assertSeeText('Jam kosong 9 Februari 2027')
+            ->assertSeeText('08.00–17.00 WIB')
+            ->assertSeeText('Lihat semua di katalog ruangan')
+            ->assertSee(route('rooms.index', ['gedung' => 'Gedung Uji', 'kapasitas' => 30, 'fasilitas' => 'ac', 'status' => 'boleh']));
     }
 
     public function test_five_closest_choices_are_returned_in_a_stable_order_when_capacity_ties(): void
@@ -71,6 +92,7 @@ class CatalogRoomFinderTest extends TestCase
         }
 
         $this->get($this->search())->assertOk()
+            ->assertSeeText('Menampilkan 5 dari 6 ruangan cocok')
             ->assertSeeTextInOrder(['R-2', 'R-3', 'R-4', 'R-5', 'R-6'])
             ->assertDontSeeText('R-1')
             ->assertSeeText('Fasilitas belum tercatat');

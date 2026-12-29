@@ -102,6 +102,7 @@ final class HomeController extends Controller
             ? $timetable->between($selectedDate->startOfMonth()->toDateString(), $selectedDate->endOfMonth()->toDateString())
             : [];
         $rooms = $useCatalog ? ($month[$selectedDate->toDateString()] ?? []) : $schedule->roomsOn($selectedDate);
+        $totalRooms = $useCatalog ? $catalog->roomCount() : count($schedule->rooms());
         $form = array_filter($input, 'is_string') + [
             'jam_mulai' => '09:00',
             'jam_selesai' => '10:00',
@@ -109,17 +110,30 @@ final class HomeController extends Controller
         ];
         $facilities = is_array($input['fasilitas'] ?? null) ? array_filter($input['fasilitas'], 'is_string') : [];
         $recommendations = null;
+        $recommendationTotal = 0;
         if ($isSearch && $errors->isEmpty()) {
             $participants = (int) $input['jumlah_peserta'];
-            $recommendations = $useCatalog
-                ? $timetable->recommendations($catalog->choices($participants, $facilities, $input['gedung'] ?? null), $rooms, $input['jam_mulai'], $input['jam_selesai'])
-                : $schedule->recommendations($rooms, $input['jam_mulai'], $input['jam_selesai'], $participants, $facilities);
+            if ($useCatalog) {
+                $result = $timetable->recommendWithTotal($catalog->choices($participants, $facilities, $input['gedung'] ?? null), $rooms, $input['jam_mulai'], $input['jam_selesai']);
+                $recommendations = $result['rooms'];
+                $recommendationTotal = $result['total'];
+            } else {
+                $recommendations = $schedule->recommendations($rooms, $input['jam_mulai'], $input['jam_selesai'], $participants, $facilities);
+                $recommendationTotal = count($recommendations);
+            }
         }
+        $catalogSearchFilters = array_filter([
+            'gedung' => $form['gedung'] ?? null,
+            'kapasitas' => $form['jumlah_peserta'],
+            'fasilitas' => $facilities[0] ?? null,
+            'status' => 'boleh',
+        ], fn ($value): bool => is_string($value) && $value !== '');
 
         return view('home', [
             'useCatalog' => $useCatalog,
             'calendar' => $this->calendar($selectedDate, $today, $useCatalog ? null : $schedule, $month),
             'scheduledCount' => count($rooms),
+            'totalRooms' => $totalRooms,
             'calendarFilters' => $recommendations === null ? [] : ['cari' => 1] + $validator->validated(),
             'buildings' => $buildings,
             'bookingFields' => $recommendations === null ? [] : $validator->safe()->only(['tanggal', 'jam_mulai', 'jam_selesai', 'jumlah_peserta']),
@@ -132,6 +146,8 @@ final class HomeController extends Controller
             'selectedFacilities' => $facilities,
             'formErrors' => $errors,
             'recommendations' => $recommendations,
+            'recommendationTotal' => $recommendationTotal,
+            'catalogSearchFilters' => $catalogSearchFilters,
         ]);
     }
 
@@ -147,6 +163,7 @@ final class HomeController extends Controller
                 'label' => $day->translatedFormat('l, j F Y'),
                 'number' => $day->day,
                 'roomCount' => $entries === [] ? null : count(array_filter($entries, fn (array $room): bool => $room['slots'] !== [])),
+                'scheduledCount' => $entries === [] ? null : count($entries),
                 'selected' => $day->isSameDay($selectedDate),
                 'today' => $day->isSameDay($today),
             ];

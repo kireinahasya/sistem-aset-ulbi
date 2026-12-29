@@ -30,6 +30,44 @@ class RoomFinderTest extends TestCase
             ->assertViewHas('availableRooms', fn (array $rooms): bool => array_column($rooms, 'name') === ['Ruang A', 'Ruang B', 'Ruang C', 'Ruang D']);
     }
 
+    public function test_calendar_shows_schedule_coverage_legend_and_today_shortcut(): void
+    {
+        $response = $this->get('/')->assertOk()
+            ->assertSeeText('5 dari 5 ruangan terjadwal')
+            ->assertSeeText('Hari ini')
+            ->assertSeeText('Ada jam kosong')
+            ->assertDontSeeText('Belum tercatat')
+            ->assertSeeText('Penuh')
+            ->assertSee('class="calendar-legend"', false)
+            ->assertSee('href="'.route('home', ['tanggal' => '2026-11-16']).'#ketersediaan"', false);
+
+        $response->assertSee('class="calendar-today is-current"', false)
+            ->assertSee('aria-current="date" >Hari ini', false);
+
+        $days = collect($response->viewData('calendar')['weeks'])->flatten(1)->filter()->keyBy('date');
+        $this->assertSame(5, $days['2026-11-17']['scheduledCount']);
+        $this->assertSame(4, $days['2026-11-17']['roomCount']);
+    }
+
+    public function test_recommendations_show_result_count_free_slots_and_catalog_link(): void
+    {
+        $query = [
+            'cari' => 1,
+            'tanggal' => '2026-11-17',
+            'jam_mulai' => '11:00',
+            'jam_selesai' => '12:00',
+            'jumlah_peserta' => 35,
+            'fasilitas' => ['ac', 'proyektor'],
+        ];
+
+        $this->get('/?'.http_build_query($query))->assertOk()
+            ->assertSeeText('Menampilkan 2 dari 2 ruangan cocok')
+            ->assertSeeText('Jam kosong 17 November 2026')
+            ->assertSeeText('11.00–17.00 WIB')
+            ->assertSeeText('Lihat semua di katalog ruangan')
+            ->assertSee(route('rooms.index', ['kapasitas' => 35, 'fasilitas' => 'ac', 'status' => 'boleh']));
+    }
+
     public function test_recommendations_respect_time_facilities_and_capacity_and_rank_by_spare_seats(): void
     {
         $query = [

@@ -28,6 +28,11 @@ final class RoomCatalog
             ->distinct()->orderBy('gedung')->pluck('gedung')->all();
     }
 
+    public function roomCount(): int
+    {
+        return Room::query()->borrowable()->count();
+    }
+
     /**
      * Keep all candidates until the timetable has excluded conflicting rooms.
      *

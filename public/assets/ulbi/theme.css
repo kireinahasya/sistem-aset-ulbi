@@ -536,6 +536,125 @@ a:focus-visible,
     font-size: .81rem;
 }
 
+.calendar-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: .5rem;
+    margin: .65rem 0;
+}
+
+.calendar-toolbar .calendar-nav {
+    flex: 1 1 13rem;
+    margin: 0;
+}
+
+.calendar-today {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: .4rem .9rem;
+    border: 1px solid var(--border);
+    border-radius: .65rem;
+    background: #fff;
+    color: var(--ulbi-blue);
+    font-size: .86rem;
+    font-weight: 750;
+    text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.calendar-today:hover {
+    border-color: var(--ulbi-blue);
+    background: #eef2f9;
+    color: var(--ulbi-blue);
+}
+
+.calendar-today.is-current {
+    border-color: var(--ulbi-blue);
+    background: var(--ulbi-blue);
+    color: #fff;
+}
+
+.calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem .85rem;
+    margin: .75rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--secondary-text);
+    font-size: .78rem;
+}
+
+.calendar-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+.legend-swatch {
+    flex: 0 0 auto;
+    width: .85rem;
+    height: .85rem;
+    border: 1px solid transparent;
+    border-radius: .25rem;
+}
+
+.legend-open {
+    border-color: #cfe5d8;
+    background: #e0f0e5;
+}
+
+.legend-full {
+    border-color: #f0d7a6;
+    background: #fff0d2;
+}
+
+.legend-unrecorded {
+    border: 1px dashed #94a3b8;
+    background: #f1f5f9;
+}
+
+.legend-today {
+    border: 2px solid var(--ulbi-orange);
+    background: #fff;
+}
+
+.day-summary {
+    margin-top: 1rem;
+    border-top: 1px solid var(--border);
+    padding-top: .9rem;
+}
+
+.day-summary .day-heading {
+    margin: 0 0 .4rem;
+    border-top: 0;
+    padding-top: 0;
+}
+
+.calendar-coverage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem .5rem;
+    margin: 0 0 .65rem;
+    font-size: .8rem;
+    font-weight: 750;
+}
+
+.calendar-coverage span {
+    padding: .2rem .55rem;
+    border-radius: 999px;
+    background: #eef4fc;
+    color: var(--ulbi-blue);
+}
+
+.calendar-coverage .coverage-missing {
+    background: #fff7e8;
+    color: #7a4a07;
+}
+
 .day-heading,
 .recommendation-results {
     border-top: 1px solid var(--border);
@@ -1789,6 +1908,18 @@ a:focus-visible,
     color: #20553a;
 }
 
+.calendar-day.is-full:not(.is-selected) {
+    background: #fff0d2;
+    color: #6f4608;
+}
+
+.calendar-day.is-unrecorded:not(.is-selected) {
+    border-color: #cbd5e1;
+    border-style: dashed;
+    background: #f1f5f9;
+    color: #475569;
+}
+
 .scheduled-rooms {
     max-height: 22rem;
     overflow-y: auto;
@@ -2409,6 +2540,26 @@ a:focus-visible,
 
 .recommendation-badges .asset-status {
     font-size: .72rem;
+}
+
+.recommendation-summary {
+    margin: 0 0 .35rem;
+    color: var(--ulbi-blue);
+    font-size: .95rem;
+}
+
+.recommendation-slots {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+}
+
+.recommendation-slots .room-slots {
+    gap: .25rem .35rem;
+}
+
+.recommendation-more {
+    margin-top: .9rem;
 }
 
 /* Cari ruangan stepper satu kolom: kalender -> form -> rekomendasi */
