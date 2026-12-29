@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Borrowing;
 use App\Models\Equipment;
 use Illuminate\Support\Facades\Schema;
 
@@ -31,6 +32,45 @@ final class EquipmentCatalog
     public function available(Equipment $equipment): int
     {
         return max(0, $equipment->siap_pinjam);
+    }
+
+    /**
+     * Count the peak simultaneous allocation, not the sum of separate bookings.
+     * A return and a new loan at the same minute share one boundary.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, int>
+     */
+    public function reservedDuring(array $ids, string $date, string $start, string $end): array
+    {
+        $rows = Borrowing::query()->allocated()
+            ->join('borrowing_equipment as item', 'item.borrowing_id', '=', 'borrowings.id')
+            ->whereIn('item.equipment_id', $ids)
+            ->where('tanggal', $date)
+            ->where('jam_mulai', '<', $end)
+            ->where('jam_selesai', '>', $start)
+            ->get(['item.equipment_id', 'item.jumlah', 'jam_mulai', 'jam_selesai']);
+
+        $changes = [];
+        foreach ($rows as $row) {
+            $from = max($start, substr($row->jam_mulai, 0, 5));
+            $to = min($end, substr($row->jam_selesai, 0, 5));
+            $id = $row->equipment_id;
+            $changes[$id][$from] = ($changes[$id][$from] ?? 0) + $row->jumlah;
+            $changes[$id][$to] = ($changes[$id][$to] ?? 0) - $row->jumlah;
+        }
+
+        $peaks = [];
+        foreach ($changes as $id => $minutes) {
+            ksort($minutes);
+            $current = 0;
+            foreach ($minutes as $delta) {
+                $current += $delta;
+                $peaks[$id] = max($peaks[$id] ?? 0, $current);
+            }
+        }
+
+        return $peaks;
     }
 
     /** @return array<string, mixed> */

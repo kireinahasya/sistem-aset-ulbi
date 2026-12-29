@@ -6,6 +6,7 @@
     <div class="container-xl availability-page">
         <header class="availability-heading availability-page-heading">
             <h1>Profil mahasiswa</h1>
+            <a class="back-link" href="{{ route('borrowings.index') }}">Pengajuan saya</a>
         </header>
         <p class="catalog-intro">
             Informasi akun mengikuti data akademik. Perbarui kata sandi secara berkala untuk menjaga keamanan akun.

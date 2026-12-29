@@ -6,14 +6,35 @@
     <div class="container-xl availability-page">
         <header class="availability-heading availability-page-heading">
             <h1>Peminjaman ruangan dan sarana</h1>
+            @auth('mahasiswa')
+                <a class="back-link" href="{{ route('borrowings.index') }}">Pengajuan saya</a>
+            @endauth
         </header>
         <p class="catalog-intro">Gabungkan ruangan pilihan dan sarana tambahan dalam satu pengajuan dengan jadwal penggunaan yang sama.</p>
 
+        @if ($resumed)
+            <p class="auth-status" role="status">Isianmu sudah dipulihkan. Periksa data dan lampirkan surat yang diperlukan sebelum mengirim.</p>
+        @endif
+        @if ($errors->any())
+            <div class="search-errors mb-3" role="alert">
+                <strong>Pengajuan belum terkirim.</strong>
+                <ul>
+                    @foreach (array_unique($errors->all()) as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+                @auth('mahasiswa')
+                    <p class="mb-0 mt-2">Jika ada lampiran, pilih ulang file PDF sebelum mengirim.</p>
+                @endauth
+            </div>
+        @endif
         <div class="booking-layout">
             <div>
                 <form id="borrowing-form" class="availability-panel booking-form" method="post"
-                    action="{{ route('borrowings.create') }}" enctype="multipart/form-data" novalidate>
+                    action="{{ route(auth('mahasiswa')->check() ? 'borrowings.store' : 'borrowings.resume') }}"
+                    data-pdf-limit="{{ $pdfLimit }}" enctype="multipart/form-data" novalidate>
                     @csrf
+                    <input type="hidden" name="submission_key" value="{{ $submissionKey }}">
                     <p class="search-errors" id="booking-errors" role="alert" hidden>Periksa kembali isian yang ditandai.</p>
                     <fieldset class="booking-section" id="aset-peminjaman" tabindex="-1">
                         <legend>Ruangan</legend>
@@ -22,7 +43,7 @@
                             <option value="">Tanpa ruangan</option>
                             @foreach ($rooms as $room)
                                 <option value="{{ $room['slug'] }}" @selected(($initial['ruangan'] ?? '') === $room['slug'])
-                                    data-capacity="{{ $room['capacity'] }}" data-schedule-known="{{ ($room['scheduleKnown'] ?? true) ? 'true' : 'false' }}"
+                                    data-manager="{{ $room['manager'] ?? '' }}" data-capacity="{{ $room['capacity'] }}" data-schedule-known="{{ ($room['scheduleKnown'] ?? true) ? 'true' : 'false' }}"
                                     data-facilities="{{ implode(' · ', array_map(fn ($code) => $facilityLabels[$code], $room['facilities'])) }}"
                                     data-details="{{ route('rooms.show', $room['slug']) }}">
                                     {{ $room['name'] }}
@@ -56,7 +77,7 @@
                                             type="number" min="0" max="{{ $item['available'] }}" step="1"
                                             data-equipment data-label="{{ $item['name'] }}" data-unit="{{ $item['unit'] }}"
                                             aria-describedby="error-sarana-{{ $item['slug'] }}"
-                                            value="{{ ($initial['sarana'] ?? '') === $item['slug'] && $item['available'] > 0 ? min($item['available'], max(1, (int) ($initial['jumlah_sarana'] ?? 1))) : 0 }}"
+                                            value="{{ $quantities[$item['slug']] ?? (($initial['sarana'] ?? '') === $item['slug'] && $item['available'] > 0 ? min($item['available'], max(1, (int) ($initial['jumlah_sarana'] ?? 1))) : 0) }}"
                                             @disabled($item['available'] === 0)>
                                         <span class="auth-error" id="error-sarana-{{ $item['slug'] }}"></span>
                                     </div>
@@ -72,22 +93,22 @@
                         <div class="booking-fields">
                             <div>
                                 <label class="form-label" for="borrower_name">Nama lengkap</label>
-                                <input class="form-control" id="borrower_name" name="borrower_name" autocomplete="name" required aria-describedby="error-borrower_name">
+                                <input class="form-control" id="borrower_name" name="borrower_name" value="{{ $initial['borrower_name'] ?? '' }}" autocomplete="name" required aria-describedby="error-borrower_name">
                                 <span class="auth-error" id="error-borrower_name"></span>
                             </div>
                             <div>
                                 <label class="form-label" for="unit">Program studi / unit / organisasi</label>
-                                <input class="form-control" id="unit" name="unit" required aria-describedby="error-unit">
+                                <input class="form-control" id="unit" name="unit" value="{{ $initial['unit'] ?? '' }}" required aria-describedby="error-unit">
                                 <span class="auth-error" id="error-unit"></span>
                             </div>
                             <div>
                                 <label class="form-label" for="email">Email aktif</label>
-                                <input class="form-control" id="email" name="email" type="email" autocomplete="email" required aria-describedby="error-email">
+                                <input class="form-control" id="email" name="email" value="{{ $initial['email'] ?? '' }}" type="email" autocomplete="email" required aria-describedby="error-email">
                                 <span class="auth-error" id="error-email"></span>
                             </div>
                             <div>
                                 <label class="form-label" for="phone">Nomor telepon</label>
-                                <input class="form-control" id="phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="error-phone">
+                                <input class="form-control" id="phone" name="phone" value="{{ $initial['phone'] ?? '' }}" type="tel" autocomplete="tel" required aria-describedby="error-phone">
                                 <span class="auth-error" id="error-phone"></span>
                             </div>
                         </div>
@@ -97,12 +118,12 @@
                         <legend>Kegiatan dan waktu</legend>
                         <div class="mb-3">
                             <label class="form-label" for="event_name">Nama kegiatan</label>
-                            <input class="form-control" id="event_name" name="event_name" required aria-describedby="error-event_name">
+                            <input class="form-control" id="event_name" name="event_name" value="{{ $initial['event_name'] ?? '' }}" required aria-describedby="error-event_name">
                             <span class="auth-error" id="error-event_name"></span>
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="purpose">Tujuan penggunaan</label>
-                            <textarea class="form-control" id="purpose" name="purpose" rows="3" required aria-describedby="error-purpose"></textarea>
+                            <textarea class="form-control" id="purpose" name="purpose" rows="3" required aria-describedby="error-purpose">{{ $initial['purpose'] ?? '' }}</textarea>
                             <span class="auth-error" id="error-purpose"></span>
                         </div>
                         <div class="booking-fields">
@@ -136,13 +157,25 @@
 
                     <fieldset class="booking-section">
                         <legend>Dokumen dan catatan</legend>
-                        <label class="form-label" for="attachment">Surat permohonan / izin kegiatan (opsional)</label>
-                        <input class="form-control" id="attachment" name="attachment" type="file" accept=".pdf,application/pdf"
-                            aria-describedby="attachment-help error-attachment">
-                        <p class="auth-caption" id="attachment-help">Format PDF, maksimal 5 MB.</p>
-                        <span class="auth-error" id="error-attachment"></span>
+                        @auth('mahasiswa')
+                            <label class="form-label" for="attachment">Surat permohonan atau izin kegiatan (opsional)</label>
+                            <input class="form-control" id="attachment" name="attachment" type="file" accept=".pdf,application/pdf"
+                                aria-describedby="attachment-help error-attachment">
+                            <span class="auth-error" id="error-attachment"></span>
+                            <div id="sarpras-field" class="mt-3" hidden>
+                                <label class="form-label" for="sarpras_letter">Surat peminjaman sarana untuk Sarpras (wajib)</label>
+                                <p class="asset-detail mb-2">Ruangan dikelola BAAK. Lampirkan surat tambahan untuk sarana yang kamu pilih.</p>
+                                <input class="form-control" id="sarpras_letter" name="sarpras_letter" type="file" accept=".pdf,application/pdf"
+                                    aria-describedby="attachment-help error-sarpras_letter" disabled>
+                                <span class="auth-error" id="error-sarpras_letter"></span>
+                            </div>
+                            <p class="auth-caption" id="attachment-help">Gunakan PDF, maksimal {{ round($pdfLimit / 1048576, 1) }} MB per file.</p>
+                        @else
+                            <p class="asset-detail">Lampiran dapat ditambahkan setelah masuk. Isianmu akan disimpan sementara selama proses masuk.</p>
+                            <p id="guest-letter-note" class="asset-detail" hidden>Siapkan surat tambahan untuk Sarpras karena ruangannya dikelola BAAK.</p>
+                        @endauth
                         <label class="form-label mt-3" for="notes">Catatan tambahan (opsional)</label>
-                        <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+                        <textarea class="form-control" id="notes" name="notes" rows="3">{{ $initial['notes'] ?? '' }}</textarea>
                     </fieldset>
 
                     <button class="btn btn-primary booking-button" type="submit" disabled>Periksa pengajuan</button>
@@ -153,10 +186,18 @@
                     <h2 id="review-title">Ringkasan pengajuan</h2>
                     <p class="asset-detail">Ruangan dan seluruh sarana di bawah ini tercakup dalam satu pengajuan dengan jadwal yang sama.</p>
                     <dl class="review-values" id="review-values"></dl>
-                    <p class="booking-review-notice">Masuk ke akun untuk melanjutkan pengajuan. Stok pada tanggal penggunaan memerlukan konfirmasi Sarpras.</p>
+                    <p class="booking-review-notice">
+                        @auth('mahasiswa')
+                            Pengelola akan memeriksa pengajuanmu. Ruangan dan sarana baru dialokasikan setelah disetujui.
+                        @else
+                            Masuk untuk menambahkan lampiran dan mengirim pengajuan. Semua isian akan ditampilkan kembali.
+                        @endauth
+                    </p>
                     <div class="booking-actions">
                         <button class="btn btn-outline-primary booking-button" type="button" id="edit-booking">Ubah isian</button>
-                        <a class="btn btn-primary booking-button" href="{{ route('login') }}">Masuk untuk mengirim</a>
+                        <button class="btn btn-primary booking-button" type="submit" form="borrowing-form" id="send-booking">
+                            {{ auth('mahasiswa')->check() ? 'Kirim pengajuan' : 'Masuk untuk melanjutkan' }}
+                        </button>
                     </div>
                 </section>
             </div>
@@ -167,7 +208,7 @@
                     <li>Sesuaikan kapasitas ruang dengan jumlah peserta.</li>
                     <li>Fasilitas bawaan mengikuti ruangan yang dipilih.</li>
                     <li>Tambahkan sarana sesuai jumlah yang diperlukan.</li>
-                    <li>Pengajuan memerlukan persetujuan Admin Logistik.</li>
+                    <li>Pengajuan diperiksa oleh BAAK, Sarpras, atau keduanya sesuai aset yang dipilih.</li>
                 </ul>
                 <a class="back-link" href="{{ route('equipment.index') }}">Lihat katalog sarana</a>
             </aside>

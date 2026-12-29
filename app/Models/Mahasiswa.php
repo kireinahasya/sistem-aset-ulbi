@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Notifications\ResetMahasiswaPassword;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -56,6 +57,11 @@ class Mahasiswa extends Authenticatable
         }
 
         return explode(' ', $nama, 2)[0];
+    }
+
+    public function borrowings(): HasMany
+    {
+        return $this->hasMany(Borrowing::class);
     }
 
     public function sendPasswordResetNotification($token): void

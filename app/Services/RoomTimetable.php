@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Borrowing;
 use App\Models\RoomSchedule;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
@@ -30,6 +31,19 @@ final class RoomTimetable
             ->with('room:id,slug,kode_ruangan,nama_ruangan,gedung,kapasitas_orang')
             ->get();
 
+        $allocated = [];
+        if ($entries->isNotEmpty() && Schema::hasTable('borrowings')) {
+            $reservations = Borrowing::query()->allocated()
+                ->whereIn('room_id', $entries->pluck('room_id')->unique())
+                ->whereBetween('tanggal', [$from, $to])
+                ->get(['room_id', 'tanggal', 'jam_mulai', 'jam_selesai']);
+            foreach ($reservations as $reservation) {
+                $allocated[$reservation->tanggal->toDateString()][$reservation->room_id][] = [
+                    substr($reservation->jam_mulai, 0, 5), substr($reservation->jam_selesai, 0, 5),
+                ];
+            }
+        }
+
         $days = [];
         foreach ($entries as $entry) {
             $room = $entry->room;
@@ -43,7 +57,10 @@ final class RoomTimetable
                 'code' => $room->kode_ruangan,
                 'building' => $room->gedung,
                 'capacity' => $room->kapasitas_orang,
-                'slots' => self::availableSlots($entry->jam_terpakai),
+                'slots' => self::availableSlots(array_merge(
+                    $entry->jam_terpakai,
+                    $allocated[$entry->tanggal][$entry->room_id] ?? [],
+                )),
             ];
         }
 
