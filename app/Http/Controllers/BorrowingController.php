@@ -11,6 +11,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 
 final class BorrowingController extends Controller
@@ -26,6 +27,25 @@ final class BorrowingController extends Controller
                 $day = $timetable->on($initial['tanggal']);
                 foreach ($rooms as $index => $room) {
                     $rooms[$index]['scheduleKnown'] = isset($day[$room['slug']]);
+                }
+            }
+
+            $selected = $initial['ruangan'] ?? null;
+
+            // Tautan lama ke ruang demo tetap membawa pilihan yang diminta secara eksplisit.
+            if (is_string($selected)
+                && ! in_array($selected, array_column($rooms, 'slug'), true)
+                && ! Room::query()->where('slug', $selected)->exists()) {
+                $legacy = Arr::first($schedule->rooms(), fn (array $entry): bool => $entry['slug'] === $selected);
+
+                if ($legacy !== null) {
+                    $rooms[] = [
+                        'slug' => $legacy['slug'],
+                        'name' => $legacy['name'].' (data demo)',
+                        'capacity' => $legacy['capacity'],
+                        'facilities' => $legacy['facilities'],
+                        'scheduleKnown' => false,
+                    ];
                 }
             }
         } else {
