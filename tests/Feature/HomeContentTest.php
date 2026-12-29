@@ -57,6 +57,14 @@ class HomeContentTest extends TestCase
             strpos($html, 'assets/ulbi/scroll.js')
         );
         $this->assertFileExists(public_path('assets/ulbi/scroll.js'));
+
+        $script = file_get_contents(public_path('assets/ulbi/scroll.js'));
+        $theme = file_get_contents(public_path('assets/ulbi/theme.css'));
+        $this->assertStringContainsString("const fadeClass = 'is-scroll-fade';", $script);
+        $this->assertStringContainsString('root.classList.add(visibleClass);', $script);
+        $this->assertMatchesRegularExpression('/html\.is-scroll-fade\s*\{\s*scroll-behavior:\s*auto;/', $theme);
+        $this->assertStringContainsString('html.is-scroll-fade body > :not(script)', $theme);
+        $this->assertStringContainsString('html.is-scroll-fade.is-scroll-visible body > :not(script)', $theme);
     }
 
     public function test_home_has_search_metadata_open_graph_and_quick_links_for_guests(): void

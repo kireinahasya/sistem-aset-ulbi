@@ -1,4 +1,7 @@
 (() => {
+    const root = document.documentElement;
+    const fadeClass = 'is-scroll-fade';
+    const visibleClass = 'is-scroll-visible';
     const storagePrefix = 'ulbi:scroll:';
     const storageKey = storagePrefix + window.location.pathname + window.location.search;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -50,6 +53,38 @@
         }
     };
 
+    const navigationType = (() => {
+        const entries = performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
+        if (entries.length && typeof entries[0].type === 'string') return entries[0].type;
+        if (performance.navigation) {
+            if (performance.navigation.type === 1) return 'reload';
+            if (performance.navigation.type === 2) return 'back_forward';
+        }
+        return 'navigate';
+    })();
+
+    const savedScroll = navigationType === 'reload' || navigationType === 'back_forward'
+        ? readScroll()
+        : null;
+    const shouldFade = pendingHash !== '' || savedScroll !== null;
+
+    let revealed = false;
+    const reveal = () => {
+        if (revealed) return;
+        revealed = true;
+        if (!shouldFade) return;
+
+        root.classList.add(visibleClass);
+        window.setTimeout(() => {
+            root.classList.remove(fadeClass, visibleClass);
+        }, reduceMotion.matches ? 0 : 360);
+    };
+
+    if (shouldFade) {
+        root.classList.add(fadeClass);
+        window.setTimeout(reveal, 2500);
+    }
+
     let savingEnabled = false;
     let saveTimer = null;
 
@@ -89,39 +124,6 @@
         if (document.visibilityState === 'hidden') flushSave();
     });
 
-    const navigationType = (() => {
-        const entries = performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
-        if (entries.length && typeof entries[0].type === 'string') return entries[0].type;
-        if (performance.navigation) {
-            if (performance.navigation.type === 1) return 'reload';
-            if (performance.navigation.type === 2) return 'back_forward';
-        }
-        return 'navigate';
-    })();
-
-    const waitForScrollEnd = () => {
-        if (scrollBehavior() === 'auto') {
-            finishRestore();
-            return;
-        }
-        window.addEventListener('scrollend', finishRestore, { once: true });
-        window.setTimeout(finishRestore, 1400);
-    };
-
-    const scrollToSaved = (saved) => {
-        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        window.scrollTo({
-            top: Math.min(saved, maxScroll),
-            behavior: scrollBehavior(),
-        });
-        waitForScrollEnd();
-    };
-
-    const scrollToTarget = (target) => {
-        target.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-        waitForScrollEnd();
-    };
-
     const restoreUrlHash = () => {
         if (!pendingHash) return;
         try {
@@ -130,40 +132,40 @@
     };
 
     const restore = () => {
-        const hashTarget = pendingHash ? document.getElementById(idFromHash(pendingHash)) : null;
-
-        if (navigationType === 'reload' || navigationType === 'back_forward') {
-            const saved = readScroll();
-            if (saved !== null) {
-                scrollToSaved(saved);
-                return;
+        if (savedScroll !== null) {
+            const maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
+            window.scrollTo({
+                top: Math.min(savedScroll, maxScroll),
+                left: 0,
+                behavior: 'auto',
+            });
+        } else if (pendingHash) {
+            const target = document.getElementById(idFromHash(pendingHash));
+            if (target) {
+                target.scrollIntoView({ behavior: 'auto', block: 'start' });
             }
         }
 
-        if (hashTarget) {
-            scrollToTarget(hashTarget);
-            return;
-        }
-
         finishRestore();
+        reveal();
     };
 
     let restoreScheduled = false;
+    let started = false;
+    const startRestore = () => {
+        if (started) return;
+        started = true;
+        restore();
+    };
+
     const scheduleRestore = () => {
         if (restoreScheduled) return;
         restoreScheduled = true;
         restoreUrlHash();
 
         const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-        let started = false;
-        const start = () => {
-            if (started) return;
-            started = true;
-            requestAnimationFrame(() => requestAnimationFrame(restore));
-        };
-
-        fontsReady.then(start, start);
-        window.setTimeout(start, 600);
+        fontsReady.then(startRestore, startRestore);
+        window.setTimeout(startRestore, 500);
     };
 
     if (document.readyState === 'loading') {
