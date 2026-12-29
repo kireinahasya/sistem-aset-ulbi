@@ -57,7 +57,7 @@
                 </li>
                 <li>
                     <strong>Cari rekomendasi</strong>
-                    <span>{{ $useCatalog ? 'Bandingkan kapasitas dan fasilitas, lalu konfirmasikan jadwal ke pengelola.' : 'Periksa jadwal dan pilih ruangan yang kapasitasnya paling sesuai.' }}</span>
+                    <span>Bandingkan jam kosong, kapasitas, dan fasilitas ruangan.</span>
                 </li>
                 <li>
                     <strong>Pilih ruang &amp; sarana</strong>
@@ -72,7 +72,7 @@
                     <span class="eyebrow">Ketersediaan</span>
                     <h2 id="jadwal-stok" tabindex="-1">Temukan ruangan</h2>
                 </div>
-                <a class="back-link" href="{{ route('availability') }}">Lihat jadwal &amp; stok</a>
+                <a class="back-link" href="{{ route('availability', request()->has('tanggal') ? ['tanggal' => $selectedDate->toDateString()] : []) }}">Lihat jadwal &amp; stok</a>
             </header>
 
             <div class="home-availability-stack" aria-label="Alur cari ruangan">

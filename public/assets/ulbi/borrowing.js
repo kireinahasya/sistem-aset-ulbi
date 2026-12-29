@@ -8,6 +8,8 @@
     const summary = document.getElementById('booking-review');
     const errorSummary = document.getElementById('booking-errors');
     const equipment = Array.from(form.querySelectorAll('[data-equipment]'));
+    const submit = form.querySelector('[type="submit"]');
+    let pendingCheck = null;
     let firstInvalid = null;
 
     function showError(field, message) {
@@ -17,6 +19,7 @@
     }
 
     function resetErrors() {
+        pendingCheck?.abort('changed');
         for (const field of form.querySelectorAll('[aria-invalid]')) field.removeAttribute('aria-invalid');
         for (const error of form.querySelectorAll('.auth-error')) error.textContent = '';
         errorSummary.hidden = true;
@@ -30,20 +33,57 @@
         participants.disabled = !hasRoom;
         document.getElementById('participant-field').hidden = !hasRoom;
         document.getElementById('room-info').textContent = hasRoom
-            ? 'Fasilitas bawaan meliputi ' + (selected.dataset.facilities || 'informasi fasilitas belum tercatat') + (selected.dataset.scheduleKnown === 'false' ? '. Konfirmasikan jadwal kepada pengelola sebelum mengajukan.' : '')
+            ? 'Fasilitas bawaan meliputi ' + (selected.dataset.facilities || 'informasi fasilitas belum tercatat') + (availability.checkUrl ? '. Jadwal akan dicek ulang saat kamu memeriksa pengajuan.' : '')
             : 'Pilih tanpa ruangan jika hanya memerlukan sarana tambahan.';
         const details = document.getElementById('room-details');
         details.hidden = !hasRoom;
-        if (hasRoom) details.href = selected.dataset.details;
+        if (hasRoom) updateDetails();
         else details.removeAttribute('href');
     }
 
+    function updateDetails() {
+        if (!room.value) return;
+        const url = new URL(room.selectedOptions[0].dataset.details);
+        if (form.elements.tanggal.value) url.searchParams.set('tanggal', form.elements.tanggal.value);
+        document.getElementById('room-details').href = url.href;
+    }
+
+    async function checkSchedule(date, start, end) {
+        const url = new URL(availability.checkUrl);
+        url.search = new URLSearchParams({
+            ruangan: room.value, tanggal: date, jam_mulai: start, jam_selesai: end,
+            jumlah_peserta: participants.value,
+        });
+        const check = new AbortController();
+        const timer = setTimeout(() => check.abort(), 10000);
+        pendingCheck = check;
+        submit.disabled = true;
+        submit.textContent = 'Memeriksa jadwal…';
+        try {
+            const response = await fetch(url, {
+                signal: check.signal, cache: 'no-store', headers: { Accept: 'application/json' },
+            });
+            if (!response.ok) return 'error';
+            const result = await response.json();
+            return check.signal.aborted ? 'changed' : result.status;
+        } catch {
+            return check.signal.reason === 'changed' ? 'changed' : 'error';
+        } finally {
+            clearTimeout(timer);
+            pendingCheck = null;
+            submit.disabled = false;
+            submit.textContent = 'Periksa pengajuan';
+        }
+    }
+
     room.addEventListener('change', updateRoom);
+    form.elements.tanggal.addEventListener('change', updateDetails);
     form.addEventListener('input', resetErrors);
     form.addEventListener('change', resetErrors);
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (pendingCheck) return;
         resetErrors();
         const fields = form.querySelectorAll('input:not([type="hidden"]), textarea, select');
         for (const field of fields) {
@@ -73,7 +113,7 @@
         }
 
         const date = form.elements.tanggal;
-        if (room.value && date.value && start.value && end.value && !firstInvalid) {
+        if (!availability.checkUrl && room.value && date.value && start.value && end.value && !firstInvalid) {
             const day = new Date(date.value + 'T00:00:00Z').getUTCDay() || 7;
             const selectedRoom = availability.weeklyRooms[day]?.find(entry => entry.slug === room.value);
             if (!selectedRoom || room.selectedOptions[0].dataset.scheduleKnown === 'false') {
@@ -88,6 +128,22 @@
             showError(form.elements.attachment, 'Pilih dokumen berformat PDF.');
         } else if (file && file.size > 5 * 1024 * 1024) {
             showError(form.elements.attachment, 'Ukuran dokumen maksimal 5 MB.');
+        }
+
+        if (room.value && availability.checkUrl && !firstInvalid) {
+            const status = await checkSchedule(date.value, start.value, end.value);
+            if (status === 'changed') return;
+            if (status === 'unknown') {
+                showError(room, 'Jadwal ruangan ini belum tercatat. Mohon konfirmasi kepada pengelola.');
+            } else if (status === 'conflict') {
+                showError(room, 'Jadwal bentrok. Pilih waktu atau ruangan lain.');
+            } else if (status === 'unavailable') {
+                showError(room, 'Ruangan sudah tidak dapat dipinjam. Pilih ruangan lain.');
+            } else if (status === 'capacity') {
+                showError(participants, 'Kapasitas ruangan tidak cukup untuk jumlah peserta.');
+            } else if (status !== 'available') {
+                showError(room, 'Jadwal belum dapat dipastikan. Periksa kembali pengajuan.');
+            }
         }
 
         if (firstInvalid) {
@@ -107,7 +163,7 @@
             ['Tujuan', form.elements.purpose.value],
             ['Tanggal', new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(date.value + 'T00:00:00Z'))],
             ['Waktu', start.value.replace(':', '.') + '-' + end.value.replace(':', '.') + ' WIB'],
-            ['Ruangan', room.selectedOptions[0].textContent],
+            ['Ruangan', room.selectedOptions[0].text],
             ['Sarana tambahan', equipmentText || 'Tanpa sarana tambahan'],
             ['Lampiran', file ? file.name : 'Tanpa lampiran'],
             ['Catatan', form.elements.notes.value.trim() || '-'],
@@ -134,5 +190,5 @@
     });
 
     updateRoom();
-    form.querySelector('[type="submit"]').disabled = false;
+    submit.disabled = false;
 })();

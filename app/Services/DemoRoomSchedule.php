@@ -6,9 +6,9 @@ use Carbon\CarbonImmutable;
 
 final class DemoRoomSchedule
 {
-    public const OPENS_AT = '08:00';
+    public const OPENS_AT = RoomTimetable::OPENS_AT;
 
-    public const CLOSES_AT = '17:00';
+    public const CLOSES_AT = RoomTimetable::CLOSES_AT;
 
     public const FACILITIES = [
         'ac' => 'AC',
@@ -64,7 +64,7 @@ final class DemoRoomSchedule
 
         return array_map(
             fn (array $room): array => $room + [
-                'slots' => $this->availableSlots($bookings[$room['name']] ?? []),
+                'slots' => RoomTimetable::availableSlots($bookings[$room['name']] ?? []),
                 'bookings' => $bookings[$room['name']] ?? [],
             ],
             $this->rooms(),
@@ -125,26 +125,5 @@ final class DemoRoomSchedule
         }
 
         return false;
-    }
-
-    private function availableSlots(array $bookings): array
-    {
-        sort($bookings);
-        $slots = [];
-        $cursor = self::OPENS_AT;
-
-        foreach ($bookings as [$start, $end]) {
-            if ($cursor < $start) {
-                $slots[] = ['start' => $cursor, 'end' => $start];
-            }
-
-            $cursor = max($cursor, $end);
-        }
-
-        if ($cursor < self::CLOSES_AT) {
-            $slots[] = ['start' => $cursor, 'end' => self::CLOSES_AT];
-        }
-
-        return $slots;
     }
 }

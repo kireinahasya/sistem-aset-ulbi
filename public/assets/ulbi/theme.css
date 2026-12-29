@@ -1784,6 +1784,17 @@ a:focus-visible,
     border-color: var(--ulbi-blue);
 }
 
+.calendar-day.has-openings:not(.is-selected) {
+    background: #e0f0e5;
+    color: #20553a;
+}
+
+.scheduled-rooms {
+    max-height: 22rem;
+    overflow-y: auto;
+    padding-right: .4rem;
+}
+
 .calendar-day.is-today {
     border-color: var(--ulbi-orange);
 }

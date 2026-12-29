@@ -59,7 +59,23 @@
 
                 <section class="directory-panel" aria-labelledby="room-schedule-heading">
                     <h2 id="room-schedule-heading">Jadwal penggunaan</h2>
-                    @if ($room['scheduleKnown'])
+                    @isset($date)
+                        <form class="mb-3" method="get" action="{{ route('rooms.show', $room['slug']) }}#room-schedule-heading">
+                            <label for="tanggal" class="form-label">Tanggal penggunaan</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <input class="form-control w-auto" id="tanggal" name="tanggal" type="date" value="{{ $date }}" required>
+                                <button class="btn btn-primary">Cek jadwal</button>
+                            </div>
+                        </form>
+                    @endisset
+                    @if (! $room['canRequest'])
+                        <p class="directory-muted">Ruangan ini tidak dapat dipinjam.</p>
+                    @elseif (isset($slots))
+                        @if ($slots !== [])
+                            <p class="directory-muted">Jam kosong pada tanggal pilihanmu</p>
+                        @endif
+                        @include('partials.room-slots')
+                    @elseif ($room['scheduleKnown'])
                         <p class="directory-muted">Lihat jadwal melalui kalender ketersediaan.</p>
                         <a class="directory-reset" href="{{ route('home') }}#ketersediaan">Lihat kalender ketersediaan</a>
                     @else
@@ -87,7 +103,7 @@
                         @if (! $room['scheduleKnown'])
                             <p class="directory-note">Jadwal harus diperiksa sebelum pengajuan dapat diproses.</p>
                         @endif
-                        <a class="btn btn-primary directory-borrow-btn" href="{{ route('borrowings.create', ['ruangan' => $room['slug']]) }}#aset-peminjaman">Pinjam ruangan dan sarana</a>
+                        <a class="btn btn-primary directory-borrow-btn" href="{{ route('borrowings.create', ['ruangan' => $room['slug'], 'tanggal' => $date ?? null]) }}#aset-peminjaman">Pinjam ruangan dan sarana</a>
                     @else
                         <p class="directory-muted mb-0">Ruangan ini tidak dapat dipilih untuk peminjaman.</p>
                     @endif

@@ -67,7 +67,7 @@
         <div class="method-note" aria-label="Metode pencarian">
             @if ($useCatalog)
                 <span>Best-Fit</span>
-                <span>Jadwal perlu dikonfirmasi</span>
+                <span>Prioritas untuk jadwal yang tersedia</span>
             @else
                 <span>Interval conflict detection</span>
                 <span>Tidak bentrok</span>
@@ -83,13 +83,12 @@
         <section class="recommendation-results room-recommendations" aria-labelledby="hasil-pencarian" aria-live="polite">
             <h4 id="hasil-pencarian" tabindex="-1">Rekomendasi ruangan</h4>
             @if ($recommendations === [])
-                <p class="asset-detail empty-state">Tidak ada ruangan yang cocok. {{ $useCatalog ? 'Periksa jumlah peserta dan fasilitas yang dipilih.' : 'Coba ganti jam, jumlah peserta, atau fasilitas.' }}</p>
+                <p class="asset-detail empty-state">Tidak ada ruangan yang cocok. {{ $useCatalog ? 'Coba ganti waktu, jumlah peserta, atau fasilitas.' : 'Coba ganti jam, jumlah peserta, atau fasilitas.' }}</p>
             @else
                 <p class="asset-detail recommendation-explanation">
                     @if ($useCatalog)
-                        Hingga lima pilihan dengan sisa kursi paling sedikit. Konfirmasikan jadwal
-                        {{ $selectedDate->translatedFormat('j F Y') }} pukul {{ $form['jam_mulai'] }}–{{ $form['jam_selesai'] }} WIB
-                        kepada pengelola sebelum mengajukan peminjaman.
+                        {{ $selectedDate->translatedFormat('j F Y') }}, {{ $form['jam_mulai'] }}–{{ $form['jam_selesai'] }} WIB.
+                        Ruangan yang tersedia diurutkan dari sisa kursi paling sedikit. Jadwal yang belum tercatat perlu dikonfirmasi.
                     @else
                         Ruangan tersedia pada jam pilihanmu, diurutkan dari sisa kursi paling sedikit.
                     @endif
@@ -98,7 +97,7 @@
                     @foreach ($recommendations as $room)
                         <li class="recommendation-card">
                             <div class="recommendation-title">
-                                <strong><a class="room-detail-link" href="{{ route('rooms.show', $room['slug']) }}">{{ $room['name'] }}</a></strong>
+                                <strong><a class="room-detail-link" href="{{ route('rooms.show', ['room' => $room['slug'], 'tanggal' => $selectedDate->toDateString()]) }}">{{ $room['name'] }}</a></strong>
                                 @if ($loop->first)
                                     <span class="recommendation-rank">Best-Fit</span>
                                 @endif
@@ -107,11 +106,10 @@
                                 <span class="asset-detail">{{ $room['building'] }} · {{ $room['code'] }}</span>
                             @endif
                             <div class="recommendation-badges" aria-label="Status kecocokan">
-                                @if ($useCatalog)
+                                @if ($useCatalog && ! $room['scheduleKnown'])
                                     <span class="asset-status status-low">Jadwal perlu dikonfirmasi ke {{ $room['manager'] ?: 'pengelola' }}</span>
                                 @else
-                                    <span class="asset-status status-available">Tidak bentrok</span>
-                                    <span class="asset-status status-available">Kapasitas cukup</span>
+                                    <span class="asset-status status-available">Tersedia pada jam pilihanmu</span>
                                 @endif
                             </div>
                             <span>Kapasitas {{ $room['capacity'] }} orang · {{ $room['spareSeats'] === 0 ? 'Kapasitas pas' : 'Sisa '.$room['spareSeats'].' kursi' }}</span>
