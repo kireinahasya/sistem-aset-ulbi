@@ -96,6 +96,35 @@ class CatalogRoomFinderTest extends TestCase
             ->assertSeeText('Tidak ada ruangan yang cocok.');
     }
 
+    public function test_explicit_legacy_room_remains_selected_without_listing_other_demo_rooms(): void
+    {
+        $this->importRooms();
+
+        $this->get('/ruangan/ruang-c')->assertOk()
+            ->assertSee(route('borrowings.create', ['ruangan' => 'ruang-c']).'#aset-peminjaman');
+
+        $this->get('/peminjaman/baru?ruangan=ruang-c')->assertOk()
+            ->assertViewHas('rooms', fn (array $rooms): bool => collect($rooms)->contains(
+                fn (array $room): bool => $room['slug'] === 'ruang-c'
+                    && $room['name'] === 'Ruang C (data demo)'
+                    && $room['scheduleKnown'] === false
+            ) && ! collect($rooms)->contains('slug', 'ruang-a'))
+            ->assertSee('value="ruang-c" selected', false)
+            ->assertDontSee('value="ruang-a"', false);
+
+        Room::create([
+            'kode_ruangan' => 'R-LEGACY-B',
+            'slug' => 'ruang-b',
+            'nama_ruangan' => 'Ruang B Database',
+            'kapasitas_orang' => 20,
+            'status_operasional' => 'aktif',
+            'status_peminjaman' => 'diblacklist',
+        ]);
+
+        $this->get('/peminjaman/baru?ruangan=ruang-b')->assertOk()
+            ->assertViewHas('rooms', fn (array $rooms): bool => ! collect($rooms)->contains('slug', 'ruang-b'));
+    }
+
     public function test_building_is_applied_before_ranking_and_the_five_room_limit(): void
     {
         $this->importRooms();
@@ -112,6 +141,7 @@ class CatalogRoomFinderTest extends TestCase
 
         $this->get($this->search(['gedung' => 'Gedung Lain', 'fasilitas' => ['tv', 'ac']]))->assertOk()
             ->assertViewHas('recommendations', fn (array $rooms): bool => array_column($rooms, 'slug') === ['r-test-102'])
+            ->assertSee('class="room-search home-room-search room-search-method has-building-field"', false)
             ->assertSee('value="Gedung Lain" selected', false);
 
         $this->get($this->search(['gedung' => 'Gedung Uji', 'fasilitas' => ['tv']]))->assertOk()
@@ -120,6 +150,7 @@ class CatalogRoomFinderTest extends TestCase
 
         $this->get($this->search(['gedung' => 'Gedung yang tidak ada']))->assertOk()
             ->assertSeeText('Pilih gedung dari daftar.')
+            ->assertSee('aria-describedby="gedung-error"', false)
             ->assertViewHas('recommendations', null);
     }
 
@@ -188,6 +219,7 @@ class CatalogRoomFinderTest extends TestCase
 
         $this->get($this->search())->assertOk()
             ->assertViewHas('recommendations', [])
+            ->assertDontSee('has-building-field', false)
             ->assertDontSeeText('Ruang A');
 
         $this->get($this->search(['fasilitas' => ['key' => 'ac']]))->assertOk()

@@ -14,7 +14,10 @@
         </div>
     @endif
 
-    <form action="{{ route('home') }}#hasil-pencarian" method="get" class="room-search home-room-search room-search-method">
+    <form action="{{ route('home') }}#hasil-pencarian" method="get" @class([
+        'room-search home-room-search room-search-method',
+        'has-building-field' => $buildings !== [],
+    ])>
         <input type="hidden" name="cari" value="1">
 
         <div class="search-fields search-fields-primary">
@@ -49,12 +52,14 @@
             @if ($buildings !== [])
                 <div>
                     <label class="form-label" for="gedung">Gedung <span class="auth-optional">(opsional)</span></label>
-                    <select id="gedung" name="gedung" class="form-select" @if ($formErrors->has('gedung')) aria-invalid="true" @endif>
+                    <select id="gedung" name="gedung" class="form-select" aria-describedby="gedung-error"
+                        @if ($formErrors->has('gedung')) aria-invalid="true" @endif>
                         <option value="">Semua gedung</option>
                         @foreach ($buildings as $building)
                             <option value="{{ $building }}" @selected(($form['gedung'] ?? '') === $building)>{{ $building }}</option>
                         @endforeach
                     </select>
+                    <span class="auth-error" id="gedung-error" data-error-for="gedung">{{ $formErrors->first('gedung') }}</span>
                 </div>
             @endif
         </div>

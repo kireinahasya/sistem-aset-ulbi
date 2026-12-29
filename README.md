@@ -128,9 +128,11 @@ Jika proyek sudah tersiapkan, jalankan `php artisan serve` dari folder proyek, l
 | Formulir peminjaman | http://127.0.0.1:8000/peminjaman/baru |
 | Contoh detail Ruangan 101 | http://127.0.0.1:8000/ruangan/r-vok-101 |
 | Contoh detail sarana | http://127.0.0.1:8000/sarana/l-sar-001 |
-| Contoh bentrok jadwal dan stok kurang | http://127.0.0.1:8000/jadwal-stok |
+| Jadwal dan stok | http://127.0.0.1:8000/jadwal-stok |
 
-Untuk mencoba rekomendasi, pilih **17 November 2026**, pukul **11.00–12.00 WIB**, untuk **35 peserta**, dengan fasilitas **AC dan proyektor**. Ruang A muncul pertama dengan sisa kapasitas 5 kursi.
+Tampilan mengikuti ketersediaan tabel `rooms`. Sebelum migrasi atau selama tabel belum ada, beranda, formulir peminjaman, dan `/jadwal-stok` memakai data contoh Ruang A–E. Setelah `php artisan migrate` dan dataset ruangan diimpor, pencarian Best-Fit, formulir, dan halaman jadwal-stok membaca database; jadwal ruangan belum tercatat sehingga hasil kapasitas dan fasilitas perlu dikonfirmasi kepada pengelola.
+
+Untuk mencoba mode data contoh, pilih **17 November 2026**, pukul **11.00–12.00 WIB**, untuk **35 peserta**, dengan fasilitas **AC dan proyektor**. Ruang A muncul pertama dengan sisa kapasitas 5 kursi.
 
 Pada halaman masuk, pilih peran dan isi email serta kata sandi. Pada registrasi, lengkapi identitas dan konfirmasi kata sandi. Formulir memvalidasi isian di browser. Setelah isian valid, pesan status menjelaskan bahwa layanan akun belum tersedia. Formulir memproses data di halaman tersebut. Autentikasi dan pembuatan akun menjadi tahap implementasi berikutnya.
 
@@ -142,7 +144,7 @@ Ringkasan dapat dibuka dan diperbaiki melalui **Ubah isian**. Tautan **Masuk unt
 
 ## Katalog dan foto ruangan
 
-Lihat [panduan katalog dan galeri foto](docs/katalog-ruangan.md) untuk cara impor dataset ruangan dan menambahkan foto asli per ruang. Jadwal kalender beranda masih menggunakan data contoh.
+Lihat [panduan katalog dan galeri foto](docs/katalog-ruangan.md) untuk cara impor dataset ruangan dan menambahkan foto asli per ruang. Di mode data contoh, kalender memakai slot contoh; di mode katalog, kalender hanya membantu memilih tanggal karena jadwal ruangan belum tercatat.
 
 ## Katalog dan foto sarana
 

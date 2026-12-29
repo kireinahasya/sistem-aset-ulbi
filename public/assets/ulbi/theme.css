@@ -2256,7 +2256,7 @@ a:focus-visible,
 }
 
 @media (min-width: 1100px) {
-    .room-search-method .search-fields-primary {
+    .room-search-method.has-building-field .search-fields-primary {
         grid-template-columns: 1.15fr 1fr 1fr 1fr 1.65fr;
     }
 
