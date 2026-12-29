@@ -10,7 +10,14 @@ class AvailabilityPageTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('href="'.route('availability').'"', false);
+            ->assertSee('class="home-schedule-cta"', false)
+            ->assertSee('class="home-schedule-cta-icon"', false)
+            ->assertSee('href="'.route('availability').'"', false)
+            ->assertSeeText('Lihat jadwal & stok');
+
+        $theme = file_get_contents(public_path('assets/ulbi/theme.css'));
+        $this->assertStringContainsString('.home-schedule-cta {', $theme);
+        $this->assertStringContainsString('.home-schedule-cta:hover', $theme);
     }
 
     public function test_home_uses_optimized_campus_photos_and_preloads_the_hero_background(): void

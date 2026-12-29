@@ -1795,6 +1795,109 @@ a:focus-visible,
     margin-bottom: .35rem;
 }
 
+.home-availability .home-section-heading {
+    align-items: center;
+}
+
+/* Tombol jadwal & stok */
+.home-schedule-cta {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: .7rem;
+    flex-shrink: 0;
+    min-height: 52px;
+    padding: .55rem .8rem .55rem .6rem;
+    overflow: hidden;
+    border: 1px solid rgba(31, 53, 115, .12);
+    border-radius: .95rem;
+    background: linear-gradient(135deg, #1f3573 0%, #2b4a95 100%);
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(31, 53, 115, .22);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.home-schedule-cta::after {
+    content: "";
+    position: absolute;
+    right: -2.4rem;
+    bottom: -3rem;
+    z-index: 0;
+    width: 7rem;
+    height: 7rem;
+    border-radius: 999px;
+    background: rgba(232, 86, 44, .32);
+}
+
+.home-schedule-cta > * {
+    position: relative;
+    z-index: 1;
+}
+
+.home-schedule-cta:hover {
+    color: #fff;
+    transform: translateY(-2px) scale(1.015);
+    box-shadow: 0 16px 32px rgba(31, 53, 115, .28);
+}
+
+.home-schedule-cta:active {
+    transform: translateY(0) scale(.995);
+}
+
+.home-schedule-cta-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: .7rem;
+    background: linear-gradient(135deg, #f27a55 0%, #e8562c 100%);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 6px 14px rgba(232, 86, 44, .28);
+}
+
+.home-schedule-cta-text {
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+    line-height: 1.2;
+    text-align: left;
+}
+
+.home-schedule-cta-label {
+    font-size: .95rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+}
+
+.home-schedule-cta-hint {
+    color: rgba(255, 255, 255, .74);
+    font-size: .72rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.home-schedule-cta-arrow {
+    display: grid;
+    place-items: center;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .14);
+    font-size: 1rem;
+    font-weight: 700;
+    transition: transform .2s ease, background-color .2s ease;
+}
+
+.home-schedule-cta:hover .home-schedule-cta-arrow {
+    transform: translateX(3px);
+    background: rgba(255, 255, 255, .24);
+}
+
 /* Cari ruangan */
 .home-search-panel,
 .home-calendar-panel {
@@ -1993,6 +2096,14 @@ a:focus-visible,
         justify-content: center;
     }
 
+    .home-schedule-cta {
+        width: 100%;
+    }
+
+    .home-schedule-cta-text {
+        flex: 1;
+    }
+
     .home-quick,
     .home-step-list,
     .search-fields-primary {
@@ -2010,14 +2121,22 @@ a:focus-visible,
     .home-page .btn,
     .feature-card,
     .calendar-day,
-    .calendar-arrow {
+    .calendar-arrow,
+    .home-schedule-cta,
+    .home-schedule-cta-arrow {
         transition: none;
     }
 
     .home-page .btn-primary:hover,
     .room-search .btn-primary:hover,
     .feature-card:hover,
-    .home-page .btn-outline-primary:hover {
+    .home-page .btn-outline-primary:hover,
+    .home-schedule-cta:hover,
+    .home-schedule-cta:active {
+        transform: none;
+    }
+
+    .home-schedule-cta:hover .home-schedule-cta-arrow {
         transform: none;
     }
 }
@@ -2360,27 +2479,60 @@ a:focus-visible,
 .room-recommendations ol {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-    gap: .9rem;
-    padding: 0;
+    gap: 1rem;
+    padding: .35rem .15rem .5rem;
     list-style: none;
 }
 
 .room-recommendations .recommendation-card {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: .45rem;
-    padding: .85rem;
-    border: 1px solid var(--border);
-    border-radius: .75rem;
-    background: #fff;
+    gap: .65rem;
+    padding: 1.1rem 1.05rem 1rem;
+    overflow: hidden;
+    border: 1px solid #dbe3ef;
+    border-radius: 1rem;
+    background: linear-gradient(180deg, #fff 0%, #fbfcff 100%);
+    box-shadow: 0 6px 18px rgba(16, 24, 40, .05);
+    transition: transform .24s cubic-bezier(.22, 1, .36, 1), box-shadow .24s ease, border-color .24s ease;
 }
 
-.room-recommendations .recommendation-card:first-child {
-    border-color: var(--ulbi-blue);
+.room-recommendations .recommendation-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: linear-gradient(90deg, var(--ulbi-blue), #6c8bd8);
+    opacity: .85;
 }
 
-.recommendation-card .back-link {
-    margin-top: auto;
+.room-recommendations .recommendation-card.is-best-fit {
+    border-color: rgba(232, 86, 44, .45);
+    background: linear-gradient(180deg, #fffaf7 0%, #fff 48%);
+}
+
+.room-recommendations .recommendation-card.is-best-fit::before {
+    background: linear-gradient(90deg, var(--ulbi-orange), #f59f3c);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .room-recommendations .recommendation-card:hover {
+        z-index: 2;
+        border-color: #b8c7e0;
+        box-shadow: 0 22px 44px rgba(16, 24, 40, .15);
+        transform: translateY(-6px) scale(1.02);
+    }
+
+    .room-recommendations .recommendation-card.is-best-fit:hover {
+        border-color: rgba(232, 86, 44, .72);
+    }
+}
+
+.room-recommendations .recommendation-card:focus-within {
+    z-index: 2;
+    border-color: #b8c7e0;
+    box-shadow: 0 16px 34px rgba(16, 24, 40, .12);
 }
 
 .recommendation-title {
@@ -2391,13 +2543,53 @@ a:focus-visible,
     gap: .5rem;
 }
 
+.recommendation-title strong {
+    min-width: 0;
+    font-size: 1.08rem;
+    line-height: 1.3;
+}
+
+.recommendation-card .room-detail-link {
+    position: relative;
+    z-index: 2;
+    min-height: 0;
+    align-items: baseline;
+    padding-block: .2rem;
+    color: var(--ulbi-blue);
+    text-decoration: none;
+}
+
+.recommendation-card .room-detail-link:hover,
+.recommendation-card .room-detail-link:focus-visible {
+    color: #142a61;
+    text-decoration: underline;
+}
+
 .recommendation-rank {
-    padding: .2rem .5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    padding: .25rem .55rem;
+    border: 1px solid rgba(232, 86, 44, .22);
     border-radius: 999px;
-    background: #fff0eb;
+    background: linear-gradient(135deg, #fff1ea 0%, #ffe6d9 100%);
     color: #a23a1d;
-    font-size: .74rem;
+    font-size: .72rem;
     font-weight: 850;
+    letter-spacing: .01em;
+    white-space: nowrap;
+}
+
+.recommendation-rank span[aria-hidden="true"] {
+    font-size: .8rem;
+    line-height: 1;
+}
+
+.recommendation-meta {
+    margin: -.15rem 0 0;
+    color: var(--secondary-text);
+    font-size: .82rem;
+    line-height: 1.45;
 }
 
 .recommendation-badges {
@@ -2407,7 +2599,128 @@ a:focus-visible,
 }
 
 .recommendation-badges .asset-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .55rem;
+    border-radius: 999px;
     font-size: .72rem;
+    line-height: 1.25;
+}
+
+.recommendation-badges .asset-status::before {
+    content: "";
+    flex: 0 0 .4rem;
+    width: .4rem;
+    height: .4rem;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: .8;
+}
+
+.recommendation-facts {
+    display: grid;
+    gap: .45rem;
+    padding: .7rem .8rem;
+    border: 1px solid #e6ecf5;
+    border-radius: .8rem;
+    background: #f8fafd;
+}
+
+.recommendation-fact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .15rem .45rem;
+    font-size: .84rem;
+    line-height: 1.4;
+}
+
+.recommendation-fact-label {
+    color: var(--secondary-text);
+    font-size: .69rem;
+    font-weight: 800;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+.recommendation-fact strong {
+    color: #1d2c4a;
+    font-weight: 750;
+}
+
+.recommendation-seat {
+    padding: .1rem .4rem;
+    border-radius: 999px;
+    background: #e6f2e9;
+    color: #20553a;
+    font-size: .7rem;
+    font-weight: 700;
+}
+
+.recommendation-seat.is-exact {
+    background: #fff0d2;
+    color: #6f4608;
+}
+
+.recommendation-facility-text {
+    color: #334155;
+}
+
+.recommendation-card-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    width: 100%;
+    margin-top: auto;
+    padding: .68rem .8rem;
+    border-radius: .75rem;
+    background: var(--ulbi-blue);
+    color: #fff;
+    font-size: .88rem;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 8px 18px rgba(31, 53, 115, .18);
+    transition: background-color .18s ease, box-shadow .18s ease;
+}
+
+.recommendation-card-action::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 1rem;
+    cursor: pointer;
+}
+
+.recommendation-card-action:hover,
+.recommendation-card-action:focus-visible {
+    color: #fff;
+    text-decoration: none;
+}
+
+.recommendation-card:hover .recommendation-card-action {
+    background: #162756;
+    box-shadow: 0 10px 22px rgba(31, 53, 115, .24);
+}
+
+.recommendation-card-action-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .16);
+    font-size: .95rem;
+    line-height: 1;
+    transition: transform .2s ease, background-color .2s ease;
+}
+
+.recommendation-card:hover .recommendation-card-action-icon {
+    transform: translateX(3px);
+    background: rgba(255, 255, 255, .26);
 }
 
 .recommendation-summary {
@@ -2419,15 +2732,77 @@ a:focus-visible,
 .recommendation-slots {
     display: flex;
     flex-direction: column;
-    gap: .3rem;
+    gap: .35rem;
+}
+
+.recommendation-slots > .asset-detail {
+    margin: 0;
+    font-size: .78rem;
+    font-weight: 600;
 }
 
 .recommendation-slots .room-slots {
     gap: .25rem .35rem;
 }
 
+.recommendation-slots .room-slots li {
+    font-size: .74rem;
+}
+
 .recommendation-more {
     margin-top: .9rem;
+}
+
+.recommendation-more .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 44px;
+    padding: .55rem .95rem;
+    border: 1px solid #b8c7e0;
+    border-radius: .75rem;
+    background: #fff;
+    color: var(--ulbi-blue);
+    font-size: .88rem;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(16, 24, 40, .04);
+    transition: border-color .18s ease, background-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.recommendation-more .back-link::after {
+    content: "→";
+    transition: transform .18s ease;
+}
+
+.recommendation-more .back-link:hover {
+    border-color: var(--ulbi-blue);
+    background: #f4f7fc;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(16, 24, 40, .08);
+}
+
+.recommendation-more .back-link:hover::after {
+    transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .room-recommendations .recommendation-card,
+    .recommendation-card-action,
+    .recommendation-card-action-icon,
+    .recommendation-more .back-link,
+    .recommendation-more .back-link::after {
+        transition: none;
+    }
+
+    .room-recommendations .recommendation-card:hover,
+    .recommendation-more .back-link:hover {
+        transform: none;
+    }
+
+    .recommendation-card:hover .recommendation-card-action-icon,
+    .recommendation-more .back-link:hover::after {
+        transform: none;
+    }
 }
 
 /* Cari ruangan stepper satu kolom: kalender -> form -> rekomendasi */

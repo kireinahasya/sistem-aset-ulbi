@@ -171,7 +171,20 @@
                         <span class="eyebrow">Ketersediaan</span>
                         <h2 id="jadwal-stok" tabindex="-1">Temukan ruangan</h2>
                     </div>
-                    <a class="back-link" href="{{ route('availability', request()->has('tanggal') ? ['tanggal' => $selectedDate->toDateString()] : []) }}">Lihat jadwal &amp; stok</a>
+                    <a class="home-schedule-cta" href="{{ route('availability', request()->has('tanggal') ? ['tanggal' => $selectedDate->toDateString()] : []) }}">
+                        <span class="home-schedule-cta-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+                                <path d="M8 3v4M16 3v4M3 10h18"></path>
+                                <path d="M8 14h3M8 17h5"></path>
+                            </svg>
+                        </span>
+                        <span class="home-schedule-cta-text">
+                            <span class="home-schedule-cta-label">Lihat jadwal &amp; stok</span>
+                            <span class="home-schedule-cta-hint">Ketersediaan ruang &amp; sarana</span>
+                        </span>
+                        <span class="home-schedule-cta-arrow" aria-hidden="true">→</span>
+                    </a>
                 </header>
 
                 <div class="home-availability-stack" aria-label="Alur cari ruangan">

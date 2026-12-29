@@ -127,15 +127,15 @@
                 </p>
                 <ol>
                     @foreach ($recommendations as $room)
-                        <li class="recommendation-card">
+                        <li @class(['recommendation-card', 'is-best-fit' => $loop->first])>
                             <div class="recommendation-title">
                                 <strong><a class="room-detail-link" href="{{ route('rooms.show', ['room' => $room['slug'], 'tanggal' => $selectedDate->toDateString()] + $bookingFields) }}">{{ $room['name'] }}</a></strong>
                                 @if ($loop->first)
-                                    <span class="recommendation-rank">Best-Fit</span>
+                                    <span class="recommendation-rank"><span aria-hidden="true">★</span> Best-Fit</span>
                                 @endif
                             </div>
                             @if ($useCatalog)
-                                <span class="asset-detail">{{ $room['building'] }} · {{ $room['code'] }} · Pengelola {{ $room['manager'] ?: 'belum tercatat' }}</span>
+                                <p class="recommendation-meta">{{ $room['building'] }} · {{ $room['code'] }} · Pengelola {{ $room['manager'] ?: 'belum tercatat' }}</p>
                             @endif
                             <div class="recommendation-badges" aria-label="Status kecocokan">
                                 @if ($useCatalog && ! $room['scheduleKnown'])
@@ -144,15 +144,28 @@
                                     <span class="asset-status status-available">Tersedia pada jam pilihanmu</span>
                                 @endif
                             </div>
-                            <span>Kapasitas {{ $room['capacity'] }} orang · {{ $room['spareSeats'] === 0 ? 'Kapasitas pas' : 'Sisa '.$room['spareSeats'].' kursi' }}</span>
-                            <span class="asset-detail">{{ implode(' · ', array_map(fn ($code) => $facilityLabels[$code], $room['facilities'])) ?: 'Fasilitas belum tercatat' }}</span>
+                            <div class="recommendation-facts">
+                                <div class="recommendation-fact">
+                                    <span class="recommendation-fact-label">Kapasitas</span>
+                                    <strong>{{ $room['capacity'] }} orang</strong>
+                                    <span class="recommendation-seat {{ $room['spareSeats'] === 0 ? 'is-exact' : '' }}">{{ $room['spareSeats'] === 0 ? 'Kapasitas pas' : 'Sisa '.$room['spareSeats'].' kursi' }}</span>
+                                </div>
+                                <div class="recommendation-fact">
+                                    <span class="recommendation-fact-label">Fasilitas</span>
+                                    <span class="recommendation-facility-text">{{ implode(' · ', array_map(fn ($code) => $facilityLabels[$code], $room['facilities'])) ?: 'Fasilitas belum tercatat' }}</span>
+                                </div>
+                            </div>
                             @if (! empty($room['slots']))
                                 <div class="recommendation-slots">
                                     <span class="asset-detail">Jam kosong {{ $selectedDate->translatedFormat('j F Y') }}</span>
                                     @include('partials.room-slots', ['slots' => $room['slots']])
                                 </div>
                             @endif
-                            <a class="back-link" href="{{ route('borrowings.create', ['ruangan' => $room['slug']] + $bookingFields) }}#aset-peminjaman">Pilih ruangan dan sarana</a>
+                            <a class="recommendation-card-action" href="{{ route('borrowings.create', ['ruangan' => $room['slug']] + $bookingFields) }}#aset-peminjaman"
+                                aria-label="Pilih ruangan dan sarana {{ $room['name'] }}">
+                                <span>Pilih ruangan dan sarana</span>
+                                <span class="recommendation-card-action-icon" aria-hidden="true">→</span>
+                            </a>
                         </li>
                     @endforeach
                 </ol>

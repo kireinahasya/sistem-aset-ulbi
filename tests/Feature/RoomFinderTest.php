@@ -60,12 +60,28 @@ class RoomFinderTest extends TestCase
             'fasilitas' => ['ac', 'proyektor'],
         ];
 
-        $this->get('/?'.http_build_query($query))->assertOk()
+        $response = $this->get('/?'.http_build_query($query))->assertOk()
             ->assertSeeText('Menampilkan 2 dari 2 ruangan cocok')
             ->assertSeeText('Jam kosong 17 November 2026')
             ->assertSeeText('11.00–17.00 WIB')
             ->assertSeeText('Lihat semua di katalog ruangan')
             ->assertSee(route('rooms.index', ['kapasitas' => 35, 'fasilitas' => 'ac', 'status' => 'boleh']));
+
+        $response->assertSee('class="recommendation-card is-best-fit"', false)
+            ->assertSee('class="recommendation-card"', false)
+            ->assertSee('class="recommendation-facts"', false)
+            ->assertSee('class="recommendation-card-action"', false)
+            ->assertSee('class="recommendation-card-action-icon"', false)
+            ->assertSee('aria-label="Pilih ruangan dan sarana Ruang A"', false)
+            ->assertSee('aria-label="Pilih ruangan dan sarana Ruang D"', false)
+            ->assertSee('href="'.e(route('rooms.show', ['room' => 'ruang-a', 'tanggal' => '2026-11-17', 'jam_mulai' => '11:00', 'jam_selesai' => '12:00', 'jumlah_peserta' => 35])).'"', false)
+            ->assertSee(route('borrowings.create', ['ruangan' => 'ruang-a', 'tanggal' => '2026-11-17', 'jam_mulai' => '11:00', 'jam_selesai' => '12:00', 'jumlah_peserta' => 35]).'#aset-peminjaman');
+
+        $theme = file_get_contents(public_path('assets/ulbi/theme.css'));
+        $this->assertStringContainsString('.recommendation-card-action::after {', $theme);
+        $this->assertStringContainsString('.room-recommendations .recommendation-card:hover {', $theme);
+        $this->assertStringContainsString('transform: translateY(-6px) scale(1.02);', $theme);
+        $this->assertStringContainsString('@media (prefers-reduced-motion: reduce)', $theme);
     }
 
     public function test_recommendations_respect_time_facilities_and_capacity_and_rank_by_spare_seats(): void
