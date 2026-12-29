@@ -21,6 +21,13 @@ final class RoomCatalog
         return Schema::hasTable('rooms');
     }
 
+    /** @return list<string> */
+    public function buildings(): array
+    {
+        return Room::query()->whereNotNull('gedung')->where('gedung', '<>', '')
+            ->distinct()->orderBy('gedung')->pluck('gedung')->all();
+    }
+
     /**
      * Return all choices for the form, or the five closest fits for a search.
      * A match by capacity and facilities does not confirm a time slot.
@@ -28,12 +35,16 @@ final class RoomCatalog
      * @param  list<string>  $facilities
      * @return list<array<string, mixed>>
      */
-    public function choices(?int $participants = null, array $facilities = []): array
+    public function choices(?int $participants = null, array $facilities = [], ?string $building = null): array
     {
         $query = Room::query()
             ->where('status_operasional', 'aktif')
             ->where('status_peminjaman', 'boleh_dipinjam')
             ->where('kapasitas_orang', '>=', $participants ?? 1);
+
+        if ($building !== null) {
+            $query->where('gedung', $building);
+        }
 
         foreach (array_unique($facilities) as $facility) {
             $query->whereJsonContains('fasilitas', $facility);

@@ -2240,7 +2240,29 @@ a:focus-visible,
 }
 
 .room-search-method {
-    gap: .85rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.room-search-method .form-select {
+    min-height: 44px;
+    border-color: #8490a3;
+    font-size: .94rem;
+}
+
+.search-fields-primary > div {
+    min-width: 0;
+}
+
+@media (min-width: 1100px) {
+    .room-search-method .search-fields-primary {
+        grid-template-columns: 1.15fr 1fr 1fr 1fr 1.65fr;
+    }
+
+    .room-search-method .facility-options {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
 }
 
 .room-search-method .auth-error {
@@ -2308,8 +2330,14 @@ a:focus-visible,
     border-top: 1px solid var(--border);
 }
 
+.room-recommendations h4 {
+    width: fit-content;
+    margin-bottom: .75rem;
+}
+
 .recommendation-explanation {
     line-height: 1.55;
+    margin-bottom: 1rem;
 }
 
 .room-recommendations ol {
@@ -2328,6 +2356,10 @@ a:focus-visible,
     border: 1px solid var(--border);
     border-radius: .75rem;
     background: #fff;
+}
+
+.room-recommendations .recommendation-card:first-child {
+    border-color: var(--ulbi-blue);
 }
 
 .recommendation-card .back-link {

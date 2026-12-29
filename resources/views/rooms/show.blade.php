@@ -87,7 +87,7 @@
                         @if (! $room['scheduleKnown'])
                             <p class="directory-note">Jadwal harus diperiksa sebelum pengajuan dapat diproses.</p>
                         @endif
-                        <a class="btn btn-primary directory-borrow-btn" href="{{ route('borrowings.create', ['ruangan' => $room['slug']]) }}#aset-peminjaman">Pinjam ruangan dan sarana</a>
+                        <a class="btn btn-primary directory-borrow-btn" href="{{ route('borrowings.create', ['ruangan' => $room['slug']] + $bookingFields) }}#aset-peminjaman">Pinjam ruangan dan sarana</a>
                     @else
                         <p class="directory-muted mb-0">Ruangan ini tidak dapat dipilih untuk peminjaman.</p>
                     @endif

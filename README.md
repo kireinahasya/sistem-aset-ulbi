@@ -146,7 +146,7 @@ Lihat [panduan katalog dan galeri foto](docs/katalog-ruangan.md) untuk cara impo
 
 ## Katalog dan foto sarana
 
-Lihat [panduan katalog dan foto sarana](docs/katalog-sarana.md) untuk sumber foto referensi, kredit dan lisensi, serta penggantian dengan dokumentasi inventaris. Sembilan foto referensi yang diberikan untuk proyek belum memiliki bukti sumber dan izin publikasi; sumber serta izinnya perlu diverifikasi sebelum publikasi resmi.
+Lihat [panduan katalog dan foto sarana](docs/katalog-sarana.md) untuk sumber foto referensi, kredit dan lisensi, serta penggantian dengan dokumentasi inventaris. Foto referensi harus mencantumkan pembuat, sumber, dan lisensi. Jika belum ada foto yang boleh digunakan, katalog menampilkan keterangan bahwa foto belum tersedia.
 
 ## Dokumentasi rancangan
 

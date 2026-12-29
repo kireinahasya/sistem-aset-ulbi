@@ -1,16 +1,22 @@
 <?php
 
-// Reference photographs: licensed Commons files and project-supplied files with unverified licenses.
+// Third-party reference photographs with separate attribution and licensing.
 return [
     'L-SAR-001' => [
         'path' => 'assets/equipment/references/l-sar-001.webp',
-        'title' => 'MIKROFON NIRKABEL.webp',
-        'origin' => 'provided',
+        'title' => 'Wireless microphone.JPG',
+        'author' => 'wikidienst',
+        'license' => 'CC BY-SA 3.0 DE',
+        'source' => 'https://commons.wikimedia.org/wiki/File:Wireless_microphone.JPG',
+        'license_url' => 'https://creativecommons.org/licenses/by-sa/3.0/de/',
     ],
     'L-SAR-002' => [
-        'path' => 'assets/equipment/references/l-sar-002.jpg',
-        'title' => 'MIKROFON KABEL.jpg',
-        'origin' => 'provided',
+        'path' => 'assets/equipment/references/l-sar-002.webp',
+        'title' => 'ATHandheld.png',
+        'author' => 'BCampbell (WMF)',
+        'license' => 'CC BY-SA 4.0',
+        'source' => 'https://commons.wikimedia.org/wiki/File:ATHandheld.png',
+        'license_url' => 'https://creativecommons.org/licenses/by-sa/4.0/',
     ],
     'L-SAR-003' => [
         'path' => 'assets/equipment/references/l-sar-003.webp',
@@ -37,19 +43,28 @@ return [
         'license_url' => 'https://creativecommons.org/licenses/by-sa/4.0/',
     ],
     'L-SAR-008' => [
-        'path' => 'assets/equipment/references/l-sar-008.jpg',
-        'title' => 'KURSI LIPAT .jpg',
-        'origin' => 'provided',
+        'path' => 'assets/equipment/references/l-sar-008.webp',
+        'title' => 'Lifetime Folding Chair.jpg',
+        'author' => 'Tonniedixon',
+        'license' => 'CC BY-SA 3.0',
+        'source' => 'https://commons.wikimedia.org/wiki/File:Lifetime_Folding_Chair.jpg',
+        'license_url' => 'https://creativecommons.org/licenses/by-sa/3.0/',
     ],
     'L-SAR-009' => [
         'path' => 'assets/equipment/references/l-sar-009.webp',
-        'title' => 'MEJA LIPAT.webp',
-        'origin' => 'provided',
+        'title' => 'Folding table.jpg',
+        'author' => 'TurnedOut',
+        'license' => 'CC BY-SA 4.0',
+        'source' => 'https://commons.wikimedia.org/wiki/File:Folding_table.jpg',
+        'license_url' => 'https://creativecommons.org/licenses/by-sa/4.0/',
     ],
     'L-SAR-010' => [
-        'path' => 'assets/equipment/references/l-sar-010.jpg',
-        'title' => 'MEJA TAMU.jpg',
-        'origin' => 'provided',
+        'path' => 'assets/equipment/references/l-sar-010.webp',
+        'title' => '45 coffee table.webp',
+        'author' => 'Mobilart Meubles & Décor',
+        'license' => 'CC0 1.0',
+        'source' => 'https://commons.wikimedia.org/wiki/File:45_coffee_table.webp',
+        'license_url' => 'https://creativecommons.org/publicdomain/zero/1.0/',
     ],
     'L-SAR-011' => [
         'path' => 'assets/equipment/references/l-sar-011.webp',
@@ -186,25 +201,5 @@ return [
         'license' => 'CC BY-SA 4.0',
         'source' => 'https://commons.wikimedia.org/wiki/File:Aufbau_Fotostudio_im_Lokal_K-4037.jpg',
         'license_url' => 'https://creativecommons.org/licenses/by-sa/4.0/',
-    ],
-    'L-SAR-006' => [
-        'path' => 'assets/equipment/references/l-sar-006.jpg',
-        'title' => 'LAYAR PROYEKTOR PORTABLE.jpeg',
-        'origin' => 'provided',
-    ],
-    'L-SAR-007' => [
-        'path' => 'assets/equipment/references/l-sar-007.jpg',
-        'title' => 'GAMBAR MIMBAR.jpg',
-        'origin' => 'provided',
-    ],
-    'L-SAR-023' => [
-        'path' => 'assets/equipment/references/l-sar-023.jpg',
-        'title' => 'KURSI FUTURA.jpeg',
-        'origin' => 'provided',
-    ],
-    'L-SAR-032' => [
-        'path' => 'assets/equipment/references/l-sar-032.jpg',
-        'title' => 'MEJA REGISTRASI.jpeg',
-        'origin' => 'provided',
     ],
 ];

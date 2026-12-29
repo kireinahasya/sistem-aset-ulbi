@@ -16,8 +16,9 @@ final class HomeController extends Controller
     {
         $useCatalog = $catalog->isInstalled();
         $facilityLabels = $useCatalog ? RoomCatalog::FACILITIES : DemoRoomSchedule::FACILITIES;
+        $buildings = $useCatalog ? $catalog->buildings() : [];
         $isSearch = $request->boolean('cari');
-        $input = $request->only(['tanggal', 'jam_mulai', 'jam_selesai', 'jumlah_peserta', 'fasilitas']);
+        $input = $request->only(['tanggal', 'jam_mulai', 'jam_selesai', 'jumlah_peserta', 'fasilitas', 'gedung']);
         $rules = ['tanggal' => [$isSearch ? 'required' : 'nullable', 'date_format:Y-m-d']];
         $messages = [
             'tanggal.required' => 'Pilih tanggal penggunaan.',
@@ -29,7 +30,8 @@ final class HomeController extends Controller
                 'jam_mulai' => ['bail', 'required', 'date_format:H:i', 'after_or_equal:'.DemoRoomSchedule::OPENS_AT],
                 'jam_selesai' => ['bail', 'required', 'date_format:H:i', 'before_or_equal:'.DemoRoomSchedule::CLOSES_AT],
                 'jumlah_peserta' => ['required', 'integer', 'min:1'],
-                'fasilitas' => ['sometimes', 'array'],
+                'gedung' => ['nullable', 'string', Rule::in($buildings)],
+                'fasilitas' => ['sometimes', 'array', 'list'],
                 'fasilitas.*' => ['string', Rule::in(array_keys($facilityLabels))],
             ];
             $messages += [
@@ -42,6 +44,8 @@ final class HomeController extends Controller
                 'jumlah_peserta.required' => 'Isi jumlah peserta.',
                 'jumlah_peserta.integer' => 'Masukkan jumlah peserta dalam bilangan bulat.',
                 'jumlah_peserta.min' => 'Jumlah peserta minimal 1 orang.',
+                'gedung.*' => 'Pilih gedung dari daftar.',
+                'fasilitas.list' => 'Pilih fasilitas dari daftar.',
                 'fasilitas.array' => 'Pilih fasilitas dari daftar.',
                 'fasilitas.*.string' => 'Pilih fasilitas dari daftar.',
                 'fasilitas.*.in' => 'Pilih fasilitas dari daftar.',
@@ -76,13 +80,16 @@ final class HomeController extends Controller
         if ($isSearch && $errors->isEmpty()) {
             $participants = (int) $input['jumlah_peserta'];
             $recommendations = $useCatalog
-                ? $catalog->choices($participants, $facilities)
+                ? $catalog->choices($participants, $facilities, $input['gedung'] ?? null)
                 : $schedule->recommendations($rooms, $input['jam_mulai'], $input['jam_selesai'], $participants, $facilities);
         }
 
         return view('home', [
             'useCatalog' => $useCatalog,
             'calendar' => $this->calendar($selectedDate, $today, $useCatalog ? null : $schedule),
+            'calendarFilters' => $recommendations === null ? [] : ['cari' => 1] + $validator->validated(),
+            'buildings' => $buildings,
+            'bookingFields' => $recommendations === null ? [] : $validator->safe()->only(['tanggal', 'jam_mulai', 'jam_selesai', 'jumlah_peserta']),
             'selectedDate' => $selectedDate,
             'availableRooms' => array_filter($rooms, fn (array $room): bool => $room['slots'] !== []),
             'facilityLabels' => $facilityLabels,

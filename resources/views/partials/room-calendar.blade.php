@@ -2,10 +2,10 @@
     <h3 id="ketersediaan" tabindex="-1">{{ $useCatalog ? 'Pilih tanggal kegiatan' : 'Kalender ketersediaan' }}</h3>
 
     <div class="calendar-nav">
-        <a class="calendar-arrow" href="{{ route('home', ['tanggal' => $calendar['previousMonth']]) }}#ketersediaan"
+        <a class="calendar-arrow" href="{{ route('home', ['tanggal' => $calendar['previousMonth']] + $calendarFilters) }}#ketersediaan"
             aria-label="Bulan sebelumnya">&lsaquo;</a>
         <span>{{ $calendar['month'] }}</span>
-        <a class="calendar-arrow" href="{{ route('home', ['tanggal' => $calendar['nextMonth']]) }}#ketersediaan"
+        <a class="calendar-arrow" href="{{ route('home', ['tanggal' => $calendar['nextMonth']] + $calendarFilters) }}#ketersediaan"
             aria-label="Bulan berikutnya">&rsaquo;</a>
     </div>
 
@@ -25,7 +25,7 @@
                         <td>
                             @if ($day)
                                 <a class="calendar-day @if ($day['selected']) is-selected @endif @if ($day['today']) is-today @endif"
-                                    href="{{ route('home', ['tanggal' => $day['date']]) }}#ketersediaan"
+                                    href="{{ route('home', ['tanggal' => $day['date']] + $calendarFilters) }}#ketersediaan"
                                     aria-label="{{ $day['label'] }}{{ $day['today'] ? ', hari ini' : '' }}{{ $day['roomCount'] === null ? '' : ', '.$day['roomCount'].' ruang dengan slot kosong' }}"
                                     @if ($day['selected']) aria-current="date" @endif>
                                     <span>{{ $day['number'] }}</span>
