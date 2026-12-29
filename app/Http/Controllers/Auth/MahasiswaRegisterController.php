@@ -103,6 +103,6 @@ class MahasiswaRegisterController extends Controller
         $request->session()->regenerate();
         AkunTerakhir::simpan($existing->npm);
 
-        return redirect()->route('home');
+        return redirect()->intended(route('home'));
     }
 }

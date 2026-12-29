@@ -66,6 +66,8 @@ class MahasiswaProfileTest extends TestCase
             ->assertOk()
             ->assertSee('href="'.route('profile.show').'"', false)
             ->assertSee('Profil')
+            ->assertSee('href="'.route('borrowings.index').'"', false)
+            ->assertSee('Pengajuan saya')
             ->assertSee('Keluar');
     }
 

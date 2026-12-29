@@ -49,6 +49,7 @@ $availabilityDemo = [
 Route::get('/', HomeController::class)->name('home');
 
 Route::middleware('guest:mahasiswa')->group(function () {
+    Route::post('/peminjaman/lanjut', [BorrowingController::class, 'resume'])->name('borrowings.resume');
     Route::get('/masuk', [MahasiswaLoginController::class, 'create'])->name('login');
     Route::post('/masuk', [MahasiswaLoginController::class, 'store'])->name('login.store');
 
@@ -63,6 +64,12 @@ Route::middleware('guest:mahasiswa')->group(function () {
 });
 
 Route::middleware('auth:mahasiswa')->group(function () {
+    Route::post('/peminjaman', [BorrowingController::class, 'store'])->name('borrowings.store');
+    Route::get('/peminjaman/saya', [BorrowingController::class, 'index'])->name('borrowings.index');
+    Route::get('/peminjaman/saya/{borrowing}', [BorrowingController::class, 'show'])->whereNumber('borrowing')->name('borrowings.show');
+    Route::get('/peminjaman/saya/{borrowing}/surat/{document}', [BorrowingController::class, 'download'])
+        ->whereNumber('borrowing')->whereIn('document', ['permohonan', 'sarpras'])->name('borrowings.download');
+
     Route::get('/profil', [MahasiswaProfileController::class, 'show'])->name('profile.show');
     Route::put('/profil/kata-sandi', [MahasiswaProfileController::class, 'updatePassword'])->name('profile.password.update');
     Route::post('/keluar', [MahasiswaLoginController::class, 'destroy'])->name('logout');

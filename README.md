@@ -41,12 +41,12 @@ Peminjam dapat mengajukan ruangan dan/atau sarana tambahan sesuai waktu serta ju
 | Beranda | Informasi aplikasi dan akses pencarian ruang | Tersedia dengan data contoh |
 | Kalender | Pilih tanggal dan lihat slot kosong ruangan | Tersedia dengan data contoh |
 | Rekomendasi | Cari berdasarkan waktu, kapasitas, dan fasilitas, lalu urutkan dengan Best-Fit | Tersedia dengan data contoh |
-| Katalog ruangan | Filter gedung, lantai, pengelola, kapasitas, fasilitas dan status; detail dan galeri foto | Membaca dataset ruangan di database; jadwal sebenarnya belum terhubung |
+| Katalog ruangan | Filter gedung, lantai, pengelola, kapasitas, fasilitas dan status; detail dan galeri foto | Membaca dataset ruangan di database; detail menampilkan jam kosong dari jadwal yang diimpor |
 | Contoh keadaan khusus | Jadwal bentrok, stok kurang, validasi pencarian, dan hasil pencarian kosong | Tersedia dengan data contoh |
-| Akun | Registrasi Peminjam, login Peminjam/Admin, dan pemulihan kata sandi | Tampilan dan validasi browser tersedia. Formulir menampilkan status layanan belum tersedia setelah isian valid. Autentikasi, penyimpanan akun, dan pengiriman email direncanakan. |
-| Katalog sarana | Filter kategori, status stok, dan jumlah minimum; detail stok, kondisi, isi set, serta foto referensi atau inventaris; pilih sarana untuk formulir peminjaman | Membaca dataset logistik di database; ketersediaan per tanggal belum terhubung |
-| Pengajuan | Formulir penanggung jawab, kegiatan, waktu, ruangan, sarana, dan lampiran PDF opsional | Formulir, validasi di browser, dan ringkasan tersedia. Pengiriman serta penyimpanan pengajuan direncanakan. |
-| Status dan riwayat | Pantau keputusan dan peminjaman sendiri, baca alasan penolakan, serta ajukan kembali | Direncanakan |
+| Akun | Registrasi Peminjam, login mahasiswa, dan pemulihan kata sandi | Login dan registrasi mahasiswa memakai data NPM dataset; tautan atur ulang kata sandi dikirim melalui email; akun admin direncanakan. |
+| Katalog sarana | Filter kategori, status stok, dan jumlah minimum; detail stok, kondisi, isi set, serta foto referensi atau inventaris; pilih sarana untuk formulir peminjaman | Membaca dataset logistik di database; ketersediaan pada tanggal tertentu diperiksa saat pengajuan dikirim |
+| Pengajuan | Formulir penanggung jawab, kegiatan, waktu, ruangan, sarana, dan lampiran PDF opsional | Tersimpan di database dengan status awal **Menunggu persetujuan** setelah masuk; tamu dapat mengisi lalu diarahkan ke halaman masuk. |
+| Status dan riwayat | Daftar dan detail pengajuan sendiri, unduh surat permohonan dan surat Sarpras | Daftar dan detail pengajuan yang sudah dikirim tersedia; keputusan admin, alasan penolakan, dan notifikasi direncanakan. |
 | Notifikasi website | Pemberitahuan keputusan pengajuan dan tautan ke detailnya | Direncanakan |
 | Admin | Dasbor, kelola aset, persetujuan, penyerahan, dan pengembalian beserta kondisi | Direncanakan |
 | Laporan | Lihat dan ekspor laporan PDF/Excel | Direncanakan |
@@ -64,7 +64,7 @@ Pengiriman pemberitahuan melalui email dapat dikembangkan setelah alur notifikas
 7. Admin mencatat penyerahan aset sehingga peminjaman berstatus **Sedang dipinjam**.
 8. Setelah penggunaan, admin memeriksa jumlah dan kondisi pengembalian. Peminjaman yang telah diselesaikan berstatus **Selesai** dan tersimpan di riwayat.
 
-Alur ini merupakan rancangan untuk tahap implementasi transaksi berikutnya.
+Langkah 1–4 sudah tersedia untuk mahasiswa. Langkah 5–8 (keputusan admin, penyerahan, dan pengembalian) masih direncanakan.
 
 ## Metode
 
@@ -129,6 +129,7 @@ Jika proyek sudah tersiapkan, jalankan `php artisan serve` dari folder proyek, l
 | Katalog ruangan | http://127.0.0.1:8000/ruangan |
 | Katalog sarana | http://127.0.0.1:8000/sarana |
 | Formulir peminjaman | http://127.0.0.1:8000/peminjaman/baru |
+| Pengajuan saya (setelah masuk) | http://127.0.0.1:8000/peminjaman/saya |
 | Contoh detail Ruangan 101 | http://127.0.0.1:8000/ruangan/r-vok-101 |
 | Contoh detail sarana | http://127.0.0.1:8000/sarana/l-sar-001 |
 | Jadwal dan stok | http://127.0.0.1:8000/jadwal-stok |
@@ -137,13 +138,15 @@ Tampilan mengikuti ketersediaan tabel `rooms`. Sebelum migrasi atau selama tabel
 
 Untuk mencoba mode data contoh, pilih **17 November 2026**, pukul **11.00–12.00 WIB**, untuk **35 peserta**, dengan fasilitas **AC dan proyektor**. Ruang A muncul pertama dengan sisa kapasitas 5 kursi.
 
-Pada halaman masuk, pilih peran dan isi email serta kata sandi. Pada registrasi, lengkapi identitas dan konfirmasi kata sandi. Formulir memvalidasi isian di browser. Setelah isian valid, pesan status menjelaskan bahwa layanan akun belum tersedia. Formulir memproses data di halaman tersebut. Autentikasi dan pembuatan akun menjadi tahap implementasi berikutnya.
+Akun mahasiswa masuk dengan NPM dan kata sandi. Pada registrasi, NPM dan program studi harus sesuai data mahasiswa pada dataset, lalu mahasiswa membuat email dan kata sandi. Mahasiswa dapat meminta tautan atur ulang kata sandi melalui halaman lupa kata sandi.
 
 Dari detail ruangan, klik **Pinjam ruangan dan sarana**. Dari detail sarana, klik **Pilih sarana**. Isian ruangan atau sarana langsung terbawa ke formulir. Ruangan dan seluruh sarana tambahan dipilih dalam satu formulir, memakai satu jadwal, dan ditinjau dalam satu ringkasan pengajuan. Pilihan dari hasil rekomendasi juga membawa tanggal, jam, dan jumlah peserta.
 
 Klik **Periksa pengajuan** untuk memeriksa kelengkapan isian, kapasitas, bentrok jadwal ruang, stok sarana, serta format dan ukuran PDF. Pada mode katalog, server memeriksa ulang status ruangan, kapasitas, dan jadwal saat tombol ditekan; ringkasan tidak dibuka jika jadwal bentrok, belum tercatat, atau pemeriksaan gagal. Dokumen bersifat opsional dan dibatasi 5 MB pada antarmuka. Ketentuan ini masih dapat disesuaikan dengan prosedur Logistik ULBI.
 
-Ringkasan dapat dibuka dan diperbaiki melalui **Ubah isian**. Tautan **Masuk untuk mengirim** membuka halaman login. Formulir saat ini memproses isian serta metadata lampiran di browser. Penyimpanan dan pengiriman pengajuan, pengunggahan lampiran ke server, serta pemeriksaan stok sarana berdasarkan transaksi per waktu akan diterapkan pada tahap backend. Stok sarana yang ditampilkan berasal dari kolom `siap_pinjam` pada dataset logistik dan belum dikurangi transaksi peminjaman.
+Ringkasan dapat dibuka dan diperbaiki melalui **Ubah isian**. Sebelum masuk, tombol **Masuk untuk melanjutkan** menyimpan isian sementara di sesi lalu membuka halaman login; setelah masuk atau mendaftar, isian ditampilkan kembali di formulir. Setelah masuk, tombol **Kirim pengajuan** menyimpan pengajuan ke database dengan status awal **Menunggu persetujuan** dan menampilkan nomor pengajuan. Server memeriksa ulang ruangan, kapasitas, jadwal, stok sarana, dan lampiran; pengiriman ulang dengan kunci pengiriman yang sama tidak mencatat pengajuan ganda. Jika ruangan dikelola BAAK dan ada sarana yang dipilih, surat tambahan untuk Sarpras wajib dilampirkan. Lampiran PDF (maksimal 5 MB per file) disimpan privat di `storage/app/private/pengajuan` dan hanya dapat diunduh oleh pemilik pengajuan melalui halaman **Pengajuan saya**.
+
+Stok sarana pada formulir berasal dari kolom `siap_pinjam` dataset logistik. Saat pengajuan dikirim, server mengurangi stok dengan alokasi pengajuan berstatus **Disetujui** atau **Sedang dipinjam** yang waktunya bertumpang tindih, dihitung dari puncak pemakaian bersamaan. Alokasi ruangan berstatus yang sama juga menutup slot pada kalender, detail ruangan, pemeriksaan jadwal, dan pengajuan baru. Keputusan admin untuk menyetujui atau menolak pengajuan belum tersedia; status tersebut disiapkan untuk tahap berikutnya.
 
 ## Katalog dan foto ruangan
 

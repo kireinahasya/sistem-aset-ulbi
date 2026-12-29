@@ -2549,3 +2549,99 @@ a:focus-visible,
         transform: none;
     }
 }
+
+/* Pengajuan saya */
+.requests-page {
+    max-width: 1120px;
+    overflow-wrap: anywhere;
+}
+
+.request-confirmation {
+    margin: .5rem 0 1.5rem;
+    padding: .85rem 1rem;
+    background: #e6f4ea;
+    border-left: .25rem solid #288159;
+    color: #20553a;
+    border-radius: .35rem;
+}
+
+.request-reference {
+    display: block;
+    color: var(--secondary-text);
+    font-weight: 700;
+    font-size: .85rem;
+    letter-spacing: .045em;
+    margin-bottom: .4rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.request-header {
+    margin: 1rem 0 1.8rem;
+}
+
+.request-header h1 {
+    font-weight: 800;
+    font-size: clamp(1.75rem, 4vw, 2.45rem);
+    color: var(--ulbi-blue);
+    letter-spacing: -.03em;
+}
+
+.request-layout, .request-side, .request-state {
+    display: grid;
+    gap: 1.25rem;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.request-side .booking-form {
+    padding: 1.4rem;
+}
+
+.request-summary {
+    border-top: .25rem solid var(--ulbi-orange);
+}
+
+.request-room {
+    padding: .8rem 0 1rem;
+}
+
+.request-item, .request-row {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
+    align-items: baseline;
+}
+
+.request-item {
+    padding: .8rem 0;
+    border-block-start: 1px solid var(--border);
+}
+
+.request-item strong {
+    white-space: nowrap;
+    color: var(--ulbi-blue);
+}
+
+.request-row {
+    padding: clamp(1rem, 3vw, 1.6rem);
+    flex-wrap: wrap;
+}
+
+.request-row + .request-row {
+    border-top: 1px solid var(--border);
+}
+
+.request-state {
+    gap: .2rem;
+    justify-items: start;
+}
+
+@media (min-width: 800px) {
+    .request-layout {
+        grid-template-columns: minmax(0, 1.85fr) minmax(18rem, 1fr);
+    }
+
+    .request-state {
+        justify-items: end;
+    }
+}

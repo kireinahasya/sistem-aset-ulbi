@@ -9,6 +9,8 @@
     const errorSummary = document.getElementById('booking-errors');
     const equipment = Array.from(form.querySelectorAll('[data-equipment]'));
     const submit = form.querySelector('[type="submit"]');
+    const send = document.getElementById('send-booking');
+    const letter = form.elements.sarpras_letter;
     let pendingCheck = null;
     let firstInvalid = null;
 
@@ -39,6 +41,18 @@
         details.hidden = !hasRoom;
         if (hasRoom) updateDetails();
         else details.removeAttribute('href');
+    }
+
+    function updateLetter() {
+        const required = room.selectedOptions[0].dataset.manager === 'BAAK'
+            && equipment.some(field => !field.disabled && Number(field.value) > 0);
+        if (letter) {
+            document.getElementById('sarpras-field').hidden = !required;
+            letter.disabled = !required;
+            letter.required = required;
+        } else {
+            document.getElementById('guest-letter-note').hidden = !required;
+        }
     }
 
     function updateDetails() {
@@ -78,17 +92,26 @@
 
     room.addEventListener('change', updateRoom);
     form.elements.tanggal.addEventListener('change', updateDetails);
+    form.addEventListener('input', updateLetter);
+    form.addEventListener('change', updateLetter);
     form.addEventListener('input', resetErrors);
     form.addEventListener('change', resetErrors);
 
     form.addEventListener('submit', async (event) => {
+        if (event.submitter === send && !summary.hidden && !send.disabled) {
+            send.disabled = true;
+            send.textContent = 'Memproses…';
+            return;
+        }
         event.preventDefault();
-        if (pendingCheck) return;
+        if (pendingCheck || !summary.hidden) return;
         resetErrors();
         const fields = form.querySelectorAll('input:not([type="hidden"]), textarea, select');
         for (const field of fields) {
             if (field.disabled) continue;
-            if (field.validity.badInput || (field.required && !field.value.trim())) {
+            if (field === letter && field.required && !field.files.length) {
+                showError(field, 'Lampirkan surat peminjaman sarana untuk Sarpras dalam format PDF.');
+            } else if (field.validity.badInput || (field.required && !field.value.trim())) {
                 showError(field, 'Lengkapi isian ini dengan nilai yang valid.');
             } else if (field.type === 'email' && field.validity.typeMismatch) {
                 showError(field, 'Masukkan alamat email yang valid.');
@@ -123,11 +146,16 @@
             }
         }
 
-        const file = form.elements.attachment.files[0];
-        if (file && (!/\.pdf$/i.test(file.name) || (file.type && file.type !== 'application/pdf'))) {
-            showError(form.elements.attachment, 'Pilih dokumen berformat PDF.');
-        } else if (file && file.size > 5 * 1024 * 1024) {
-            showError(form.elements.attachment, 'Ukuran dokumen maksimal 5 MB.');
+        const files = [];
+        for (const field of [form.elements.attachment, letter]) {
+            if (!field || field.disabled || !field.files.length) continue;
+            const file = field.files[0];
+            if (!/\.pdf$/i.test(file.name) || (file.type && file.type !== 'application/pdf')) {
+                showError(field, 'Pilih dokumen berformat PDF.');
+            } else if (file.size > Number(form.dataset.pdfLimit)) {
+                showError(field, 'Ukuran dokumen melebihi batas yang tertera.');
+            }
+            files.push([field === letter ? 'Surat Sarpras' : 'Surat permohonan', file.name]);
         }
 
         if (room.value && availability.checkUrl && !firstInvalid) {
@@ -165,7 +193,7 @@
             ['Waktu', start.value.replace(':', '.') + '-' + end.value.replace(':', '.') + ' WIB'],
             ['Ruangan', room.selectedOptions[0].text],
             ['Sarana tambahan', equipmentText || 'Tanpa sarana tambahan'],
-            ['Lampiran', file ? file.name : 'Tanpa lampiran'],
+            ...files,
             ['Catatan', form.elements.notes.value.trim() || '-'],
         ];
         if (room.value) rows.splice(8, 0, ['Peserta', participants.value + ' orang']);
@@ -189,6 +217,15 @@
         form.elements.borrower_name.focus();
     });
 
+    window.addEventListener('pageshow', () => {
+        updateRoom();
+        updateLetter();
+        if (send.disabled) {
+            send.disabled = false;
+            send.textContent = form.elements.attachment ? 'Kirim pengajuan' : 'Masuk untuk melanjutkan';
+        }
+    });
     updateRoom();
+    updateLetter();
     submit.disabled = false;
 })();
