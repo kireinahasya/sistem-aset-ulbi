@@ -111,9 +111,12 @@ Folder `database/seeders/data/` berisi dataset dummy (sintetis) untuk ruangan, l
 php artisan migrate --seed          # migrasi database lalu impor seluruh dataset
 php artisan dataset:import          # impor ulang dataset tanpa reset database
 php artisan dataset:import --only=mahasiswa
+php artisan jadwal:impor jadwal.csv # impor jadwal ruangan (opsional)
 ```
 
 Impor dataset aman dijalankan berulang. Akun mahasiswa yang sudah diaktifkan tidak ditimpa email atau kata sandinya.
+
+Jadwal ruangan diimpor terpisah dari dataset contoh karena data resmi BAAK dan Sarpras belum tersedia. Format CSV: satu baris per ruangan per tanggal dengan kolom `kode_ruangan`, `tanggal` (YYYY-MM-DD), dan `jam_terpakai` (`09:00-11:00|13:00-15:00`, `KOSONG`, atau `PENUH`) dalam WIB 08.00–17.00. Seluruh impor dibatalkan jika ada baris yang salah; gunakan `--ganti` untuk mengganti jadwal yang sudah tersimpan. Contoh file uji tersedia di `tests/Fixtures/jadwal-uji.csv`.
 
 Jika proyek sudah tersiapkan, jalankan `php artisan serve` dari folder proyek, lalu buka alamat berikut.
 
@@ -128,25 +131,27 @@ Jika proyek sudah tersiapkan, jalankan `php artisan serve` dari folder proyek, l
 | Formulir peminjaman | http://127.0.0.1:8000/peminjaman/baru |
 | Contoh detail Ruangan 101 | http://127.0.0.1:8000/ruangan/r-vok-101 |
 | Contoh detail sarana | http://127.0.0.1:8000/sarana/l-sar-001 |
-| Contoh bentrok jadwal dan stok kurang | http://127.0.0.1:8000/jadwal-stok |
+| Jadwal dan stok | http://127.0.0.1:8000/jadwal-stok |
 
-Untuk mencoba rekomendasi, pilih **17 November 2026**, pukul **11.00–12.00 WIB**, untuk **35 peserta**, dengan fasilitas **AC dan proyektor**. Ruang A muncul pertama dengan sisa kapasitas 5 kursi.
+Tampilan mengikuti ketersediaan tabel `rooms`. Sebelum migrasi atau selama tabel belum ada, beranda, formulir peminjaman, dan `/jadwal-stok` memakai data contoh Ruang A–E. Setelah `php artisan migrate` dan dataset ruangan diimpor, pencarian Best-Fit, formulir, dan halaman jadwal-stok membaca database. Jika jadwal belum diimpor, tanggal ditandai (–) dan ketersediaan ruangan perlu dikonfirmasi kepada pengelola; setelah `php artisan jadwal:impor` dijalankan, ruangan yang bentrok disisihkan dan ruangan dengan jadwal tersedia diprioritaskan.
+
+Untuk mencoba mode data contoh, pilih **17 November 2026**, pukul **11.00–12.00 WIB**, untuk **35 peserta**, dengan fasilitas **AC dan proyektor**. Ruang A muncul pertama dengan sisa kapasitas 5 kursi.
 
 Pada halaman masuk, pilih peran dan isi email serta kata sandi. Pada registrasi, lengkapi identitas dan konfirmasi kata sandi. Formulir memvalidasi isian di browser. Setelah isian valid, pesan status menjelaskan bahwa layanan akun belum tersedia. Formulir memproses data di halaman tersebut. Autentikasi dan pembuatan akun menjadi tahap implementasi berikutnya.
 
 Dari detail ruangan, klik **Pinjam ruangan dan sarana**. Dari detail sarana, klik **Pilih sarana**. Isian ruangan atau sarana langsung terbawa ke formulir. Ruangan dan seluruh sarana tambahan dipilih dalam satu formulir, memakai satu jadwal, dan ditinjau dalam satu ringkasan pengajuan. Pilihan dari hasil rekomendasi juga membawa tanggal, jam, dan jumlah peserta.
 
-Klik **Periksa pengajuan** untuk memeriksa kelengkapan isian, kapasitas, bentrok jadwal ruang, stok sarana, serta format dan ukuran PDF. Dokumen bersifat opsional dan dibatasi 5 MB pada antarmuka. Ketentuan ini masih dapat disesuaikan dengan prosedur Logistik ULBI.
+Klik **Periksa pengajuan** untuk memeriksa kelengkapan isian, kapasitas, bentrok jadwal ruang, stok sarana, serta format dan ukuran PDF. Pada mode katalog, server memeriksa ulang status ruangan, kapasitas, dan jadwal saat tombol ditekan; ringkasan tidak dibuka jika jadwal bentrok, belum tercatat, atau pemeriksaan gagal. Dokumen bersifat opsional dan dibatasi 5 MB pada antarmuka. Ketentuan ini masih dapat disesuaikan dengan prosedur Logistik ULBI.
 
 Ringkasan dapat dibuka dan diperbaiki melalui **Ubah isian**. Tautan **Masuk untuk mengirim** membuka halaman login. Formulir saat ini memproses isian serta metadata lampiran di browser. Penyimpanan dan pengiriman pengajuan, pengunggahan lampiran ke server, serta pemeriksaan stok sarana berdasarkan transaksi per waktu akan diterapkan pada tahap backend. Stok sarana yang ditampilkan berasal dari kolom `siap_pinjam` pada dataset logistik dan belum dikurangi transaksi peminjaman.
 
 ## Katalog dan foto ruangan
 
-Lihat [panduan katalog dan galeri foto](docs/katalog-ruangan.md) untuk cara impor dataset ruangan dan menambahkan foto asli per ruang. Jadwal kalender beranda masih menggunakan data contoh.
+Lihat [panduan katalog dan galeri foto](docs/katalog-ruangan.md) untuk cara impor dataset ruangan dan menambahkan foto asli per ruang. Di mode data contoh, kalender memakai slot contoh. Di mode katalog, kalender menampilkan jumlah ruangan dengan jam kosong dari jadwal yang sudah diimpor; tanda (–) berarti jadwal tanggal tersebut belum tercatat. Detail ruangan dan `/jadwal-stok` juga dapat menampilkan jam kosong per tanggal.
 
 ## Katalog dan foto sarana
 
-Lihat [panduan katalog dan foto sarana](docs/katalog-sarana.md) untuk sumber foto referensi, kredit dan lisensi, serta penggantian dengan dokumentasi inventaris. Sembilan foto referensi yang diberikan untuk proyek belum memiliki bukti sumber dan izin publikasi; sumber serta izinnya perlu diverifikasi sebelum publikasi resmi.
+Lihat [panduan katalog dan foto sarana](docs/katalog-sarana.md) untuk sumber foto referensi, kredit dan lisensi, serta penggantian dengan dokumentasi inventaris. Foto referensi harus mencantumkan pembuat, sumber, dan lisensi. Jika belum ada foto yang boleh digunakan, katalog menampilkan keterangan bahwa foto belum tersedia.
 
 ## Dokumentasi rancangan
 

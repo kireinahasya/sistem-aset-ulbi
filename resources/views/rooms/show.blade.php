@@ -66,6 +66,9 @@
                                 <input class="form-control w-auto" id="tanggal" name="tanggal" type="date" value="{{ $date }}" required>
                                 <button class="btn btn-primary">Cek jadwal</button>
                             </div>
+                            @foreach (Arr::except($bookingFields, ['tanggal']) as $name => $value)
+                                <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                            @endforeach
                         </form>
                     @endisset
                     @if (! $room['canRequest'])
@@ -103,7 +106,13 @@
                         @if (! $room['scheduleKnown'])
                             <p class="directory-note">Jadwal harus diperiksa sebelum pengajuan dapat diproses.</p>
                         @endif
-                        <a class="btn btn-primary directory-borrow-btn" href="{{ route('borrowings.create', ['ruangan' => $room['slug'], 'tanggal' => $date ?? null]) }}#aset-peminjaman">Pinjam ruangan dan sarana</a>
+                        @php
+                            $borrowParameters = ['ruangan' => $room['slug']] + $bookingFields;
+                            if (isset($date)) {
+                                $borrowParameters += ['tanggal' => $date];
+                            }
+                        @endphp
+                        <a class="btn btn-primary directory-borrow-btn" href="{{ route('borrowings.create', $borrowParameters) }}#aset-peminjaman">Pinjam ruangan dan sarana</a>
                     @else
                         <p class="directory-muted mb-0">Ruangan ini tidak dapat dipilih untuk peminjaman.</p>
                     @endif

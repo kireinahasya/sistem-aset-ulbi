@@ -29,11 +29,7 @@
                     @if ($item['photo'] && $item['photo']['kind'] === 'reference')
                         <figcaption class="equipment-credit" data-equipment-credit>
                             Foto referensi, bukan dokumentasi inventaris ULBI.
-                            @if (($item['photo']['origin'] ?? null) === 'provided')
-                                <span>Foto referensi pilihan proyek. Sumber asli dan izin penggunaan belum terverifikasi.</span>
-                            @else
-                                <span><a href="{{ $item['photo']['source'] }}" target="_blank" rel="noopener noreferrer">{{ $item['photo']['title'] }}</a> · {{ $item['photo']['author'] === 'Raimond Spekking' ? '© ' : '' }}{{ $item['photo']['author'] }} · <a href="{{ $item['photo']['license_url'] }}" target="_blank" rel="noopener noreferrer">{{ $item['photo']['license'] }}</a> · Ukuran dan format disesuaikan.</span>
-                            @endif
+                            <span><a href="{{ $item['photo']['source'] }}" target="_blank" rel="noopener noreferrer">{{ $item['photo']['title'] }}</a> · {{ $item['photo']['author'] === 'Raimond Spekking' ? '© ' : '' }}{{ $item['photo']['author'] }} · <a href="{{ $item['photo']['license_url'] }}" target="_blank" rel="noopener noreferrer">{{ $item['photo']['license'] }}</a> · Ukuran dan format disesuaikan.</span>
                         </figcaption>
                     @elseif ($item['photo'])
                         <figcaption class="equipment-credit" data-equipment-credit>Dokumentasi sarana ULBI</figcaption>

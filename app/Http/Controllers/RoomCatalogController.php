@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Validator;
 
 final class RoomCatalogController extends Controller
 {
@@ -80,6 +81,14 @@ final class RoomCatalogController extends Controller
 
     public function show(Request $request, DemoRoomSchedule $schedule, RoomCatalog $catalog, RoomTimetable $timetable, string $room): View
     {
+        $validator = Validator::make($request->query(), [
+            'tanggal' => ['required', 'date_format:Y-m-d'],
+            'jam_mulai' => ['bail', 'required', 'date_format:H:i', 'after_or_equal:'.DemoRoomSchedule::OPENS_AT],
+            'jam_selesai' => ['bail', 'required', 'date_format:H:i', 'after:jam_mulai', 'before_or_equal:'.DemoRoomSchedule::CLOSES_AT],
+            'jumlah_peserta' => ['required', 'integer', 'min:1'],
+        ]);
+        $bookingFields = $validator->passes() ? $validator->validated() : [];
+
         if (Schema::hasTable('rooms')) {
             $detail = Room::where('slug', $room)->first();
             if ($detail !== null) {
@@ -93,6 +102,7 @@ final class RoomCatalogController extends Controller
                     'room' => $roomData,
                     'date' => $date,
                     'slots' => $entry['slots'] ?? null,
+                    'bookingFields' => $bookingFields,
                 ]);
             }
         }
@@ -101,6 +111,6 @@ final class RoomCatalogController extends Controller
         $legacy = Arr::first($schedule->rooms(), fn (array $entry): bool => $entry['slug'] === $room);
         abort_if($legacy === null, 404);
 
-        return view('rooms.show', ['room' => $catalog->legacy($legacy)]);
+        return view('rooms.show', ['room' => $catalog->legacy($legacy), 'bookingFields' => $bookingFields]);
     }
 }

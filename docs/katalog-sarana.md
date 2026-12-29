@@ -7,15 +7,28 @@ Katalog membaca tabel `equipment` dari dataset logistik yang sudah diimpor. Peru
 - Foto referensi disimpan secara lokal di `public/assets/equipment/references/`. Foto ini bukan foto inventaris ULBI dan tidak menyatakan merek, model, atau kondisi sebenarnya.
 - Untuk mengganti dengan dokumentasi asli, simpan foto yang telah diizinkan oleh kampus ke `public/assets/equipment/{slug}/01.jpg` (atau `.jpeg`, `.png`, `.webp`). Contoh: `public/assets/equipment/l-sar-001/01.jpg`. Foto asli diprioritaskan tanpa perlu mengubah dataset.
 - Sarana yang belum mempunyai foto akan menampilkan pesan yang sesuai, bukan gambar barang yang berbeda.
-- Salinan foto referensi dari Wikimedia Commons mengalami penyesuaian ukuran, latar transparan ke putih bila diperlukan, orientasi, dan format WebP untuk web; hak cipta dan lisensi masing-masing foto tetap mengikuti sumber. Kredit tampil pada halaman detail.
+- Salinan foto referensi mengalami penyesuaian ukuran, latar transparan ke putih bila diperlukan, orientasi, dan format WebP untuk web; hak cipta dan lisensi masing-masing foto tetap mengikuti sumber. Kredit tampil pada halaman detail.
 
-## Sumber foto referensi berlisensi terbuka
+## Sebelum menambahkan foto referensi
+
+1. Cocokkan jenis barang dengan kode logistik. Periksa izin penggunaan dan perubahan gambar pada halaman sumber.
+2. Catat judul, pembuat, tautan sumber, nama dan tautan lisensi di `config/equipment-photos.php` dan pada tabel di bawah. Cantumkan perubahan pada gambar dalam kredit.
+3. Simpan hanya berkas yang siap ditampilkan ke folder publik. Jalankan `php artisan test --compact tests/Feature/EquipmentCatalogTest.php` dan periksa kredit di halaman detail.
+
+Layar proyektor portabel (L-SAR-006), mimbar (L-SAR-007), kursi Futura (L-SAR-023), dan meja registrasi (L-SAR-032) masih menunggu foto yang diizinkan. Keempat sarana tetap dapat dipilih selama tersedia.
+
+## Sumber foto referensi
 
 | Kode | Sumber asli (Wikimedia Commons) | Pembuat | Lisensi |
 |---|---|---|---|
+| L-SAR-001 | [Wireless microphone.JPG](https://commons.wikimedia.org/wiki/File:Wireless_microphone.JPG) | wikidienst | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
+| L-SAR-002 | [ATHandheld.png](https://commons.wikimedia.org/wiki/File:ATHandheld.png) | BCampbell (WMF) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | L-SAR-003 | [ION Audio Total PA Apex Speaker.jpg](https://commons.wikimedia.org/wiki/File:ION_Audio_Total_PA_Apex_Speaker.jpg) | TaurusEmerald | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | L-SAR-004 | [AudioMixer.jpg](https://commons.wikimedia.org/wiki/File:AudioMixer.jpg) | Morningfrost | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) |
 | L-SAR-005 | [EPSON CH-TW5400 LCD PROJECTOR.jpg](https://commons.wikimedia.org/wiki/File:EPSON_CH-TW5400_LCD_PROJECTOR.jpg) | Dinkun Chen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| L-SAR-008 | [Lifetime Folding Chair.jpg](https://commons.wikimedia.org/wiki/File:Lifetime_Folding_Chair.jpg) | Tonniedixon | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| L-SAR-009 | [Folding table.jpg](https://commons.wikimedia.org/wiki/File:Folding_table.jpg) | TurnedOut | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| L-SAR-010 | [45 coffee table.webp](https://commons.wikimedia.org/wiki/File:45_coffee_table.webp) | Mobilart Meubles & Décor | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | L-SAR-011 | [Canape - 2025-06-28.jpg](https://commons.wikimedia.org/wiki/File:Canape_-_2025-06-28.jpg) | Jeangagnon | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | L-SAR-014 | [Indonesian flag.jpg](https://commons.wikimedia.org/wiki/File:Indonesian_flag.jpg) | ProjectManhattan | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | L-SAR-016 | [Kabeltrommel ip97.jpg](https://commons.wikimedia.org/wiki/File:Kabeltrommel_ip97.jpg) | Florian Schäffer | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
@@ -33,22 +46,6 @@ Katalog membaca tabel `equipment` dari dataset logistik yang sudah diimpor. Peru
 | L-SAR-031 | [Clear PVC Tents.jpg](https://commons.wikimedia.org/wiki/File:Clear_PVC_Tents.jpg) | Safetent | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | L-SAR-029 | [Poster session.jpg](https://commons.wikimedia.org/wiki/File:Poster_session.jpg) | TSolange | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | L-SAR-030 | [Aufbau Fotostudio im Lokal K-4037.jpg](https://commons.wikimedia.org/wiki/File:Aufbau_Fotostudio_im_Lokal_K-4037.jpg) | Raimond Spekking | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-
-## Foto referensi yang diberikan untuk proyek
-
-Kesembilan foto berikut berasal dari berkas yang dikirimkan pemilik proyek. Berkas dipetakan menurut kode sarana, tanpa klaim bahwa foto tersebut merupakan dokumentasi inventaris ULBI. Sumber asli, pemilik hak cipta, dan izin penggunaan publik belum terverifikasi; lengkapi bukti izin sebelum publikasi resmi. Foto referensi Wikimedia yang sebelumnya digunakan untuk kode yang sama telah digantikan.
-
-| Kode | Berkas yang diberikan | Berkas katalog |
-|---|---|---|
-| L-SAR-001 | MIKROFON NIRKABEL.webp | `l-sar-001.webp` |
-| L-SAR-002 | MIKROFON KABEL.jpg | `l-sar-002.jpg` |
-| L-SAR-006 | LAYAR PROYEKTOR PORTABLE.jpeg | `l-sar-006.jpg` |
-| L-SAR-007 | GAMBAR MIMBAR.jpg | `l-sar-007.jpg` |
-| L-SAR-008 | KURSI LIPAT .jpg | `l-sar-008.jpg` |
-| L-SAR-009 | MEJA LIPAT.webp | `l-sar-009.webp` |
-| L-SAR-010 | MEJA TAMU.jpg | `l-sar-010.jpg` |
-| L-SAR-023 | KURSI FUTURA.jpeg | `l-sar-023.jpg` |
-| L-SAR-032 | MEJA REGISTRASI.jpeg | `l-sar-032.jpg` |
 
 ## Stok dan pengajuan
 

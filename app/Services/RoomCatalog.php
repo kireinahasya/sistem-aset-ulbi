@@ -21,15 +21,26 @@ final class RoomCatalog
         return Schema::hasTable('rooms');
     }
 
+    /** @return list<string> */
+    public function buildings(): array
+    {
+        return Room::query()->whereNotNull('gedung')->where('gedung', '<>', '')
+            ->distinct()->orderBy('gedung')->pluck('gedung')->all();
+    }
+
     /**
      * Keep all candidates until the timetable has excluded conflicting rooms.
      *
      * @param  list<string>  $facilities
      * @return list<array<string, mixed>>
      */
-    public function choices(?int $participants = null, array $facilities = []): array
+    public function choices(?int $participants = null, array $facilities = [], ?string $building = null): array
     {
         $query = Room::query()->borrowable();
+
+        if ($building !== null) {
+            $query->where('gedung', $building);
+        }
 
         foreach (array_unique($facilities) as $facility) {
             $query->whereJsonContains('fasilitas', $facility);

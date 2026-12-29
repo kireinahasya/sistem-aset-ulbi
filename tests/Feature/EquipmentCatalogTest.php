@@ -148,18 +148,21 @@ class EquipmentCatalogTest extends TestCase
             $this->assertNotSame('', $photo['title'], $code);
             $this->assertFileExists(public_path($photo['path']), "Foto referensi {$code} tidak ditemukan.");
 
-            if (($photo['origin'] ?? null) === 'provided') {
-                $this->assertArrayNotHasKey('license', $photo, "Foto provided {$code} tidak boleh diklaim berlisensi.");
-                $this->assertArrayNotHasKey('license_url', $photo, "Foto provided {$code} tidak boleh diklaim berlisensi.");
-            } else {
-                foreach (['author', 'license', 'license_url', 'source'] as $field) {
-                    $this->assertNotEmpty($photo[$field] ?? null, "Metadata {$field} untuk {$code} belum lengkap.");
-                }
-
-                $this->assertStringStartsWith('https://commons.wikimedia.org/wiki/File:', $photo['source'], $code);
-                $this->assertStringStartsWith('https://creativecommons.org/', $photo['license_url'], $code);
+            foreach (['author', 'license', 'license_url', 'source'] as $field) {
+                $this->assertNotEmpty($photo[$field] ?? null, "Metadata {$field} untuk {$code} belum lengkap.");
             }
+
+            $this->assertStringStartsWith('https://commons.wikimedia.org/wiki/File:', $photo['source'], $code);
+            $this->assertStringStartsWith('https://creativecommons.org/', $photo['license_url'], $code);
         }
+
+        $this->assertEqualsCanonicalizing(
+            array_column($photos, 'path'),
+            collect(File::allFiles(public_path('assets/equipment/references')))
+                ->map(fn ($file) => 'assets/equipment/references/'.$file->getRelativePathname())
+                ->all(),
+            'Setiap berkas referensi di folder publik harus memiliki kredit dan lisensi.',
+        );
     }
 
     public function test_inventory_photo_takes_priority_over_reference_photo(): void
@@ -184,29 +187,32 @@ class EquipmentCatalogTest extends TestCase
         }
     }
 
-    public function test_supplied_photos_match_equipment_codes_without_claiming_a_verified_license(): void
+    public function test_replacement_references_display_source_author_and_license(): void
     {
         app(DatasetImporter::class)->importEquipment(base_path('database/seeders/data/logistik.csv'));
 
-        $photos = [
-            'l-sar-001' => 'l-sar-001.webp',
-            'l-sar-002' => 'l-sar-002.jpg',
-            'l-sar-006' => 'l-sar-006.jpg',
-            'l-sar-007' => 'l-sar-007.jpg',
-            'l-sar-008' => 'l-sar-008.jpg',
-            'l-sar-009' => 'l-sar-009.webp',
-            'l-sar-010' => 'l-sar-010.jpg',
-            'l-sar-023' => 'l-sar-023.jpg',
-            'l-sar-032' => 'l-sar-032.jpg',
-        ];
+        foreach (['001', '002', '008', '009', '010'] as $number) {
+            $photo = config('equipment-photos.L-SAR-'.$number);
 
-        foreach ($photos as $slug => $filename) {
-            $this->assertFileExists(public_path('assets/equipment/references/'.$filename));
+            $this->get('/sarana/l-sar-'.$number)->assertOk()
+                ->assertSeeText('Foto referensi')
+                ->assertSee($photo['path'])
+                ->assertSeeText($photo['author'])
+                ->assertSeeText($photo['license'])
+                ->assertSee($photo['source'])
+                ->assertSee($photo['license_url']);
+        }
+    }
 
-            $this->get('/sarana/'.$slug)->assertOk()
-                ->assertSeeText('Foto referensi, bukan dokumentasi inventaris ULBI.')
-                ->assertSeeText('Sumber asli dan izin penggunaan belum terverifikasi.')
-                ->assertSee('assets/equipment/references/'.$filename, false);
+    public function test_equipment_without_a_cleared_photo_can_still_be_selected(): void
+    {
+        app(DatasetImporter::class)->importEquipment(base_path('database/seeders/data/logistik.csv'));
+
+        foreach (['006', '007', '023', '032'] as $number) {
+            $this->get('/sarana/l-sar-'.$number)->assertOk()
+                ->assertSeeText('Foto sarana belum tersedia')
+                ->assertDontSee('data-equipment-credit', false)
+                ->assertSeeText('Pilih sarana');
         }
     }
 }

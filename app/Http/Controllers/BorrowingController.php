@@ -15,6 +15,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -48,6 +49,25 @@ final class BorrowingController extends Controller
                 $day = $timetable->on($initial['tanggal']);
                 foreach ($rooms as $index => $room) {
                     $rooms[$index]['scheduleKnown'] = isset($day[$room['slug']]);
+                }
+            }
+
+            $selected = $initial['ruangan'] ?? null;
+
+            // Tautan lama ke ruang demo tetap membawa pilihan yang diminta secara eksplisit.
+            if (is_string($selected)
+                && ! in_array($selected, array_column($rooms, 'slug'), true)
+                && ! Room::query()->where('slug', $selected)->exists()) {
+                $legacy = Arr::first($schedule->rooms(), fn (array $entry): bool => $entry['slug'] === $selected);
+
+                if ($legacy !== null) {
+                    $rooms[] = [
+                        'slug' => $legacy['slug'],
+                        'name' => $legacy['name'].' (data demo)',
+                        'capacity' => $legacy['capacity'],
+                        'facilities' => $legacy['facilities'],
+                        'scheduleKnown' => false,
+                    ];
                 }
             }
         } else {
@@ -128,7 +148,7 @@ final class BorrowingController extends Controller
         return $request->user('mahasiswa')->borrowings()->findOrFail($id);
     }
 
-    public function check(Request $request, RoomTimetable $timetable): JsonResponse
+    public function check(Request $request, DemoRoomSchedule $schedule, RoomTimetable $timetable): JsonResponse
     {
         $data = $request->validate([
             'ruangan' => ['required', 'string', 'max:80'],
@@ -139,7 +159,9 @@ final class BorrowingController extends Controller
         ]);
         $room = Room::query()->borrowable()->where('slug', $data['ruangan'])->first();
         if ($room === null) {
-            $status = 'unavailable';
+            $isLegacyDemoRoom = ! Room::query()->where('slug', $data['ruangan'])->exists()
+                && Arr::first($schedule->rooms(), fn (array $entry): bool => $entry['slug'] === $data['ruangan']) !== null;
+            $status = $isLegacyDemoRoom ? 'unknown' : 'unavailable';
         } elseif ($room->kapasitas_orang < (int) $data['jumlah_peserta']) {
             $status = 'capacity';
         } else {

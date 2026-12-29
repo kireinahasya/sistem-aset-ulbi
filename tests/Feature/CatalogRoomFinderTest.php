@@ -96,6 +96,107 @@ class CatalogRoomFinderTest extends TestCase
             ->assertSeeText('Tidak ada ruangan yang cocok.');
     }
 
+    public function test_explicit_legacy_room_remains_selected_without_listing_other_demo_rooms(): void
+    {
+        $this->importRooms();
+        $check = [
+            'tanggal' => '2027-02-09', 'jam_mulai' => '10:00', 'jam_selesai' => '11:00', 'jumlah_peserta' => 30,
+        ];
+
+        $this->get('/ruangan/ruang-c')->assertOk()
+            ->assertSee(route('borrowings.create', ['ruangan' => 'ruang-c']).'#aset-peminjaman');
+        $this->getJson(route('borrowings.check', ['ruangan' => 'ruang-c'] + $check))
+            ->assertOk()->assertExactJson(['status' => 'unknown']);
+
+        $this->get('/peminjaman/baru?ruangan=ruang-c')->assertOk()
+            ->assertViewHas('rooms', fn (array $rooms): bool => collect($rooms)->contains(
+                fn (array $room): bool => $room['slug'] === 'ruang-c'
+                    && $room['name'] === 'Ruang C (data demo)'
+                    && $room['scheduleKnown'] === false
+            ) && ! collect($rooms)->contains('slug', 'ruang-a'))
+            ->assertSee('value="ruang-c" selected', false)
+            ->assertDontSee('value="ruang-a"', false);
+
+        Room::create([
+            'kode_ruangan' => 'R-LEGACY-B',
+            'slug' => 'ruang-b',
+            'nama_ruangan' => 'Ruang B Database',
+            'kapasitas_orang' => 20,
+            'status_operasional' => 'aktif',
+            'status_peminjaman' => 'diblacklist',
+        ]);
+
+        $this->get('/peminjaman/baru?ruangan=ruang-b')->assertOk()
+            ->assertViewHas('rooms', fn (array $rooms): bool => ! collect($rooms)->contains('slug', 'ruang-b'));
+        $this->getJson(route('borrowings.check', ['ruangan' => 'ruang-b'] + $check))
+            ->assertOk()->assertExactJson(['status' => 'unavailable']);
+    }
+
+    public function test_building_is_applied_before_ranking_and_the_five_room_limit(): void
+    {
+        $this->importRooms();
+        foreach (range(1, 5) as $number) {
+            Room::create([
+                'nama_ruangan' => 'Ruang '.$number,
+                'kode_ruangan' => 'RF-'.$number,
+                'slug' => 'rf-'.$number,
+                'gedung' => 'Gedung A',
+                'kapasitas_orang' => 30,
+                'fasilitas' => ['ac', 'tv'],
+            ]);
+        }
+
+        $this->get($this->search(['gedung' => 'Gedung Lain', 'fasilitas' => ['tv', 'ac']]))->assertOk()
+            ->assertViewHas('recommendations', fn (array $rooms): bool => array_column($rooms, 'slug') === ['r-test-102'])
+            ->assertSee('class="room-search home-room-search room-search-method has-building-field"', false)
+            ->assertSee('value="Gedung Lain" selected', false);
+
+        $this->get($this->search(['gedung' => 'Gedung Uji', 'fasilitas' => ['tv']]))->assertOk()
+            ->assertViewHas('recommendations', [])
+            ->assertSeeText('Cari di semua gedung');
+
+        $this->get($this->search(['gedung' => 'Gedung yang tidak ada']))->assertOk()
+            ->assertSeeText('Pilih gedung dari daftar.')
+            ->assertSee('aria-describedby="gedung-error"', false)
+            ->assertViewHas('recommendations', null);
+    }
+
+    public function test_changing_calendar_day_keeps_the_last_valid_search(): void
+    {
+        $this->importRooms();
+        $filters = [
+            'cari' => 1, 'jam_mulai' => '10:00', 'jam_selesai' => '11:00',
+            'jumlah_peserta' => 30, 'gedung' => 'Gedung Uji', 'fasilitas' => ['ac', 'proyektor'],
+        ];
+        $nextDay = route('home', ['tanggal' => '2027-02-10'] + $filters);
+
+        $this->get($this->search($filters))->assertOk()->assertSee($nextDay.'#ketersediaan');
+        $this->get($nextDay)->assertOk()
+            ->assertSee('value="2027-02-10"', false)
+            ->assertViewHas('recommendations', fn (array $rooms): bool => array_column($rooms, 'slug') === ['r-test-101']);
+    }
+
+    public function test_detail_passes_only_valid_booking_fields_from_search(): void
+    {
+        $this->importRooms();
+        $fields = [
+            'tanggal' => '2027-02-09', 'jam_mulai' => '10:00', 'jam_selesai' => '11:00', 'jumlah_peserta' => '30',
+        ];
+        $detail = route('rooms.show', ['room' => 'r-test-101'] + $fields);
+        $this->get($this->search())->assertOk()->assertSee($detail);
+
+        $this->get($detail.'&ruangan=r-test-201&email=leak%40example.org')->assertOk()
+            ->assertSee(route('borrowings.create', ['ruangan' => 'r-test-101'] + $fields).'#aset-peminjaman')
+            ->assertSee('type="hidden" name="jam_mulai" value="10:00"', false)
+            ->assertSee('type="hidden" name="jam_selesai" value="11:00"', false)
+            ->assertSee('type="hidden" name="jumlah_peserta" value="30"', false)
+            ->assertDontSee('leak%40example.org');
+
+        $this->get('/ruangan/r-test-101?tanggal=2027-02-09&jam_mulai=10:00&jam_selesai=09:00&jumlah_peserta=30')
+            ->assertOk()->assertDontSee('jam_mulai=')
+            ->assertDontSee('type="hidden" name="jam_mulai"', false);
+    }
+
     public function test_unavailable_rooms_and_small_rooms_are_excluded(): void
     {
         $this->importRooms();
@@ -129,7 +230,12 @@ class CatalogRoomFinderTest extends TestCase
 
         $this->get($this->search())->assertOk()
             ->assertViewHas('recommendations', [])
+            ->assertDontSee('has-building-field', false)
             ->assertDontSeeText('Ruang A');
+
+        $this->get($this->search(['fasilitas' => ['key' => 'ac']]))->assertOk()
+            ->assertSeeText('Pilih fasilitas dari daftar.')
+            ->assertViewHas('recommendations', null);
 
         $this->get($this->search(['fasilitas' => ['bukan-fasilitas']]))->assertOk()
             ->assertSeeText('Pilih fasilitas dari daftar.')

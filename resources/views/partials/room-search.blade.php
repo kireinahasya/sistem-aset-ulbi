@@ -1,7 +1,7 @@
 <section class="availability-panel finder-panel home-search-panel room-finder" aria-labelledby="cari-ruangan">
     <header class="room-finder-heading">
         <h3 id="cari-ruangan" tabindex="-1">Cari ruangan</h3>
-        <p class="asset-detail search-hint">{{ $useCatalog ? 'Pilih fasilitas yang wajib ada di ruangan. Kamu bisa menambahkan sarana lain di formulir peminjaman.' : 'Masukkan waktu dan jumlah peserta untuk mencari ruangan yang tersedia.' }}</p>
+        <p class="asset-detail search-hint">{{ $useCatalog ? 'Pilih gedung jika perlu, lalu centang fasilitas yang wajib ada. Sarana tambahan bisa dipilih di formulir peminjaman.' : 'Masukkan waktu dan jumlah peserta untuk mencari ruangan yang tersedia.' }}</p>
     </header>
 
     @if ($formErrors->isNotEmpty())
@@ -14,7 +14,10 @@
         </div>
     @endif
 
-    <form action="{{ route('home') }}#hasil-pencarian" method="get" class="room-search home-room-search room-search-method">
+    <form action="{{ route('home') }}#hasil-pencarian" method="get" @class([
+        'room-search home-room-search room-search-method',
+        'has-building-field' => $buildings !== [],
+    ])>
         <input type="hidden" name="cari" value="1">
 
         <div class="search-fields search-fields-primary">
@@ -40,12 +43,25 @@
                 <span class="auth-error" id="jam-selesai-error" data-error-for="jam_selesai"></span>
             </div>
             <div>
-                <label class="form-label" for="jumlah-peserta">Perkiraan orang</label>
+                <label class="form-label" for="jumlah-peserta">Jumlah peserta</label>
                 <input class="form-control" id="jumlah-peserta" name="jumlah_peserta" type="number"
                     min="1" step="1" inputmode="numeric" value="{{ $form['jumlah_peserta'] }}" required
                     aria-describedby="jumlah-peserta-error" @if ($formErrors->has('jumlah_peserta')) aria-invalid="true" @endif>
                 <span class="auth-error" id="jumlah-peserta-error" data-error-for="jumlah_peserta"></span>
             </div>
+            @if ($buildings !== [])
+                <div>
+                    <label class="form-label" for="gedung">Gedung <span class="auth-optional">(opsional)</span></label>
+                    <select id="gedung" name="gedung" class="form-select" aria-describedby="gedung-error"
+                        @if ($formErrors->has('gedung')) aria-invalid="true" @endif>
+                        <option value="">Semua gedung</option>
+                        @foreach ($buildings as $building)
+                            <option value="{{ $building }}" @selected(($form['gedung'] ?? '') === $building)>{{ $building }}</option>
+                        @endforeach
+                    </select>
+                    <span class="auth-error" id="gedung-error" data-error-for="gedung">{{ $formErrors->first('gedung') }}</span>
+                </div>
+            @endif
         </div>
 
         <details class="facility-disclosure" @if ($selectedFacilities !== []) open @endif>
@@ -83,12 +99,18 @@
         <section class="recommendation-results room-recommendations" aria-labelledby="hasil-pencarian" aria-live="polite">
             <h4 id="hasil-pencarian" tabindex="-1">Rekomendasi ruangan</h4>
             @if ($recommendations === [])
-                <p class="asset-detail empty-state">Tidak ada ruangan yang cocok. {{ $useCatalog ? 'Coba ganti waktu, jumlah peserta, atau fasilitas.' : 'Coba ganti jam, jumlah peserta, atau fasilitas.' }}</p>
+                <p class="asset-detail empty-state">Tidak ada ruangan yang cocok.
+                    @if (isset($calendarFilters['gedung']))
+                        <a class="back-link" href="{{ route('home', Arr::except($calendarFilters, 'gedung')) }}#hasil-pencarian">Cari di semua gedung</a>
+                    @else
+                        {{ $useCatalog ? 'Coba ganti waktu, jumlah peserta, atau fasilitas.' : 'Coba ganti jam, jumlah peserta, atau fasilitas.' }}
+                    @endif
+                </p>
             @else
                 <p class="asset-detail recommendation-explanation">
                     @if ($useCatalog)
-                        {{ $selectedDate->translatedFormat('j F Y') }}, {{ $form['jam_mulai'] }}–{{ $form['jam_selesai'] }} WIB.
-                        Ruangan yang tersedia diurutkan dari sisa kursi paling sedikit. Jadwal yang belum tercatat perlu dikonfirmasi.
+                        {{ $selectedDate->translatedFormat('j F Y') }} · {{ $form['jam_mulai'] }}–{{ $form['jam_selesai'] }} WIB · {{ $form['jumlah_peserta'] }} peserta<br>
+                        Ruangan dengan jadwal yang tersedia diprioritaskan, lalu diurutkan dari sisa kursi paling sedikit. Jadwal yang belum tercatat perlu dikonfirmasi.
                     @else
                         Ruangan tersedia pada jam pilihanmu, diurutkan dari sisa kursi paling sedikit.
                     @endif
@@ -97,7 +119,7 @@
                     @foreach ($recommendations as $room)
                         <li class="recommendation-card">
                             <div class="recommendation-title">
-                                <strong><a class="room-detail-link" href="{{ route('rooms.show', ['room' => $room['slug'], 'tanggal' => $selectedDate->toDateString()]) }}">{{ $room['name'] }}</a></strong>
+                                <strong><a class="room-detail-link" href="{{ route('rooms.show', ['room' => $room['slug'], 'tanggal' => $selectedDate->toDateString()] + $bookingFields) }}">{{ $room['name'] }}</a></strong>
                                 @if ($loop->first)
                                     <span class="recommendation-rank">Best-Fit</span>
                                 @endif
@@ -114,13 +136,7 @@
                             </div>
                             <span>Kapasitas {{ $room['capacity'] }} orang · {{ $room['spareSeats'] === 0 ? 'Kapasitas pas' : 'Sisa '.$room['spareSeats'].' kursi' }}</span>
                             <span class="asset-detail">{{ implode(' · ', array_map(fn ($code) => $facilityLabels[$code], $room['facilities'])) ?: 'Fasilitas belum tercatat' }}</span>
-                            <a class="back-link" href="{{ route('borrowings.create', [
-                                'ruangan' => $room['slug'],
-                                'tanggal' => $selectedDate->toDateString(),
-                                'jam_mulai' => $form['jam_mulai'],
-                                'jam_selesai' => $form['jam_selesai'],
-                                'jumlah_peserta' => $form['jumlah_peserta'],
-                            ]) }}#aset-peminjaman">Pilih ruangan dan sarana</a>
+                            <a class="back-link" href="{{ route('borrowings.create', ['ruangan' => $room['slug']] + $bookingFields) }}#aset-peminjaman">Pilih ruangan dan sarana</a>
                         </li>
                     @endforeach
                 </ol>
