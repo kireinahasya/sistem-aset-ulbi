@@ -44,7 +44,7 @@ Peminjam dapat mengajukan ruangan dan/atau sarana tambahan sesuai waktu serta ju
 | Katalog ruangan | Filter gedung, lantai, pengelola, kapasitas, fasilitas dan status; detail dan galeri foto | Membaca dataset ruangan di database; jadwal sebenarnya belum terhubung |
 | Contoh keadaan khusus | Jadwal bentrok, stok kurang, validasi pencarian, dan hasil pencarian kosong | Tersedia dengan data contoh |
 | Akun | Registrasi Peminjam, login Peminjam/Admin, dan pemulihan kata sandi | Tampilan dan validasi browser tersedia. Formulir menampilkan status layanan belum tersedia setelah isian valid. Autentikasi, penyimpanan akun, dan pengiriman email direncanakan. |
-| Katalog sarana | Lihat jenis sarana, stok, kondisi, dan pilih sarana untuk formulir peminjaman | Tersedia dengan data contoh |
+| Katalog sarana | Filter kategori, status stok, dan jumlah minimum; detail stok, kondisi, isi set, serta foto referensi atau inventaris; pilih sarana untuk formulir peminjaman | Membaca dataset logistik di database; ketersediaan per tanggal belum terhubung |
 | Pengajuan | Formulir penanggung jawab, kegiatan, waktu, ruangan, sarana, dan lampiran PDF opsional | Formulir, validasi di browser, dan ringkasan tersedia. Pengiriman serta penyimpanan pengajuan direncanakan. |
 | Status dan riwayat | Pantau keputusan dan peminjaman sendiri, baca alasan penolakan, serta ajukan kembali | Direncanakan |
 | Notifikasi website | Pemberitahuan keputusan pengajuan dan tautan ke detailnya | Direncanakan |
@@ -127,21 +127,26 @@ Jika proyek sudah tersiapkan, jalankan `php artisan serve` dari folder proyek, l
 | Katalog sarana | http://127.0.0.1:8000/sarana |
 | Formulir peminjaman | http://127.0.0.1:8000/peminjaman/baru |
 | Contoh detail Ruangan 101 | http://127.0.0.1:8000/ruangan/r-vok-101 |
+| Contoh detail sarana | http://127.0.0.1:8000/sarana/l-sar-001 |
 | Contoh bentrok jadwal dan stok kurang | http://127.0.0.1:8000/jadwal-stok |
 
 Untuk mencoba rekomendasi, pilih **17 November 2026**, pukul **11.00–12.00 WIB**, untuk **35 peserta**, dengan fasilitas **AC dan proyektor**. Ruang A muncul pertama dengan sisa kapasitas 5 kursi.
 
 Pada halaman masuk, pilih peran dan isi email serta kata sandi. Pada registrasi, lengkapi identitas dan konfirmasi kata sandi. Formulir memvalidasi isian di browser. Setelah isian valid, pesan status menjelaskan bahwa layanan akun belum tersedia. Formulir memproses data di halaman tersebut. Autentikasi dan pembuatan akun menjadi tahap implementasi berikutnya.
 
-Dari detail ruangan, klik **Pinjam ruangan dan sarana**. Dari katalog sarana, klik **Pilih sarana**. Isian ruangan atau sarana langsung terbawa ke formulir. Ruangan dan seluruh sarana tambahan dipilih dalam satu formulir, memakai satu jadwal, dan ditinjau dalam satu ringkasan pengajuan. Pilihan dari hasil rekomendasi juga membawa tanggal, jam, dan jumlah peserta.
+Dari detail ruangan, klik **Pinjam ruangan dan sarana**. Dari detail sarana, klik **Pilih sarana**. Isian ruangan atau sarana langsung terbawa ke formulir. Ruangan dan seluruh sarana tambahan dipilih dalam satu formulir, memakai satu jadwal, dan ditinjau dalam satu ringkasan pengajuan. Pilihan dari hasil rekomendasi juga membawa tanggal, jam, dan jumlah peserta.
 
 Klik **Periksa pengajuan** untuk memeriksa kelengkapan isian, kapasitas, bentrok jadwal ruang, stok sarana, serta format dan ukuran PDF. Dokumen bersifat opsional dan dibatasi 5 MB pada antarmuka. Ketentuan ini masih dapat disesuaikan dengan prosedur Logistik ULBI.
 
-Ringkasan dapat dibuka dan diperbaiki melalui **Ubah isian**. Tautan **Masuk untuk mengirim** membuka halaman login. Formulir saat ini memproses isian serta metadata lampiran di browser. Penyimpanan dan pengiriman pengajuan, pengunggahan lampiran ke server, serta pemeriksaan stok sarana berdasarkan transaksi per waktu akan diterapkan pada tahap backend. Stok sarana memakai jumlah tersedia contoh yang tetap.
+Ringkasan dapat dibuka dan diperbaiki melalui **Ubah isian**. Tautan **Masuk untuk mengirim** membuka halaman login. Formulir saat ini memproses isian serta metadata lampiran di browser. Penyimpanan dan pengiriman pengajuan, pengunggahan lampiran ke server, serta pemeriksaan stok sarana berdasarkan transaksi per waktu akan diterapkan pada tahap backend. Stok sarana yang ditampilkan berasal dari kolom `siap_pinjam` pada dataset logistik dan belum dikurangi transaksi peminjaman.
 
 ## Katalog dan foto ruangan
 
 Lihat [panduan katalog dan galeri foto](docs/katalog-ruangan.md) untuk cara impor dataset ruangan dan menambahkan foto asli per ruang. Jadwal kalender beranda masih menggunakan data contoh.
+
+## Katalog dan foto sarana
+
+Lihat [panduan katalog dan foto sarana](docs/katalog-sarana.md) untuk sumber foto referensi, kredit dan lisensi, serta penggantian dengan dokumentasi inventaris. Foto referensi harus mencantumkan pembuat, sumber, dan lisensi. Jika belum ada foto yang boleh digunakan, katalog menampilkan keterangan bahwa foto belum tersedia.
 
 ## Dokumentasi rancangan
 

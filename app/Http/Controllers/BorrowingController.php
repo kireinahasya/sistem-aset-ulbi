@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Room;
-use App\Services\DemoEquipmentCatalog;
 use App\Services\DemoRoomSchedule;
+use App\Services\EquipmentCatalog;
 use App\Services\RoomCatalog;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Schema;
 
 final class BorrowingController extends Controller
 {
-    public function create(Request $request, DemoRoomSchedule $schedule, DemoEquipmentCatalog $catalog, RoomCatalog $roomCatalog): View
+    public function create(Request $request, DemoRoomSchedule $schedule, EquipmentCatalog $catalog, RoomCatalog $roomCatalog): View
     {
         $weeklyRooms = [];
         $monday = CarbonImmutable::parse('2026-11-23', 'Asia/Jakarta');
@@ -23,7 +23,7 @@ final class BorrowingController extends Controller
         }
 
         $rooms = $schedule->rooms();
-        $initial = array_filter($request->only(['ruangan', 'sarana', 'tanggal', 'jam_mulai', 'jam_selesai', 'jumlah_peserta']), 'is_string');
+        $initial = array_filter($request->only(['ruangan', 'sarana', 'jumlah_sarana', 'tanggal', 'jam_mulai', 'jam_selesai', 'jumlah_peserta']), 'is_string');
         $selected = $initial['ruangan'] ?? null;
 
         if ($selected !== null && ! in_array($selected, array_column($rooms, 'slug'), true) && Schema::hasTable('rooms')) {
