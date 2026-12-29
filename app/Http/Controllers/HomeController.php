@@ -128,6 +128,10 @@ final class HomeController extends Controller
             'fasilitas' => $facilities[0] ?? null,
             'status' => 'boleh',
         ], fn ($value): bool => is_string($value) && $value !== '');
+        $latestBorrowing = $request->user('mahasiswa')?->borrowings()
+            ->with('room:id,nama_ruangan,kode_ruangan')
+            ->latest('id')
+            ->first();
 
         return view('home', [
             'useCatalog' => $useCatalog,
@@ -148,6 +152,7 @@ final class HomeController extends Controller
             'recommendations' => $recommendations,
             'recommendationTotal' => $recommendationTotal,
             'catalogSearchFilters' => $catalogSearchFilters,
+            'latestBorrowing' => $latestBorrowing,
         ]);
     }
 

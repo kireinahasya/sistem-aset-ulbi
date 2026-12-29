@@ -2,8 +2,23 @@
 
 @section('title', 'Beranda | Sistem Aset ULBI')
 
+@php($homeDescription = 'Cek ketersediaan ruangan dan sarana kampus ULBI, cari ruang sesuai kapasitas dan fasilitas, lalu ajukan peminjaman secara daring.')
+
 @push('head')
     <link rel="preload" as="image" href="{{ asset('assets/ulbi/gedung-ulbi.webp') }}" fetchpriority="high">
+    <meta name="description" content="{{ $homeDescription }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Sistem Aset ULBI">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:title" content="Beranda | Sistem Aset ULBI">
+    <meta property="og:description" content="{{ $homeDescription }}">
+    <meta property="og:url" content="{{ route('home') }}">
+    <meta property="og:image" content="{{ asset('assets/ulbi/gedung-ulbi.webp') }}">
+    <meta property="og:image:type" content="image/webp">
+    <meta property="og:image:width" content="800">
+    <meta property="og:image:height" content="454">
+    <meta property="og:image:alt" content="Gedung ULBI">
+    <meta name="twitter:card" content="summary_large_image">
 @endpush
 
 @section('content')
@@ -61,41 +76,109 @@
         </section>
 
         <div class="container-xl home-page-inner">
-        <section class="home-steps" aria-labelledby="cara-kerja">
-            <div class="home-section-heading">
-                <span class="eyebrow">Panduan singkat</span>
-                <h2 id="cara-kerja">Cara meminjam</h2>
-            </div>
-            <ol class="home-step-list" aria-label="Tiga langkah singkat cara meminjam">
-                <li>
-                    <strong>Pilih tanggal &amp; jam</strong>
-                    <span>Tentukan waktu kegiatan, jumlah peserta, dan fasilitas yang diperlukan.</span>
-                </li>
-                <li>
-                    <strong>Cari rekomendasi</strong>
-                    <span>Bandingkan jam kosong, kapasitas, dan fasilitas ruangan.</span>
-                </li>
-                <li>
-                    <strong>Pilih ruang &amp; sarana</strong>
-                    <span>Lengkapi formulir dan pilih sarana tambahan untuk kegiatan yang sama.</span>
-                </li>
-            </ol>
-        </section>
+            <nav class="home-quick" aria-label="Akses cepat">
+                <a class="feature-card" href="{{ route('rooms.index') }}">
+                    <span class="feature-icon" aria-hidden="true">R</span>
+                    <span class="feature-copy">
+                        <strong>Katalog ruangan</strong>
+                        <small>Cari ruang berdasarkan gedung, kapasitas, fasilitas, dan pengelola.</small>
+                    </span>
+                </a>
+                <a class="feature-card" href="{{ route('equipment.index') }}">
+                    <span class="feature-icon" aria-hidden="true">S</span>
+                    <span class="feature-copy">
+                        <strong>Katalog sarana</strong>
+                        <small>Lihat stok mikrofon, kursi, dan perlengkapan kegiatan.</small>
+                    </span>
+                </a>
+                <a class="feature-card" href="{{ route('availability') }}">
+                    <span class="feature-icon" aria-hidden="true">J</span>
+                    <span class="feature-copy">
+                        <strong>Jadwal &amp; stok</strong>
+                        <small>Pantau jadwal ruangan dan ketersediaan sarana.</small>
+                    </span>
+                </a>
+                @auth('mahasiswa')
+                    <a class="feature-card" href="{{ route('borrowings.index') }}">
+                        <span class="feature-icon" aria-hidden="true">P</span>
+                        <span class="feature-copy">
+                            <strong>Pengajuan saya</strong>
+                            <small>Pantau status pengajuan ruangan dan sarana milikmu.</small>
+                        </span>
+                    </a>
+                @endauth
+            </nav>
 
-        <section class="availability home-availability" aria-labelledby="jadwal-stok">
-            <header class="availability-heading home-section-heading">
-                <div>
-                    <span class="eyebrow">Ketersediaan</span>
-                    <h2 id="jadwal-stok" tabindex="-1">Temukan ruangan</h2>
+            @if ($latestBorrowing)
+                <section class="home-latest-request" aria-labelledby="pengajuan-terakhir">
+                    <header class="availability-heading home-section-heading">
+                        <div>
+                            <span class="eyebrow">Akun mahasiswa</span>
+                            <h2 id="pengajuan-terakhir">Pengajuan terakhir</h2>
+                        </div>
+                        <a class="back-link" href="{{ route('borrowings.index') }}">Lihat semua pengajuan</a>
+                    </header>
+                    <article class="latest-request-card">
+                        <div class="latest-request-body">
+                            <span class="request-reference">{{ $latestBorrowing->number() }}</span>
+                            <h3 class="asset-name">
+                                <a class="room-detail-link" href="{{ route('borrowings.show', $latestBorrowing) }}">{{ $latestBorrowing->event_name }}</a>
+                            </h3>
+                            <p class="asset-detail mb-0">
+                                {{ $latestBorrowing->tanggal->locale('id')->translatedFormat('j F Y') }} ·
+                                {{ substr($latestBorrowing->jam_mulai, 0, 5) }}–{{ substr($latestBorrowing->jam_selesai, 0, 5) }} WIB
+                                · {{ $latestBorrowing->room?->nama_ruangan ?? 'Tanpa ruangan' }}
+                            </p>
+                        </div>
+                        @php($latestStatusClass = match ($latestBorrowing->status) {
+                            'disetujui', 'sedang_dipinjam' => 'status-available',
+                            'ditolak', 'dibatalkan' => 'status-conflict',
+                            default => 'status-low',
+                        })
+                        <span class="asset-status {{ $latestStatusClass }}">{{ $latestBorrowing->statusLabel() }}</span>
+                    </article>
+                </section>
+            @endif
+
+            <section class="home-steps" aria-labelledby="cara-kerja">
+                <div class="home-section-heading">
+                    <span class="eyebrow">Panduan singkat</span>
+                    <h2 id="cara-kerja">Cara meminjam</h2>
                 </div>
-                <a class="back-link" href="{{ route('availability', request()->has('tanggal') ? ['tanggal' => $selectedDate->toDateString()] : []) }}">Lihat jadwal &amp; stok</a>
-            </header>
+                <ol class="home-step-list" aria-label="Empat langkah singkat cara meminjam">
+                    <li>
+                        <strong>Cari waktu &amp; ruang</strong>
+                        <span>Tentukan tanggal, jam, jumlah peserta, dan fasilitas, lalu lihat rekomendasi ruangan yang tersedia.</span>
+                    </li>
+                    <li>
+                        <strong>Pilih ruang &amp; sarana</strong>
+                        <span>Buka detail ruangan, lalu pilih sarana tambahan seperti mikrofon atau kursi bila perlu.</span>
+                    </li>
+                    <li>
+                        <strong>Masuk &amp; kirim pengajuan</strong>
+                        <span>Lengkapi formulir peminjaman dengan akun mahasiswa, lampirkan surat bila diperlukan, lalu kirim.</span>
+                    </li>
+                    <li>
+                        <strong>Tunggu persetujuan</strong>
+                        <span>Pantau status pengajuan dan jadwal peminjaman di menu <em>Pengajuan saya</em>.</span>
+                    </li>
+                </ol>
+            </section>
 
-            <div class="home-availability-stack" aria-label="Alur cari ruangan">
-                @include('partials.room-calendar')
-                @include('partials.room-search')
-            </div>
-        </section>
+            <section class="availability home-availability" aria-labelledby="jadwal-stok">
+                <header class="availability-heading home-section-heading">
+                    <div>
+                        <span class="eyebrow">Ketersediaan</span>
+                        <h2 id="jadwal-stok" tabindex="-1">Temukan ruangan</h2>
+                    </div>
+                    <a class="back-link" href="{{ route('availability', request()->has('tanggal') ? ['tanggal' => $selectedDate->toDateString()] : []) }}">Lihat jadwal &amp; stok</a>
+                </header>
+
+                <div class="home-availability-stack" aria-label="Alur cari ruangan">
+                    @include('partials.room-calendar')
+                    @include('partials.room-search')
+                </div>
+            </section>
         </div>
     </div>
 @endsection
