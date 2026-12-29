@@ -13,10 +13,10 @@
                     </p>
                 @endauth
                 <span class="eyebrow" aria-label="Halo! tangan melambai">Halo! 👋</span>
-                <h1 id="judul-halaman">Cek ketersediaan ruang dan sarana</h1>
+                <h1 id="judul-halaman">{{ $useCatalog ? 'Cari ruangan dan sarana kampus' : 'Cek ketersediaan ruang dan sarana' }}</h1>
                 <p>
-                    Cari ruangan sesuai jadwal, kapasitas, dan fasilitas, lalu tambahkan sarana tambahan
-                    dalam satu pengajuan. Untuk mahasiswa UKM, organisasi, dan kegiatan kampus.
+                    Temukan ruangan sesuai jumlah peserta dan fasilitas yang kamu butuhkan.
+                    Tambahkan sarana seperti mikrofon dan kursi dalam satu pengajuan.
                 </p>
                 <div class="hero-actions home-hero-actions">
                     <a class="btn btn-primary" href="#cari-ruangan">Cari ruangan</a>
@@ -53,15 +53,15 @@
             <ol class="home-step-list" aria-label="Tiga langkah singkat cara meminjam">
                 <li>
                     <strong>Pilih tanggal &amp; jam</strong>
-                    <span>Lihat kalender, isi jam &amp; perkiraan orang, tambah fasilitas opsional.</span>
+                    <span>Tentukan waktu kegiatan, jumlah peserta, dan fasilitas yang diperlukan.</span>
                 </li>
                 <li>
                     <strong>Cari rekomendasi</strong>
-                    <span>Cek jadwal bentrok &amp; kapasitas, lalu urutkan ruang Best-Fit.</span>
+                    <span>{{ $useCatalog ? 'Bandingkan kapasitas dan fasilitas, lalu konfirmasikan jadwal ke pengelola.' : 'Periksa jadwal dan pilih ruangan yang kapasitasnya paling sesuai.' }}</span>
                 </li>
                 <li>
                     <strong>Pilih ruang &amp; sarana</strong>
-                    <span>Lanjut peminjaman, lengkapi form, gabungkan sarana satu pengajuan.</span>
+                    <span>Lengkapi formulir dan pilih sarana tambahan untuk kegiatan yang sama.</span>
                 </li>
             </ol>
         </section>

@@ -30,7 +30,7 @@
         participants.disabled = !hasRoom;
         document.getElementById('participant-field').hidden = !hasRoom;
         document.getElementById('room-info').textContent = hasRoom
-            ? 'Fasilitas bawaan meliputi ' + (selected.dataset.facilities || 'informasi fasilitas belum tercatat') + (selected.dataset.scheduleKnown === 'false' ? '. Jadwal ruangan ini belum tercatat; hubungi pengelola sebelum mengajukan.' : '')
+            ? 'Fasilitas bawaan meliputi ' + (selected.dataset.facilities || 'informasi fasilitas belum tercatat') + (selected.dataset.scheduleKnown === 'false' ? '. Konfirmasikan jadwal kepada pengelola sebelum mengajukan.' : '')
             : 'Pilih tanpa ruangan jika hanya memerlukan sarana tambahan.';
         const details = document.getElementById('room-details');
         details.hidden = !hasRoom;
@@ -75,7 +75,7 @@
         const date = form.elements.tanggal;
         if (room.value && date.value && start.value && end.value && !firstInvalid) {
             const day = new Date(date.value + 'T00:00:00Z').getUTCDay() || 7;
-            const selectedRoom = availability.weeklyRooms[day].find(entry => entry.slug === room.value);
+            const selectedRoom = availability.weeklyRooms[day]?.find(entry => entry.slug === room.value);
             if (!selectedRoom || room.selectedOptions[0].dataset.scheduleKnown === 'false') {
                 showError(room, 'Jadwal ruangan ini belum tercatat. Mohon konfirmasi kepada pengelola.');
             } else if (!selectedRoom.slots.some(slot => start.value >= slot.start && end.value <= slot.end)) {

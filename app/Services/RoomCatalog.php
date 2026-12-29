@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Room;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 final class RoomCatalog
@@ -14,6 +15,59 @@ final class RoomCatalog
         'tv' => 'TV',
         'papan-tulis' => 'Papan tulis',
     ];
+
+    public function isInstalled(): bool
+    {
+        return Schema::hasTable('rooms');
+    }
+
+    /** @return list<string> */
+    public function buildings(): array
+    {
+        return Room::query()->whereNotNull('gedung')->where('gedung', '<>', '')
+            ->distinct()->orderBy('gedung')->pluck('gedung')->all();
+    }
+
+    /**
+     * Return all choices for the form, or the five closest fits for a search.
+     * A match by capacity and facilities does not confirm a time slot.
+     *
+     * @param  list<string>  $facilities
+     * @return list<array<string, mixed>>
+     */
+    public function choices(?int $participants = null, array $facilities = [], ?string $building = null): array
+    {
+        $query = Room::query()
+            ->where('status_operasional', 'aktif')
+            ->where('status_peminjaman', 'boleh_dipinjam')
+            ->where('kapasitas_orang', '>=', $participants ?? 1);
+
+        if ($building !== null) {
+            $query->where('gedung', $building);
+        }
+
+        foreach (array_unique($facilities) as $facility) {
+            $query->whereJsonContains('fasilitas', $facility);
+        }
+
+        if ($participants !== null) {
+            $query->orderBy('kapasitas_orang')->limit(5);
+        }
+
+        return $query->orderBy('gedung')->orderBy('kode_ruangan')
+            ->get(['slug', 'kode_ruangan', 'nama_ruangan', 'gedung', 'pengelola', 'kapasitas_orang', 'fasilitas'])
+            ->map(fn (Room $room): array => [
+                'slug' => $room->slug,
+                'name' => $room->nama_ruangan,
+                'code' => $room->kode_ruangan,
+                'building' => $room->gedung,
+                'manager' => $room->pengelola,
+                'capacity' => $room->kapasitas_orang,
+                'spareSeats' => $participants === null ? null : $room->kapasitas_orang - $participants,
+                'facilities' => array_values(array_intersect($room->fasilitas ?? [], array_keys(self::FACILITIES))),
+                'scheduleKnown' => false,
+            ])->all();
+    }
 
     public function canRequest(Room $room): bool
     {

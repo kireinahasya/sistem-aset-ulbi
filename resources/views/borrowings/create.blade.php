@@ -24,7 +24,13 @@
                                 <option value="{{ $room['slug'] }}" @selected(($initial['ruangan'] ?? '') === $room['slug'])
                                     data-capacity="{{ $room['capacity'] }}" data-schedule-known="{{ ($room['scheduleKnown'] ?? true) ? 'true' : 'false' }}"
                                     data-facilities="{{ implode(' · ', array_map(fn ($code) => $facilityLabels[$code], $room['facilities'])) }}"
-                                    data-details="{{ route('rooms.show', $room['slug']) }}">{{ $room['name'] }} - {{ $room['capacity'] }} orang</option>
+                                    data-details="{{ route('rooms.show', $room['slug']) }}">
+                                    {{ $room['name'] }}
+                                    @isset($room['code'])
+                                        — {{ $room['building'] }} ({{ $room['code'] }})
+                                    @endisset
+                                    – {{ $room['capacity'] }} orang
+                                </option>
                             @endforeach
                         </select>
                         <p class="asset-detail" id="room-info"></p>
