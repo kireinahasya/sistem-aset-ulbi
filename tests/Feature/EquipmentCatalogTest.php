@@ -52,7 +52,7 @@ class EquipmentCatalogTest extends TestCase
         $html = $this->get('/sarana/l-test-001')->assertOk()->getContent();
 
         $this->assertMatchesRegularExpression(
-            '~<a class="nav-link" href="'.preg_quote(route('equipment.index'), '~').'"\s+aria-current="page"\s*>Sarana tambahan</a>~',
+            '~<a class="nav-link" href="'.preg_quote(route('equipment.index'), '~').'"\s+aria-current="page"\s*>Katalog sarana</a>~',
             $html,
         );
     }
