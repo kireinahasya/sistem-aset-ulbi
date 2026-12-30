@@ -4,8 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Sistem Aset ULBI')</title>
+    <script src="{{ asset('assets/ulbi/scroll.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/ulbi/theme.css') }}">
+    @stack('head')
     @stack('styles')
 </head>
 <body>
@@ -39,7 +41,7 @@
                 <a class="nav-link" href="{{ route('rooms.index') }}"
                     @if (request()->routeIs('rooms.*')) aria-current="page" @endif>Katalog ruangan</a>
                 <a class="nav-link" href="{{ route('equipment.index') }}"
-                    @if (request()->routeIs('equipment.*')) aria-current="page" @endif>Sarana tambahan</a>
+                    @if (request()->routeIs('equipment.*')) aria-current="page" @endif>Katalog sarana</a>
                 <a class="nav-link" href="{{ route('borrowings.create') }}"
                     @if (request()->routeIs('borrowings.create')) aria-current="page" @endif>Peminjaman</a>
                 <span class="nav-divider" aria-hidden="true"></span>

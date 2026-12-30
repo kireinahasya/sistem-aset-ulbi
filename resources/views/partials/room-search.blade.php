@@ -24,36 +24,41 @@
             <div>
                 <label class="form-label" for="tanggal">Tanggal penggunaan</label>
                 <input class="form-control" id="tanggal" name="tanggal" type="date"
-                    value="{{ $selectedDate->toDateString() }}" required
-                    aria-describedby="tanggal-error" @if ($formErrors->has('tanggal')) aria-invalid="true" @endif>
-                <span class="auth-error" id="tanggal-error" data-error-for="tanggal"></span>
+                    value="{{ $selectedDate->toDateString() }}" min="{{ $minimumDate }}" required
+                    aria-describedby="tanggal-error" @if ($formErrors->has('tanggal')) aria-invalid="true" @endif
+                    @if ($firstErrorField === 'tanggal') autofocus @endif>
+                <span class="auth-error" id="tanggal-error" data-error-for="tanggal">{{ $formErrors->first('tanggal') }}</span>
             </div>
             <div>
                 <label class="form-label" for="jam-mulai">Jam mulai (WIB)</label>
                 <input class="form-control" id="jam-mulai" name="jam_mulai" type="time"
                     min="08:00" max="17:00" value="{{ $form['jam_mulai'] }}" required
-                    aria-describedby="jam-mulai-error" @if ($formErrors->has('jam_mulai')) aria-invalid="true" @endif>
-                <span class="auth-error" id="jam-mulai-error" data-error-for="jam_mulai"></span>
+                    aria-describedby="jam-mulai-error" @if ($formErrors->has('jam_mulai')) aria-invalid="true" @endif
+                    @if ($firstErrorField === 'jam_mulai') autofocus @endif>
+                <span class="auth-error" id="jam-mulai-error" data-error-for="jam_mulai">{{ $formErrors->first('jam_mulai') }}</span>
             </div>
             <div>
                 <label class="form-label" for="jam-selesai">Jam selesai (WIB)</label>
                 <input class="form-control" id="jam-selesai" name="jam_selesai" type="time"
                     min="08:00" max="17:00" value="{{ $form['jam_selesai'] }}" required
-                    aria-describedby="jam-selesai-error" @if ($formErrors->has('jam_selesai')) aria-invalid="true" @endif>
-                <span class="auth-error" id="jam-selesai-error" data-error-for="jam_selesai"></span>
+                    aria-describedby="jam-selesai-error" @if ($formErrors->has('jam_selesai')) aria-invalid="true" @endif
+                    @if ($firstErrorField === 'jam_selesai') autofocus @endif>
+                <span class="auth-error" id="jam-selesai-error" data-error-for="jam_selesai">{{ $formErrors->first('jam_selesai') }}</span>
             </div>
             <div>
                 <label class="form-label" for="jumlah-peserta">Jumlah peserta</label>
                 <input class="form-control" id="jumlah-peserta" name="jumlah_peserta" type="number"
                     min="1" step="1" inputmode="numeric" value="{{ $form['jumlah_peserta'] }}" required
-                    aria-describedby="jumlah-peserta-error" @if ($formErrors->has('jumlah_peserta')) aria-invalid="true" @endif>
-                <span class="auth-error" id="jumlah-peserta-error" data-error-for="jumlah_peserta"></span>
+                    aria-describedby="jumlah-peserta-error" @if ($formErrors->has('jumlah_peserta')) aria-invalid="true" @endif
+                    @if ($firstErrorField === 'jumlah_peserta') autofocus @endif>
+                <span class="auth-error" id="jumlah-peserta-error" data-error-for="jumlah_peserta">{{ $formErrors->first('jumlah_peserta') }}</span>
             </div>
             @if ($buildings !== [])
                 <div>
                     <label class="form-label" for="gedung">Gedung <span class="auth-optional">(opsional)</span></label>
                     <select id="gedung" name="gedung" class="form-select" aria-describedby="gedung-error"
-                        @if ($formErrors->has('gedung')) aria-invalid="true" @endif>
+                        @if ($formErrors->has('gedung')) aria-invalid="true" @endif
+                        @if ($firstErrorField === 'gedung') autofocus @endif>
                         <option value="">Semua gedung</option>
                         @foreach ($buildings as $building)
                             <option value="{{ $building }}" @selected(($form['gedung'] ?? '') === $building)>{{ $building }}</option>
@@ -64,20 +69,22 @@
             @endif
         </div>
 
-        <details class="facility-disclosure" @if ($selectedFacilities !== []) open @endif>
+        <details class="facility-disclosure" @if ($selectedFacilities !== [] || $firstErrorField === 'fasilitas') open @endif>
             <summary>Fasilitas yang diperlukan <span class="auth-optional">(opsional)</span></summary>
-            <fieldset class="facility-fieldset">
+            <fieldset class="facility-fieldset" aria-describedby="fasilitas-error">
                 <legend class="visually-hidden">Fasilitas yang diperlukan</legend>
                 <div class="facility-options">
                     @foreach ($facilityLabels as $code => $label)
                         <label>
                             <input class="form-check-input" type="checkbox" name="fasilitas[]" value="{{ $code }}"
-                                @checked(in_array($code, $selectedFacilities, true))>
+                                @checked(in_array($code, $selectedFacilities, true))
+                                @if ($firstErrorField === 'fasilitas' && $loop->first) autofocus @endif>
                             {{ $label }}
                         </label>
                     @endforeach
                 </div>
             </fieldset>
+            <span class="auth-error" id="fasilitas-error" data-error-for="fasilitas">{{ $formErrors->first('fasilitas') ?: $formErrors->first('fasilitas.*') }}</span>
         </details>
 
         <div class="method-note" aria-label="Metode pencarian">
@@ -107,6 +114,9 @@
                     @endif
                 </p>
             @else
+                <p class="recommendation-summary" role="status">
+                    Menampilkan <strong>{{ count($recommendations) }}</strong> dari <strong>{{ $recommendationTotal }}</strong> ruangan cocok
+                </p>
                 <p class="asset-detail recommendation-explanation">
                     @if ($useCatalog)
                         {{ $selectedDate->translatedFormat('j F Y') }} · {{ $form['jam_mulai'] }}–{{ $form['jam_selesai'] }} WIB · {{ $form['jumlah_peserta'] }} peserta<br>
@@ -117,15 +127,15 @@
                 </p>
                 <ol>
                     @foreach ($recommendations as $room)
-                        <li class="recommendation-card">
+                        <li @class(['recommendation-card', 'is-best-fit' => $loop->first])>
                             <div class="recommendation-title">
                                 <strong><a class="room-detail-link" href="{{ route('rooms.show', ['room' => $room['slug'], 'tanggal' => $selectedDate->toDateString()] + $bookingFields) }}">{{ $room['name'] }}</a></strong>
                                 @if ($loop->first)
-                                    <span class="recommendation-rank">Best-Fit</span>
+                                    <span class="recommendation-rank"><span aria-hidden="true">★</span> Best-Fit</span>
                                 @endif
                             </div>
                             @if ($useCatalog)
-                                <span class="asset-detail">{{ $room['building'] }} · {{ $room['code'] }}</span>
+                                <p class="recommendation-meta">{{ $room['building'] }} · {{ $room['code'] }} · Pengelola {{ $room['manager'] ?: 'belum tercatat' }}</p>
                             @endif
                             <div class="recommendation-badges" aria-label="Status kecocokan">
                                 @if ($useCatalog && ! $room['scheduleKnown'])
@@ -134,12 +144,34 @@
                                     <span class="asset-status status-available">Tersedia pada jam pilihanmu</span>
                                 @endif
                             </div>
-                            <span>Kapasitas {{ $room['capacity'] }} orang · {{ $room['spareSeats'] === 0 ? 'Kapasitas pas' : 'Sisa '.$room['spareSeats'].' kursi' }}</span>
-                            <span class="asset-detail">{{ implode(' · ', array_map(fn ($code) => $facilityLabels[$code], $room['facilities'])) ?: 'Fasilitas belum tercatat' }}</span>
-                            <a class="back-link" href="{{ route('borrowings.create', ['ruangan' => $room['slug']] + $bookingFields) }}#aset-peminjaman">Pilih ruangan dan sarana</a>
+                            <div class="recommendation-facts">
+                                <div class="recommendation-fact">
+                                    <span class="recommendation-fact-label">Kapasitas</span>
+                                    <strong>{{ $room['capacity'] }} orang</strong>
+                                    <span class="recommendation-seat {{ $room['spareSeats'] === 0 ? 'is-exact' : '' }}">{{ $room['spareSeats'] === 0 ? 'Kapasitas pas' : 'Sisa '.$room['spareSeats'].' kursi' }}</span>
+                                </div>
+                                <div class="recommendation-fact">
+                                    <span class="recommendation-fact-label">Fasilitas</span>
+                                    <span class="recommendation-facility-text">{{ implode(' · ', array_map(fn ($code) => $facilityLabels[$code], $room['facilities'])) ?: 'Fasilitas belum tercatat' }}</span>
+                                </div>
+                            </div>
+                            @if (! empty($room['slots']))
+                                <div class="recommendation-slots">
+                                    <span class="asset-detail">Jam kosong {{ $selectedDate->translatedFormat('j F Y') }}</span>
+                                    @include('partials.room-slots', ['slots' => $room['slots']])
+                                </div>
+                            @endif
+                            <a class="recommendation-card-action" href="{{ route('borrowings.create', ['ruangan' => $room['slug']] + $bookingFields) }}#aset-peminjaman"
+                                aria-label="Pilih ruangan dan sarana {{ $room['name'] }}">
+                                <span>Pilih ruangan dan sarana</span>
+                                <span class="recommendation-card-action-icon" aria-hidden="true">→</span>
+                            </a>
                         </li>
                     @endforeach
                 </ol>
+                <div class="recommendation-more">
+                    <a class="back-link" href="{{ route('rooms.index', $catalogSearchFilters) }}">Lihat semua di katalog ruangan</a>
+                </div>
             @endif
         </section>
     @endif

@@ -93,8 +93,10 @@ final class RoomTimetable
     /**
      * Preserve Best-Fit order within each group. A confirmed slot takes priority
      * over a closer capacity match with an unconfirmed schedule.
+     *
+     * @return array{rooms: list<array<string, mixed>>, total: int}
      */
-    public function recommendations(array $candidates, array $day, string $start, string $end): array
+    public function recommendWithTotal(array $candidates, array $day, string $start, string $end): array
     {
         $available = [];
         $unconfirmed = [];
@@ -102,13 +104,22 @@ final class RoomTimetable
             $status = $this->status($day, $room['slug'], $start, $end);
             if ($status === 'available') {
                 $room['scheduleKnown'] = true;
+                $room['slots'] = $day[$room['slug']]['slots'] ?? [];
                 $available[] = $room;
             } elseif ($status === 'unknown') {
+                $room['slots'] = null;
                 $unconfirmed[] = $room;
             }
         }
 
-        return array_slice([...$available, ...$unconfirmed], 0, 5);
+        $matches = [...$available, ...$unconfirmed];
+
+        return ['rooms' => array_slice($matches, 0, 5), 'total' => count($matches)];
+    }
+
+    public function recommendations(array $candidates, array $day, string $start, string $end): array
+    {
+        return $this->recommendWithTotal($candidates, $day, $start, $end)['rooms'];
     }
 
     /**
