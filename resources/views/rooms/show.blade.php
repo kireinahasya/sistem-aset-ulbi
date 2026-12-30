@@ -6,8 +6,12 @@
     <link rel="stylesheet" href="{{ asset('assets/ulbi/rooms.css') }}">
 @endpush
 
+@push('scripts')
+    <script src="{{ asset('assets/ulbi/rooms.js') }}" defer></script>
+@endpush
+
 @section('content')
-    <div class="container-xl room-directory room-detail-page">
+    <div class="container-xl room-directory room-detail-page is-room-enter">
         @include('rooms.partials.background')
 
         <nav class="directory-breadcrumb" aria-label="Navigasi halaman">

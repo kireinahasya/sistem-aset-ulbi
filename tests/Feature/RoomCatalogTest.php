@@ -40,7 +40,7 @@ class RoomCatalogTest extends TestCase
         Room::where('slug', 'r-test-201')->update(['gedung' => 'Gedung Pendidikan / Vokasi']);
 
         $this->get('/ruangan')->assertOk()
-            ->assertSee('class="container-xl room-directory room-catalog"', false)
+            ->assertSee('class="container-xl room-directory room-catalog is-room-enter"', false)
             ->assertSee('class="directory-card is-restricted"', false)
             ->assertSee('class="directory-card-photo"', false)
             ->assertSee('assets/ulbi/auditorium-800.webp', false)
@@ -477,6 +477,40 @@ class RoomCatalogTest extends TestCase
         $this->assertStringContainsString('.room-bg-decor .room-bg-paths {', $theme);
         $this->assertStringNotContainsString('home-decor', $theme);
         $this->assertStringNotContainsString('room-bg-drift', $theme);
+    }
+
+    public function test_catalog_and_detail_have_load_animation_hooks_and_search_loading_state(): void
+    {
+        $this->importRooms();
+
+        $catalog = $this->get('/ruangan')->assertOk()
+            ->assertSee('class="container-xl room-directory room-catalog is-room-enter"', false)
+            ->assertSee('assets/ulbi/rooms.js', false)
+            ->assertSee('class="btn btn-primary directory-filter-submit"', false);
+
+        $this->get('/ruangan/r-test-101')->assertOk()
+            ->assertSee('class="container-xl room-directory room-detail-page is-room-enter"', false)
+            ->assertSee('assets/ulbi/rooms.js', false);
+
+        $this->get('/sarana')->assertOk()
+            ->assertDontSee('is-room-enter', false)
+            ->assertDontSee('assets/ulbi/rooms.js', false);
+
+        $script = file_get_contents(public_path('assets/ulbi/rooms.js'));
+        $this->assertStringContainsString("'is-room-loading'", $script);
+        $this->assertStringContainsString("'is-room-enter'", $script);
+        $this->assertStringContainsString("addEventListener('submit'", $script);
+        $this->assertStringContainsString("addEventListener('pageshow'", $script);
+        $this->assertStringContainsString('.directory-filter-submit', $script);
+
+        $theme = file_get_contents(public_path('assets/ulbi/rooms.css'));
+        $this->assertStringContainsString('@keyframes room-enter', $theme);
+        $this->assertStringContainsString('@keyframes room-load-slide', $theme);
+        $this->assertStringContainsString('@keyframes room-spin', $theme);
+        $this->assertStringContainsString('.room-catalog.is-room-enter > :not(.room-bg-decor):not(script),', $theme);
+        $this->assertStringContainsString('.room-catalog.is-room-loading .directory-filters::after', $theme);
+        $this->assertStringContainsString('.room-catalog.is-room-loading .directory-grid,', $theme);
+        $this->assertStringContainsString('animation: room-enter .42s cubic-bezier(.22, 1, .36, 1) backwards;', $theme);
     }
 
     public function test_an_unknown_room_returns_not_found(): void

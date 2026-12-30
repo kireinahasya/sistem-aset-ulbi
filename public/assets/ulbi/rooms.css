@@ -1390,3 +1390,112 @@ html:has(.room-detail-page) {
         opacity: .34;
     }
 }
+
+/* Katalog & detail ruangan: animasi masuk lembut dan status memuat saat mencari */
+@keyframes room-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes room-load-slide {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes room-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.room-catalog.is-room-enter > :not(.room-bg-decor):not(script),
+.room-detail-page.is-room-enter > :not(.room-bg-decor):not(script) {
+    animation: room-enter .42s cubic-bezier(.22, 1, .36, 1) backwards;
+}
+
+.room-catalog .directory-filters {
+    position: relative;
+    overflow: hidden;
+}
+
+.room-catalog.is-room-loading .directory-filters::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent 0%, var(--ulbi-blue) 35%, var(--ulbi-orange) 65%, transparent 100%);
+    animation: room-load-slide 1.05s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.room-catalog .directory-filter-submit.is-loading {
+    pointer-events: none;
+}
+
+.room-catalog .directory-filter-submit.is-loading > svg {
+    display: none;
+}
+
+.room-catalog .directory-filter-submit.is-loading::before {
+    content: "";
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, .42);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: room-spin .75s linear infinite;
+}
+
+.room-catalog.is-room-loading .directory-results,
+.room-catalog.is-room-loading .directory-data-note,
+.room-catalog.is-room-loading .directory-active-filters,
+.room-catalog.is-room-loading .directory-grid,
+.room-catalog.is-room-loading .directory-empty,
+.room-catalog.is-room-loading .directory-pagination {
+    opacity: .5;
+    transition: opacity .16s ease;
+}
+
+.room-catalog.is-room-loading .directory-active-filters,
+.room-catalog.is-room-loading .directory-grid,
+.room-catalog.is-room-loading .directory-empty,
+.room-catalog.is-room-loading .directory-pagination {
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .room-catalog.is-room-enter > :not(.room-bg-decor):not(script),
+    .room-detail-page.is-room-enter > :not(.room-bg-decor):not(script) {
+        animation: none;
+    }
+
+    .room-catalog.is-room-loading .directory-filters::after,
+    .room-catalog .directory-filter-submit.is-loading::before {
+        animation: none;
+        transform: none;
+    }
+
+    .room-catalog.is-room-loading .directory-results,
+    .room-catalog.is-room-loading .directory-data-note,
+    .room-catalog.is-room-loading .directory-active-filters,
+    .room-catalog.is-room-loading .directory-grid,
+    .room-catalog.is-room-loading .directory-empty,
+    .room-catalog.is-room-loading .directory-pagination {
+        transition: none;
+    }
+}

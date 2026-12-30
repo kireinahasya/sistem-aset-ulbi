@@ -11,7 +11,7 @@
 @endpush
 
 @section('content')
-    <div class="container-xl room-directory room-catalog">
+    <div class="container-xl room-directory room-catalog is-room-enter">
         @include('rooms.partials.background')
 
         <header class="directory-heading directory-heading-row">
