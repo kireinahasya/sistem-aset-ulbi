@@ -82,8 +82,17 @@
                         <p class="directory-muted">Lihat jadwal melalui kalender ketersediaan.</p>
                         <a class="directory-reset" href="{{ route('home') }}#ketersediaan">Lihat kalender ketersediaan</a>
                     @else
-                        <p class="directory-muted mb-0">Jadwal ruangan ini belum tercatat. Ketersediaan pada tanggal dan jam kegiatan perlu dikonfirmasi kepada {{ $room['manager'] ?: 'pengelola' }}.</p>
+                        <p class="directory-muted">Jadwal ruangan ini belum tercatat. Ketersediaan pada tanggal dan jam kegiatan perlu dikonfirmasi kepada {{ $room['manager'] ?: 'pengelola' }}.</p>
                     @endif
+                    <div class="directory-schedule-links">
+                        <a class="directory-panel-link" href="{{ route('availability', isset($date) ? ['tanggal' => $date] : []) }}">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                            </svg>
+                            <span>Jadwal &amp; stok</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
                 </section>
             </div>
 

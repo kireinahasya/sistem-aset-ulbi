@@ -9,6 +9,7 @@ use App\Services\RoomTimetable;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
@@ -139,7 +140,52 @@ final class RoomCatalogController extends Controller
             'activeFilters' => $activeFilters,
             'secondaryFilterCount' => $secondaryFilterCount,
             'emptySuggestions' => $emptySuggestions,
+            'pageItems' => $this->pageItems($rooms),
         ]);
+    }
+
+    /**
+     * Compact page window: 1 … 4 5 6 … 12.
+     *
+     * @return list<int|null>
+     */
+    private function pageItems(LengthAwarePaginator $paginator): array
+    {
+        $last = $paginator->lastPage();
+        if ($last <= 7) {
+            return range(1, $last);
+        }
+
+        $current = $paginator->currentPage();
+        $start = max(2, $current - 1);
+        $end = min($last - 1, $current + 1);
+
+        if ($current <= 3) {
+            $start = 2;
+            $end = 4;
+        } elseif ($current >= $last - 2) {
+            $start = $last - 3;
+            $end = $last - 1;
+        }
+
+        $pages = [1, $last];
+        for ($page = $start; $page <= $end; $page++) {
+            $pages[] = $page;
+        }
+        $pages = array_values(array_unique($pages));
+        sort($pages);
+
+        $items = [];
+        $previous = 0;
+        foreach ($pages as $page) {
+            if ($previous > 0 && $page - $previous > 1) {
+                $items[] = null;
+            }
+            $items[] = $page;
+            $previous = $page;
+        }
+
+        return $items;
     }
 
     public function show(Request $request, DemoRoomSchedule $schedule, RoomCatalog $catalog, RoomTimetable $timetable, string $room): View

@@ -920,12 +920,6 @@
         order: 3;
     }
 
-    .room-catalog .directory-filter-chip-remove {
-        flex-basis: 1.75rem;
-        width: 1.75rem;
-        height: 1.75rem;
-    }
-
     .room-catalog .directory-clear-filters {
         margin-left: auto;
     }
@@ -965,6 +959,245 @@
     .room-catalog .directory-filters .form-control,
     .room-catalog .directory-filters .form-select,
     .room-catalog .directory-more-chevron {
+        transition: none;
+    }
+}
+
+/* Katalog ruangan: tautan Jadwal & stok, pagination bernomor, dan target sentuh mobile */
+.room-catalog .directory-heading-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: .9rem 1.25rem;
+}
+
+.room-catalog .directory-heading-row > div {
+    flex: 1 1 420px;
+    min-width: 0;
+}
+
+.room-catalog .directory-heading-row > div > :last-child {
+    margin-bottom: 0;
+}
+
+.room-catalog .directory-heading-link,
+.room-detail-page .directory-panel-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    min-height: 44px;
+    padding: .58rem .9rem;
+    border: 1px solid #d7e0ee;
+    border-radius: .75rem;
+    background: #fff;
+    color: var(--ulbi-blue);
+    font-size: .85rem;
+    font-weight: 750;
+    line-height: 1.35;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(16, 24, 40, .04);
+    transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.room-catalog .directory-heading-link:hover,
+.room-detail-page .directory-panel-link:hover {
+    border-color: #b9c7dd;
+    background: #f4f7fc;
+    color: #162756;
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgba(16, 24, 40, .08);
+}
+
+.room-detail-page .directory-schedule-links {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+}
+
+.room-detail-page .directory-panel-link {
+    padding-inline: 1rem;
+}
+
+.room-catalog .directory-pagination {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "prev pages next";
+    align-items: center;
+    gap: .6rem;
+    margin-top: 1.75rem;
+    padding: .8rem;
+    border: 1px solid #dbe3ef;
+    border-radius: .95rem;
+    background: #f8fafd;
+    box-shadow: 0 6px 18px rgba(16, 24, 40, .04);
+    font-size: .84rem;
+}
+
+.room-catalog .directory-page-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    min-height: 42px;
+    padding: .5rem .85rem;
+    border: 1px solid #d7e0ee;
+    border-radius: .7rem;
+    background: #fff;
+    color: var(--ulbi-blue);
+    font-size: .82rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.room-catalog .directory-page-nav:hover {
+    border-color: #b9c7dd;
+    background: #eef3fb;
+    color: #162756;
+    text-decoration: none;
+}
+
+.room-catalog .directory-page-prev {
+    grid-area: prev;
+}
+
+.room-catalog .directory-page-next {
+    grid-area: next;
+}
+
+.room-catalog .directory-page-disabled {
+    background: #fff;
+    color: #8b97a8;
+    opacity: .55;
+    pointer-events: none;
+}
+
+.room-catalog .directory-page-summary {
+    display: none;
+}
+
+.room-catalog .directory-page-list {
+    display: flex;
+    grid-area: pages;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .3rem;
+    min-width: 0;
+    margin: 0;
+}
+
+.room-catalog .directory-page-list > li {
+    display: flex;
+}
+
+.room-catalog .directory-page-number {
+    display: inline-grid;
+    place-items: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 .45rem;
+    border: 1px solid transparent;
+    border-radius: .65rem;
+    background: transparent;
+    color: #334155;
+    font-size: .84rem;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.room-catalog a.directory-page-number:hover {
+    border-color: #d7e2f2;
+    background: #eef3fb;
+    color: var(--ulbi-blue);
+    text-decoration: none;
+}
+
+.room-catalog .directory-page-number.is-current {
+    border-color: var(--ulbi-blue);
+    background: var(--ulbi-blue);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(31, 53, 115, .2);
+}
+
+.room-catalog .directory-page-gap {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    height: 40px;
+    color: #7b8798;
+    font-weight: 700;
+    line-height: 1;
+}
+
+@media (max-width: 767.98px) {
+    .room-catalog .directory-pagination {
+        grid-template-areas:
+            "prev summary next"
+            "pages pages pages";
+        gap: .55rem;
+        padding: .7rem;
+    }
+
+    .room-catalog .directory-page-summary {
+        display: block;
+        grid-area: summary;
+        color: #596577;
+        font-size: .78rem;
+        font-weight: 600;
+        line-height: 1.3;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .room-catalog .directory-page-nav {
+        min-width: 44px;
+        min-height: 44px;
+        padding: .45rem .6rem;
+    }
+
+    .room-catalog .directory-page-nav-label {
+        display: none;
+    }
+
+    .room-catalog .directory-page-list {
+        gap: .15rem;
+    }
+
+    .room-catalog .directory-page-number {
+        min-width: 44px;
+        height: 44px;
+    }
+
+    .room-catalog .directory-page-gap {
+        min-width: 10px;
+        height: 44px;
+    }
+
+    .room-catalog .directory-filter-chip-remove {
+        flex-basis: 2rem;
+        width: 2rem;
+        height: 2rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .room-catalog .directory-heading-row {
+        align-items: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .room-catalog .directory-heading-link,
+    .room-detail-page .directory-panel-link,
+    .room-catalog .directory-page-nav,
+    .room-catalog .directory-page-number {
         transition: none;
     }
 }

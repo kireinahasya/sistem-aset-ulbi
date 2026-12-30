@@ -194,6 +194,132 @@ class RoomCatalogTest extends TestCase
         $this->assertStringContainsString('.room-catalog .directory-empty-reset {', $theme);
     }
 
+    public function test_catalog_pagination_is_numbered_and_keeps_active_filters(): void
+    {
+        for ($i = 1; $i <= 25; $i++) {
+            Room::create([
+                'kode_ruangan' => sprintf('R-PAGE-%02d', $i),
+                'slug' => sprintf('r-page-%02d', $i),
+                'nama_ruangan' => 'Ruangan Halaman '.$i,
+                'pengelola' => 'BAAK',
+                'gedung' => 'Gedung Uji',
+                'lantai' => '1',
+                'jenis_tempat' => 'ruang_kuliah',
+                'kapasitas_orang' => 20,
+                'status_operasional' => 'aktif',
+                'status_peminjaman' => 'boleh_dipinjam',
+            ]);
+        }
+
+        $page1 = $this->get('/ruangan?gedung=Gedung+Uji')->assertOk()
+            ->assertSeeText('25 ruangan ditemukan')
+            ->assertSeeText('Menampilkan 1–12 dari 25')
+            ->assertSee('class="directory-pagination"', false)
+            ->assertSee('class="directory-page-summary">Halaman 1 dari 3</span>', false)
+            ->assertSee('class="directory-page-number is-current" aria-current="page">1</span>', false)
+            ->assertSee('aria-label="Halaman 2"', false)
+            ->assertSee('class="directory-page-nav directory-page-prev directory-page-disabled" aria-disabled="true"', false);
+
+        $paginator = $page1->viewData('rooms');
+        $page1->assertSee('href="'.e($paginator->url(2)).'"', false)
+            ->assertSee('rel="next"', false);
+
+        $this->get('/ruangan?gedung=Gedung+Uji&page=2')->assertOk()
+            ->assertSeeText('Menampilkan 13–24 dari 25')
+            ->assertSee('aria-current="page">2</span>', false)
+            ->assertSee('rel="prev"', false)
+            ->assertSee('rel="next"', false);
+
+        $this->get('/ruangan?gedung=Gedung+Uji&page=3')->assertOk()
+            ->assertSeeText('Menampilkan 25–25 dari 25')
+            ->assertSee('aria-current="page">3</span>', false)
+            ->assertSee('class="directory-page-nav directory-page-next directory-page-disabled" aria-disabled="true"', false);
+
+        $theme = file_get_contents(public_path('assets/ulbi/rooms.css'));
+        $this->assertStringContainsString('.room-catalog .directory-pagination {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-page-number.is-current {', $theme);
+        $this->assertStringContainsString('"prev summary next"', $theme);
+        $this->assertStringContainsString('min-height: 44px;', $theme);
+    }
+
+    public function test_catalog_pagination_compacts_long_page_lists_with_an_ellipsis(): void
+    {
+        $now = now();
+        $rows = [];
+        for ($i = 1; $i <= 85; $i++) {
+            $rows[] = [
+                'kode_ruangan' => sprintf('R-LONG-%03d', $i),
+                'slug' => sprintf('r-long-%03d', $i),
+                'nama_ruangan' => 'Ruangan Panjang '.$i,
+                'pengelola' => 'BAAK',
+                'gedung' => 'Gedung Panjang',
+                'lantai' => '1',
+                'jenis_tempat' => 'ruang_kuliah',
+                'kapasitas_orang' => 20,
+                'status_operasional' => 'aktif',
+                'status_peminjaman' => 'boleh_dipinjam',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+        Room::query()->insert($rows);
+
+        $response = $this->get('/ruangan?page=4')->assertOk()
+            ->assertSeeText('Menampilkan 37–48 dari 85')
+            ->assertSee('aria-current="page">4</span>', false)
+            ->assertSee('aria-label="Halaman 1"', false)
+            ->assertSee('aria-label="Halaman 3"', false)
+            ->assertSee('aria-label="Halaman 5"', false)
+            ->assertSee('aria-label="Halaman 8"', false)
+            ->assertSee('class="directory-page-gap"', false);
+
+        $this->assertSame([1, null, 3, 4, 5, null, 8], $response->viewData('pageItems'));
+        $this->assertSame(2, substr_count($response->getContent(), 'class="directory-page-gap"'));
+    }
+
+    public function test_catalog_and_room_detail_link_to_schedule_and_stock_page(): void
+    {
+        $this->importRooms();
+
+        $this->get('/ruangan')->assertOk()
+            ->assertSee('class="directory-heading-link"', false)
+            ->assertSee('href="'.route('availability').'"', false)
+            ->assertSeeText('Jadwal & stok');
+
+        $detail = $this->get('/ruangan/r-test-101?tanggal=2026-12-30')->assertOk()
+            ->assertSee('class="directory-panel-link"', false)
+            ->assertSeeText('Jadwal & stok');
+
+        $detail->assertSee('href="'.e(route('availability', ['tanggal' => '2026-12-30'])).'"', false);
+    }
+
+    public function test_room_detail_uses_optimized_building_photo_with_srcset_and_dimensions(): void
+    {
+        $this->importRooms();
+        Room::where('slug', 'r-test-201')->update(['gedung' => 'Gedung Pendidikan / Vokasi']);
+
+        $education = $this->get('/ruangan/r-test-201')->assertOk()
+            ->assertSee('assets/ulbi/gedung-pendidikan-800.webp', false)
+            ->assertSee('assets/ulbi/gedung-pendidikan-800.webp 800w', false)
+            ->assertSee('assets/ulbi/gedung-pendidikan-1600.webp 1600w', false)
+            ->assertSee('sizes="(min-width: 992px) 720px, 100vw"', false)
+            ->assertSee('width="800" height="450"', false)
+            ->assertSee('alt="Foto gedung Gedung Pendidikan / Vokasi, bukan interior ruangan"', false)
+            ->assertSeeText('Foto gedung · Foto ruang belum tersedia');
+
+        $this->assertStringNotContainsString('gedung-pendidikan.png', $education->getContent());
+        $this->assertFileExists(public_path('assets/ulbi/gedung-pendidikan-800.webp'));
+        $this->assertFileExists(public_path('assets/ulbi/gedung-pendidikan-1600.webp'));
+
+        Room::where('slug', 'r-test-201')->update(['gedung' => 'Gedung Auditorium']);
+
+        $this->get('/ruangan/r-test-201')->assertOk()
+            ->assertSee('assets/ulbi/auditorium-800.webp 800w', false)
+            ->assertSee('assets/ulbi/auditorium-1600.webp 1600w', false)
+            ->assertSee('alt="Foto gedung Gedung Auditorium, bukan interior ruangan"', false)
+            ->assertSee('width="800" height="450"', false);
+    }
+
     public function test_catalog_filters_location_capacity_facility_and_status(): void
     {
         $this->importRooms();

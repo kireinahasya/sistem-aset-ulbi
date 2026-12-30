@@ -12,9 +12,17 @@
 
 @section('content')
     <div class="container-xl room-directory room-catalog">
-        <header class="directory-heading">
-            <h1>Katalog ruangan</h1>
-            <p>Temukan ruang kegiatan dan ruang perkuliahan berdasarkan lokasi, kapasitas, serta fasilitas bawaan. Status peminjaman berbeda dari ketersediaan jadwal.</p>
+        <header class="directory-heading directory-heading-row">
+            <div>
+                <h1>Katalog ruangan</h1>
+                <p>Temukan ruang kegiatan dan ruang perkuliahan berdasarkan lokasi, kapasitas, serta fasilitas bawaan. Status peminjaman berbeda dari ketersediaan jadwal.</p>
+            </div>
+            <a class="directory-heading-link" href="{{ route('availability') }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                </svg>
+                <span>Jadwal &amp; stok</span>
+            </a>
         </header>
 
         <form class="directory-filters" method="get" action="{{ route('rooms.index') }}" role="search" aria-label="Filter katalog ruangan">
@@ -251,15 +259,36 @@
             @if ($rooms->hasPages())
                 <nav class="directory-pagination" aria-label="Halaman katalog">
                     @if ($rooms->onFirstPage())
-                        <span class="directory-page-disabled">Sebelumnya</span>
+                        <span class="directory-page-nav directory-page-prev directory-page-disabled" aria-disabled="true">
+                            <span aria-hidden="true">←</span><span class="directory-page-nav-label">Sebelumnya</span>
+                        </span>
                     @else
-                        <a href="{{ $rooms->previousPageUrl() }}"><span aria-hidden="true">←</span> Sebelumnya</a>
+                        <a class="directory-page-nav directory-page-prev" href="{{ $rooms->previousPageUrl() }}" rel="prev" aria-label="Halaman sebelumnya">
+                            <span aria-hidden="true">←</span><span class="directory-page-nav-label">Sebelumnya</span>
+                        </a>
                     @endif
-                    <span>Halaman {{ $rooms->currentPage() }} dari {{ $rooms->lastPage() }}</span>
+                    <span class="directory-page-summary">Halaman {{ $rooms->currentPage() }} dari {{ $rooms->lastPage() }}</span>
+                    <ol class="directory-page-list list-unstyled">
+                        @foreach ($pageItems as $item)
+                            <li>
+                                @if ($item === null)
+                                    <span class="directory-page-gap" aria-hidden="true">…</span>
+                                @elseif ($item === $rooms->currentPage())
+                                    <span class="directory-page-number is-current" aria-current="page">{{ $item }}</span>
+                                @else
+                                    <a class="directory-page-number" href="{{ $rooms->url($item) }}" aria-label="Halaman {{ $item }}">{{ $item }}</a>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ol>
                     @if ($rooms->hasMorePages())
-                        <a href="{{ $rooms->nextPageUrl() }}">Berikutnya <span aria-hidden="true">→</span></a>
+                        <a class="directory-page-nav directory-page-next" href="{{ $rooms->nextPageUrl() }}" rel="next" aria-label="Halaman berikutnya">
+                            <span class="directory-page-nav-label">Berikutnya</span><span aria-hidden="true">→</span>
+                        </a>
                     @else
-                        <span class="directory-page-disabled">Berikutnya</span>
+                        <span class="directory-page-nav directory-page-next directory-page-disabled" aria-disabled="true">
+                            <span class="directory-page-nav-label">Berikutnya</span><span aria-hidden="true">→</span>
+                        </span>
                     @endif
                 </nav>
             @endif
