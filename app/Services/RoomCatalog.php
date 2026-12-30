@@ -28,6 +28,11 @@ final class RoomCatalog
             ->distinct()->orderBy('gedung')->pluck('gedung')->all();
     }
 
+    public function roomCount(): int
+    {
+        return Room::query()->borrowable()->count();
+    }
+
     /**
      * Keep all candidates until the timetable has excluded conflicting rooms.
      *
@@ -110,8 +115,8 @@ final class RoomCatalog
             'unverified' => $room->status_data_fasilitas === 'CONTOH_BELUM_DIVERIFIKASI',
             'photos' => $photos,
             'buildingPhoto' => match ($room->gedung) {
-                'Gedung Pendidikan / Vokasi' => asset('assets/ulbi/gedung-pendidikan.png'),
-                'Gedung Auditorium' => asset('assets/ulbi/auditorium.png'),
+                'Gedung Pendidikan / Vokasi' => asset('assets/ulbi/gedung-pendidikan-1600.webp'),
+                'Gedung Auditorium' => asset('assets/ulbi/auditorium-1600.webp'),
                 default => null,
             },
             'scheduleKnown' => false,

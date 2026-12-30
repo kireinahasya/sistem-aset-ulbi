@@ -84,6 +84,19 @@ class RoomCatalogTest extends TestCase
             ->assertDontSeeText('Infocus / proyektor');
     }
 
+    public function test_room_without_photo_uses_optimized_building_webp_as_fallback(): void
+    {
+        $this->importRooms();
+        Room::where('slug', 'r-test-101')->update(['gedung' => 'Gedung Pendidikan / Vokasi']);
+
+        $photo = asset('assets/ulbi/gedung-pendidikan-1600.webp');
+
+        $this->get('/ruangan/r-test-101')->assertOk()
+            ->assertViewHas('room', fn (array $room): bool => $room['buildingPhoto'] === $photo)
+            ->assertSee('src="'.$photo.'"', false)
+            ->assertSee('Foto gedung Gedung Pendidikan / Vokasi, bukan interior ruangan');
+    }
+
     public function test_blacklisted_room_explains_restriction_and_has_no_borrowing_link(): void
     {
         $this->importRooms();
