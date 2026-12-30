@@ -13,7 +13,7 @@
 @section('content')
     <div class="container-xl room-directory room-catalog is-room-enter">
         @include('rooms.partials.background')
-        @include('partials.page-back', ['fallback' => 'home'])
+        @include('partials.page-back', ['fallback' => 'home', 'backSymbol' => '<'])
 
         <header class="directory-heading directory-heading-row">
             <div>

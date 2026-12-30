@@ -955,6 +955,7 @@
     .room-catalog .directory-filter-reset,
     .room-catalog .directory-filter-chip-remove,
     .room-catalog .directory-clear-filters,
+    .room-catalog .directory-back-link,
     .room-catalog .directory-empty-suggestion,
     .room-catalog .directory-filters .form-control,
     .room-catalog .directory-filters .form-select,
@@ -964,6 +965,38 @@
 }
 
 /* Katalog ruangan: tautan Jadwal & stok, pagination bernomor, dan target sentuh mobile */
+.room-catalog .directory-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.5rem;
+    margin-bottom: 1rem;
+    padding: .45rem .8rem;
+    border: 1px solid #e1e7f0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .85);
+    color: #455a7a;
+    font-size: .875rem;
+    font-weight: 650;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+.room-catalog .directory-back-link:hover {
+    border-color: #cbd6e6;
+    background: #f8faff;
+    color: var(--ulbi-blue);
+    text-decoration: none;
+    transform: translateX(-2px);
+}
+
+.room-catalog .directory-back-icon {
+    font-size: 1.125rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
 .room-catalog .directory-heading-row {
     display: flex;
     flex-wrap: wrap;
