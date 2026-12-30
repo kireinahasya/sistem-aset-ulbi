@@ -376,8 +376,35 @@ class RoomCatalogTest extends TestCase
 
         $this->get('/ruangan/r-test-201')->assertOk()
             ->assertSeeText('Tidak dapat dipinjam')
-            ->assertSeeText('CONTOH BLACKLIST: gudang')
+            ->assertSeeText('Alasan tidak dapat dipinjam')
+            ->assertViewHas('room', fn (array $room): bool => $room['restriction'] === 'Gudang')
+            ->assertDontSeeText('CONTOH BLACKLIST')
             ->assertDontSee('href="'.route('borrowings.create', ['ruangan' => 'r-test-201']).'#aset-peminjaman"', false);
+
+        $this->assertDatabaseHas('rooms', [
+            'slug' => 'r-test-201',
+            'alasan_blacklist' => 'CONTOH BLACKLIST: gudang',
+            'status_peminjaman' => 'diblacklist',
+        ]);
+    }
+
+    public function test_room_restriction_displays_the_reason_without_a_sample_prefix(): void
+    {
+        app(DatasetImporter::class)->importRooms(database_path('seeders/data/ruangan.csv'));
+
+        $this->get('/ruangan/r-ang-a4')->assertOk()
+            ->assertSeeText('Digunakan sebagai ruangan prodi')
+            ->assertSeeText('Kapasitas, fasilitas, dan status peminjaman perlu dikonfirmasi')
+            ->assertDontSeeText('CONTOH BLACKLIST');
+    }
+
+    public function test_room_restriction_preserves_an_admin_reason_without_the_sample_prefix(): void
+    {
+        $this->importRooms();
+        Room::where('slug', 'r-test-201')->update(['alasan_blacklist' => 'Dalam perawatan hingga pemberitahuan lebih lanjut.']);
+
+        $this->get('/ruangan/r-test-201')->assertOk()
+            ->assertSeeText('Dalam perawatan hingga pemberitahuan lebih lanjut.');
     }
 
     public function test_photo_path_on_public_disk_is_used_without_claiming_a_building_photo_is_a_room_photo(): void
