@@ -41,7 +41,7 @@
                 <a class="nav-link" href="{{ route('rooms.index') }}"
                     @if (request()->routeIs('rooms.*')) aria-current="page" @endif>Katalog ruangan</a>
                 <a class="nav-link" href="{{ route('equipment.index') }}"
-                    @if (request()->routeIs('equipment.*')) aria-current="page" @endif>Sarana tambahan</a>
+                    @if (request()->routeIs('equipment.*')) aria-current="page" @endif>Katalog sarana</a>
                 <a class="nav-link" href="{{ route('borrowings.create') }}"
                     @if (request()->routeIs('borrowings.create')) aria-current="page" @endif>Peminjaman</a>
                 <span class="nav-divider" aria-hidden="true"></span>
