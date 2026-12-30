@@ -124,20 +124,33 @@
                                         aria-label="Lihat detail {{ $room['name'] }} {{ $room['code'] }}">{{ $room['name'] }}</a>
                                 </h3>
                                 <p class="directory-location">{{ $room['type'] }} · {{ $room['building'] ?: 'Lokasi belum tercatat' }}@if ($room['floor']) · Lantai {{ $room['floor'] }}@endif</p>
-                                <dl class="directory-card-meta">
-                                    <div>
-                                        <dt>Kapasitas</dt>
-                                        <dd>{{ $room['capacity'] > 0 ? number_format($room['capacity'], 0, ',', '.').' orang' : 'Belum tercatat' }}</dd>
+                                <div class="directory-card-facts">
+                                    <dl class="directory-card-meta">
+                                        <div>
+                                            <dt>Kapasitas</dt>
+                                            <dd>{{ $room['capacity'] > 0 ? number_format($room['capacity'], 0, ',', '.').' orang' : 'Belum tercatat' }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Pengelola</dt>
+                                            <dd>{{ $room['manager'] ?: 'Belum tercatat' }}</dd>
+                                        </div>
+                                    </dl>
+                                    <div class="directory-card-facilities">
+                                        <span class="directory-card-facilities-label">Fasilitas</span>
+                                        @if ($room['highlights'])
+                                            <ul class="directory-tags list-unstyled" aria-label="Fasilitas utama">
+                                                @foreach (array_slice($room['highlights'], 0, 3) as $facility)
+                                                    <li>{{ $facility }}</li>
+                                                @endforeach
+                                                @if (count($room['highlights']) > 3)
+                                                    <li>+{{ count($room['highlights']) - 3 }}</li>
+                                                @endif
+                                            </ul>
+                                        @else
+                                            <p class="directory-card-facility-empty">Fasilitas belum tercatat</p>
+                                        @endif
                                     </div>
-                                    <div>
-                                        <dt>Fasilitas</dt>
-                                        <dd class="directory-card-facility">{{ $room['facilities'] ? implode(' · ', $room['facilities']) : 'Fasilitas belum tercatat' }}</dd>
-                                    </div>
-                                    <div>
-                                        <dt>Pengelola</dt>
-                                        <dd>{{ $room['manager'] ?: 'Belum tercatat' }}</dd>
-                                    </div>
-                                </dl>
+                                </div>
                                 <span class="directory-card-action" aria-hidden="true">
                                     <span>Lihat detail</span>
                                     <span class="directory-card-action-icon">→</span>

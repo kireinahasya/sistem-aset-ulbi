@@ -34,7 +34,7 @@ class RoomCatalogTest extends TestCase
         }
     }
 
-    public function test_catalog_cards_follow_recommendation_design_with_example_photo_until_real_photo_exists(): void
+    public function test_catalog_cards_use_combined_design_with_compact_facts_and_example_photo(): void
     {
         $this->importRooms();
         Room::where('slug', 'r-test-201')->update(['gedung' => 'Gedung Pendidikan / Vokasi']);
@@ -47,11 +47,18 @@ class RoomCatalogTest extends TestCase
             ->assertSee('assets/ulbi/auditorium-1600.webp', false)
             ->assertSee('class="directory-card-link"', false)
             ->assertSee('aria-label="Lihat detail Ruangan Uji 101 R-TEST-101"', false)
+            ->assertSee('class="directory-card-facts"', false)
+            ->assertSee('class="directory-card-facilities"', false)
+            ->assertSee('class="directory-tags list-unstyled"', false)
             ->assertSee('class="directory-card-action"', false)
             ->assertSee('class="directory-card-action-icon"', false)
             ->assertSee('Ruang kuliah · Gedung Uji · Lantai 1')
             ->assertSeeText('Gudang · Gedung Pendidikan / Vokasi · Lantai 2')
-            ->assertSeeText('Kursi kuliah · AC · Papan tulis · Infocus / proyektor')
+            ->assertSee('<li>AC</li>', false)
+            ->assertSee('<li>Infocus / proyektor</li>', false)
+            ->assertSee('<li>Papan tulis</li>', false)
+            ->assertSeeText('Fasilitas belum tercatat')
+            ->assertDontSeeText('Kursi kuliah · AC · Papan tulis · Infocus / proyektor')
             ->assertDontSee('class="directory-card has-photo"', false)
             ->assertDontSee('class="directory-photo"', false)
             ->assertDontSeeText('Foto ruangan belum tersedia')
@@ -71,7 +78,10 @@ class RoomCatalogTest extends TestCase
         $this->assertStringContainsString('.room-catalog .directory-card {', $theme);
         $this->assertStringContainsString('.room-catalog .directory-card-photo {', $theme);
         $this->assertStringContainsString('.room-catalog .directory-card-link::after {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-card-facts {', $theme);
         $this->assertStringContainsString('.room-catalog .directory-card-meta > div {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-tags li {', $theme);
+        $this->assertStringContainsString('grid-template-columns: repeat(2, minmax(0, 1fr));', $theme);
         $this->assertStringContainsString('transform: translateY(-6px) scale(1.02);', $theme);
         $this->assertStringContainsString('@media (prefers-reduced-motion: reduce)', $theme);
     }
