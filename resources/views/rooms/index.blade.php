@@ -6,6 +6,10 @@
     <link rel="stylesheet" href="{{ asset('assets/ulbi/rooms.css') }}">
 @endpush
 
+@push('scripts')
+    <script src="{{ asset('assets/ulbi/rooms.js') }}" defer></script>
+@endpush
+
 @section('content')
     <div class="container-xl room-directory room-catalog">
         <header class="directory-heading">
@@ -19,7 +23,7 @@
                 <input class="form-control" id="room-search" name="q" value="{{ $filters['q'] }}" maxlength="150"
                     placeholder="Nama, kode, atau gedung">
             </div>
-            <div>
+            <div class="directory-filter-building">
                 <label for="room-building">Gedung</label>
                 <select class="form-select" id="room-building" name="gedung">
                     <option value="">Semua gedung</option>
@@ -28,51 +32,115 @@
                     @endforeach
                 </select>
             </div>
-            <div>
-                <label for="room-floor">Lantai</label>
-                <select class="form-select" id="room-floor" name="lantai">
-                    <option value="">Semua lantai</option>
-                    @foreach ($floors as $floor)
-                        <option value="{{ $floor }}" @selected($filters['lantai'] === $floor)>Lantai {{ $floor }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label for="room-manager">Pengelola</label>
-                <select class="form-select" id="room-manager" name="pengelola">
-                    <option value="">Semua pengelola</option>
-                    @foreach ($managers as $manager)
-                        <option value="{{ $manager }}" @selected($filters['pengelola'] === $manager)>{{ $manager }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label for="room-capacity">Kapasitas minimal</label>
-                <input class="form-control" id="room-capacity" type="number" min="1" max="65535" name="kapasitas"
-                    value="{{ $filters['kapasitas'] }}" placeholder="Contoh: 35">
-            </div>
-            <div>
-                <label for="room-facility">Fasilitas</label>
-                <select class="form-select" id="room-facility" name="fasilitas">
-                    <option value="">Semua fasilitas</option>
-                    @foreach ($facilityLabels as $code => $label)
-                        <option value="{{ $code }}" @selected($filters['fasilitas'] === $code)>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label for="room-status">Status peminjaman</label>
-                <select class="form-select" id="room-status" name="status">
-                    <option value="">Semua status</option>
-                    <option value="boleh" @selected($filters['status'] === 'boleh')>Boleh dipinjam</option>
-                    <option value="tidak" @selected($filters['status'] === 'tidak')>Tidak dapat dipinjam</option>
-                </select>
-            </div>
+
+            <details class="directory-more-filters" data-room-more-filters
+                data-has-active="{{ $secondaryFilterCount > 0 ? 'true' : 'false' }}" @if ($secondaryFilterCount > 0) open @endif>
+                <summary class="directory-more-toggle">
+                    <span class="directory-more-toggle-label">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>
+                        </svg>
+                        <span>Filter lainnya</span>
+                    </span>
+                    @if ($secondaryFilterCount > 0)
+                        <span class="directory-more-count">{{ $secondaryFilterCount }} aktif</span>
+                    @endif
+                    <span class="directory-more-chevron" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
+                    </span>
+                </summary>
+                <div class="directory-more-fields">
+                    <div>
+                        <label for="room-floor">Lantai</label>
+                        <select class="form-select" id="room-floor" name="lantai">
+                            <option value="">Semua lantai</option>
+                            @foreach ($floors as $floor)
+                                <option value="{{ $floor }}" @selected($filters['lantai'] === $floor)>Lantai {{ $floor }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="room-manager">Pengelola</label>
+                        <select class="form-select" id="room-manager" name="pengelola">
+                            <option value="">Semua pengelola</option>
+                            @foreach ($managers as $manager)
+                                <option value="{{ $manager }}" @selected($filters['pengelola'] === $manager)>{{ $manager }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="room-capacity">Kapasitas minimal</label>
+                        <input class="form-control" id="room-capacity" type="number" min="1" max="65535" name="kapasitas"
+                            value="{{ $filters['kapasitas'] }}" placeholder="Contoh: 35">
+                    </div>
+                    <div>
+                        <label for="room-facility">Fasilitas</label>
+                        <select class="form-select" id="room-facility" name="fasilitas">
+                            <option value="">Semua fasilitas</option>
+                            @foreach ($facilityLabels as $code => $label)
+                                <option value="{{ $code }}" @selected($filters['fasilitas'] === $code)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="room-status">Status peminjaman</label>
+                        <select class="form-select" id="room-status" name="status">
+                            <option value="">Semua status</option>
+                            <option value="boleh" @selected($filters['status'] === 'boleh')>Boleh dipinjam</option>
+                            <option value="tidak" @selected($filters['status'] === 'tidak')>Tidak dapat dipinjam</option>
+                        </select>
+                    </div>
+                </div>
+            </details>
+
             <div class="directory-filter-actions">
-                <button class="btn btn-primary" type="submit">Cari ruangan</button>
-                <a class="directory-reset" href="{{ route('rooms.index') }}">Reset</a>
+                <p class="directory-filter-note">
+                    @if ($activeFilters)
+                        <span class="directory-filter-note-dot" aria-hidden="true"></span>
+                        {{ count($activeFilters) }} filter aktif
+                    @else
+                        Pilih filter lalu tekan Cari ruangan.
+                    @endif
+                </p>
+                <div class="directory-filter-buttons">
+                    <button class="btn btn-primary directory-filter-submit" type="submit">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+                        </svg>
+                        <span>Cari ruangan</span>
+                    </button>
+                    <a class="directory-filter-reset" href="{{ route('rooms.index') }}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+                        </svg>
+                        <span>Reset</span>
+                    </a>
+                </div>
             </div>
         </form>
+
+        @if ($activeFilters)
+            <section class="directory-active-filters" aria-label="Filter aktif">
+                <span class="directory-active-label">
+                    <span class="directory-active-dot" aria-hidden="true"></span>
+                    Filter aktif
+                </span>
+                <ul class="directory-filter-chips list-unstyled">
+                    @foreach ($activeFilters as $filter)
+                        <li>
+                            <span class="directory-filter-chip">
+                                <span class="directory-filter-chip-text"><span class="directory-filter-chip-key">{{ $filter['label'] }}:</span> {{ $filter['value'] }}</span>
+                                <a class="directory-filter-chip-remove" href="{{ $filter['removeUrl'] }}"
+                                    aria-label="Hapus filter {{ $filter['label'] }} {{ $filter['value'] }}"><span aria-hidden="true">&times;</span></a>
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+                <a class="directory-clear-filters" href="{{ route('rooms.index') }}">Hapus semua filter</a>
+            </section>
+        @endif
 
         <div class="directory-results">
             <h2>{{ $rooms->total() }} ruangan ditemukan</h2>
@@ -86,10 +154,29 @@
 
         @if ($rooms->isEmpty())
             <section class="directory-empty">
+                <span class="directory-empty-icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8.5 11h5"/>
+                    </svg>
+                </span>
                 <h3>{{ $hasRooms ? 'Tidak ada ruangan yang cocok.' : 'Data ruangan belum tersedia.' }}</h3>
-                <p>{{ $hasRooms ? 'Ubah kata pencarian atau pilihan filter untuk melihat ruangan lain.' : 'Hubungi pengelola untuk informasi ruangan terbaru.' }}</p>
                 @if ($hasRooms)
-                    <a href="{{ route('rooms.index') }}" class="btn btn-outline-primary">Lihat semua ruangan</a>
+                    <p>Belum ada ruangan yang sesuai dengan semua filter yang dipilih. Coba longgarkan filter berikut:</p>
+                    @if ($emptySuggestions)
+                        <ul class="directory-empty-suggestions list-unstyled" aria-label="Saran untuk melonggarkan filter">
+                            @foreach ($emptySuggestions as $suggestion)
+                                <li>
+                                    <a class="directory-empty-suggestion" href="{{ $suggestion['url'] }}">
+                                        <span class="directory-empty-suggestion-icon" aria-hidden="true">&times;</span>
+                                        <span>{{ $suggestion['label'] }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    <a href="{{ route('rooms.index') }}" class="btn btn-primary directory-empty-reset">Hapus semua filter</a>
+                @else
+                    <p>Hubungi pengelola untuk informasi ruangan terbaru.</p>
                 @endif
             </section>
         @else

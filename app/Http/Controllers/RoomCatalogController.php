@@ -68,14 +68,77 @@ final class RoomCatalogController extends Controller
             ->appends(array_filter($filters, fn ($value) => $value !== ''))
             ->through(fn (Room $room) => $catalog->describe($room));
 
+        $hasRooms = Room::query()->exists();
+        $facilityLabels = RoomCatalog::FACILITIES;
+        $filterValues = [
+            'q' => $filters['q'],
+            'gedung' => $filters['gedung'],
+            'lantai' => $filters['lantai'] !== '' ? 'Lantai '.$filters['lantai'] : '',
+            'pengelola' => $filters['pengelola'],
+            'kapasitas' => $filters['kapasitas'] !== '' ? '≥ '.$filters['kapasitas'].' orang' : '',
+            'fasilitas' => $facilityLabels[$filters['fasilitas']] ?? '',
+            'status' => match ($filters['status']) {
+                'boleh' => 'Boleh dipinjam',
+                'tidak' => 'Tidak dapat dipinjam',
+                default => '',
+            },
+        ];
+        $filterLabels = [
+            'q' => 'Kata kunci',
+            'gedung' => 'Gedung',
+            'lantai' => 'Lantai',
+            'pengelola' => 'Pengelola',
+            'kapasitas' => 'Kapasitas',
+            'fasilitas' => 'Fasilitas',
+            'status' => 'Status',
+        ];
+        $activeFilters = [];
+        foreach ($filterLabels as $key => $label) {
+            if ($filterValues[$key] === '') {
+                continue;
+            }
+            $activeFilters[$key] = [
+                'key' => $key,
+                'label' => $label,
+                'value' => $filterValues[$key],
+                'removeUrl' => route('rooms.index', array_filter(Arr::except($filters, $key), fn ($value) => $value !== '')),
+            ];
+        }
+        $secondaryFilterCount = count(array_diff(array_keys($activeFilters), ['q', 'gedung']));
+
+        $emptySuggestions = [];
+        if ($hasRooms && $rooms->isEmpty()) {
+            $suggestions = [
+                'kapasitas' => 'Turunkan kapasitas minimal di bawah '.$filters['kapasitas'].' orang',
+                'fasilitas' => 'Hapus filter fasilitas '.($facilityLabels[$filters['fasilitas']] ?? $filters['fasilitas']),
+                'status' => 'Tampilkan semua status peminjaman',
+                'q' => 'Hapus kata kunci “'.$filters['q'].'”',
+                'gedung' => 'Tampilkan semua gedung',
+                'lantai' => 'Tampilkan semua lantai',
+                'pengelola' => 'Tampilkan semua pengelola',
+            ];
+            foreach ($suggestions as $key => $label) {
+                if (! isset($activeFilters[$key])) {
+                    continue;
+                }
+                $emptySuggestions[] = ['label' => $label, 'url' => $activeFilters[$key]['removeUrl']];
+                if (count($emptySuggestions) === 4) {
+                    break;
+                }
+            }
+        }
+
         return view('rooms.index', [
             'rooms' => $rooms,
             'filters' => $filters,
             'buildings' => $buildings,
             'floors' => $floors,
             'managers' => $managers,
-            'facilityLabels' => RoomCatalog::FACILITIES,
-            'hasRooms' => Room::query()->exists(),
+            'facilityLabels' => $facilityLabels,
+            'hasRooms' => $hasRooms,
+            'activeFilters' => $activeFilters,
+            'secondaryFilterCount' => $secondaryFilterCount,
+            'emptySuggestions' => $emptySuggestions,
         ]);
     }
 

@@ -86,6 +86,114 @@ class RoomCatalogTest extends TestCase
         $this->assertStringContainsString('@media (prefers-reduced-motion: reduce)', $theme);
     }
 
+    public function test_catalog_filters_collapse_on_mobile_and_show_active_filter_chips(): void
+    {
+        $this->importRooms();
+
+        $default = $this->get('/ruangan')->assertOk()
+            ->assertSee('data-room-more-filters', false)
+            ->assertSee('data-has-active="false"', false)
+            ->assertSee('class="directory-more-toggle"', false)
+            ->assertSee('class="directory-filter-reset"', false)
+            ->assertDontSee('class="directory-active-filters"', false)
+            ->assertViewHas('activeFilters', fn (array $filters): bool => $filters === [])
+            ->assertViewHas('secondaryFilterCount', 0);
+
+        $this->assertDoesNotMatchRegularExpression(
+            '~<details class="directory-more-filters"[^>]*\bopen\b~',
+            $default->getContent(),
+        );
+
+        $filters = [
+            'gedung' => 'Gedung Uji',
+            'lantai' => '1',
+            'kapasitas' => '20',
+            'fasilitas' => 'ac',
+            'status' => 'boleh',
+        ];
+        $active = $this->get('/ruangan?'.http_build_query($filters))->assertOk()
+            ->assertSee('data-has-active="true"', false)
+            ->assertSee('class="directory-active-filters"', false)
+            ->assertSee('class="directory-filter-chip"', false)
+            ->assertSee('directory-filter-chip-key">Gedung:</span> Gedung Uji', false)
+            ->assertSee('directory-filter-chip-key">Lantai:</span> Lantai 1', false)
+            ->assertSee('directory-filter-chip-key">Kapasitas:</span> ≥ 20 orang', false)
+            ->assertSee('directory-filter-chip-key">Fasilitas:</span> AC', false)
+            ->assertSee('directory-filter-chip-key">Status:</span> Boleh dipinjam', false)
+            ->assertSeeText('Hapus semua filter')
+            ->assertSeeText('R-TEST-101')
+            ->assertDontSeeText('R-TEST-102')
+            ->assertViewHas('secondaryFilterCount', 4);
+
+        $this->assertMatchesRegularExpression(
+            '~<details class="directory-more-filters"[^>]*\bopen\b~',
+            $active->getContent(),
+        );
+
+        $active->assertViewHas('activeFilters', function (array $chips): bool {
+            if (array_keys($chips) !== ['gedung', 'lantai', 'kapasitas', 'fasilitas', 'status']) {
+                return false;
+            }
+
+            $removeCapacity = $chips['kapasitas']['removeUrl'];
+
+            return $chips['kapasitas']['value'] === '≥ 20 orang'
+                && ! str_contains($removeCapacity, 'kapasitas=')
+                && str_contains($removeCapacity, 'gedung=Gedung')
+                && str_contains($removeCapacity, 'lantai=1')
+                && str_contains($removeCapacity, 'fasilitas=ac')
+                && str_contains($removeCapacity, 'status=boleh');
+        });
+
+        $theme = file_get_contents(public_path('assets/ulbi/rooms.css'));
+        $this->assertStringContainsString('.room-catalog .directory-more-filters {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-more-filters:not([open]) .directory-more-fields {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-active-filters {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-filter-chip {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-filter-reset {', $theme);
+
+        $script = file_get_contents(public_path('assets/ulbi/rooms.js'));
+        $this->assertStringContainsString("matchMedia('(max-width: 767.98px)')", $script);
+        $this->assertStringContainsString('panel.open =', $script);
+    }
+
+    public function test_catalog_empty_state_suggests_how_to_relax_active_filters(): void
+    {
+        $this->importRooms();
+
+        $response = $this->get('/ruangan?'.http_build_query([
+            'kapasitas' => '999',
+            'fasilitas' => 'tv',
+            'status' => 'tidak',
+        ]))->assertOk()
+            ->assertSeeText('Tidak ada ruangan yang cocok.')
+            ->assertSeeText('Coba longgarkan filter berikut:')
+            ->assertSeeText('Turunkan kapasitas minimal di bawah 999 orang')
+            ->assertSeeText('Hapus filter fasilitas TV')
+            ->assertSeeText('Tampilkan semua status peminjaman')
+            ->assertSee('class="directory-empty-suggestions list-unstyled"', false)
+            ->assertSee('directory-empty-reset', false)
+            ->assertSee('class="directory-active-filters"', false)
+            ->assertSee('class="directory-filter-chip"', false);
+
+        $response->assertViewHas('emptySuggestions', function (array $suggestions): bool {
+            if (count($suggestions) !== 3) {
+                return false;
+            }
+
+            $relaxCapacity = $suggestions[0]['url'];
+
+            return $suggestions[0]['label'] === 'Turunkan kapasitas minimal di bawah 999 orang'
+                && ! str_contains($relaxCapacity, 'kapasitas=')
+                && str_contains($relaxCapacity, 'fasilitas=tv')
+                && str_contains($relaxCapacity, 'status=tidak');
+        });
+
+        $theme = file_get_contents(public_path('assets/ulbi/rooms.css'));
+        $this->assertStringContainsString('.room-catalog .directory-empty-suggestions {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-empty-reset {', $theme);
+    }
+
     public function test_catalog_filters_location_capacity_facility_and_status(): void
     {
         $this->importRooms();
