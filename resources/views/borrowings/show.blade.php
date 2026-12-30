@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="container-xl availability-page requests-page">
-        <a href="{{ route('borrowings.index') }}" class="back-link">← Pengajuan saya</a>
+        @include('partials.page-back', ['fallback' => 'borrowings.index'])
         @if (session('submitted'))
             <p class="request-confirmation" role="status">Pengajuan berhasil dikirim. Simpan nomor {{ $borrowing->number() }} untuk memantau statusnya.</p>
         @endif

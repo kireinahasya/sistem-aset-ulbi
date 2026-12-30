@@ -9,6 +9,7 @@
 
 @section('content')
     <div class="container-xl room-directory equipment-directory">
+        @include('partials.page-back', ['fallback' => 'home'])
         <header class="directory-heading">
             <h1>Sarana tambahan</h1>
             <p>Cari perlengkapan kegiatan yang dikelola Sarpras, lalu tambahkan bersama ruangan atau pinjam secara terpisah.</p>

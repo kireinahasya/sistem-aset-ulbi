@@ -4,6 +4,7 @@
 
 @section('content')
     <div class="container-xl availability-page requests-page">
+        @include('partials.page-back', ['fallback' => 'home'])
         <header class="availability-heading availability-page-heading">
             <h1>Pengajuan saya</h1>
             <a class="btn btn-primary" href="{{ route('borrowings.create') }}">Ajukan peminjaman</a>

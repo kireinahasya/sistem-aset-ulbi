@@ -13,6 +13,7 @@
 @section('content')
     <div class="container-xl room-directory room-detail-page is-room-enter">
         @include('rooms.partials.background')
+        @include('partials.page-back', ['fallback' => 'rooms.index', 'sources' => ['home', 'rooms.index', 'availability']])
 
         <nav class="directory-breadcrumb" aria-label="Navigasi halaman">
             <a href="{{ route('rooms.index') }}">Katalog ruangan</a><span aria-hidden="true">/</span>
@@ -132,7 +133,6 @@
                         <p class="directory-muted mb-0">Ruangan ini tidak dapat dipilih untuk peminjaman.</p>
                     @endif
                 </section>
-                <a href="{{ route('rooms.index') }}" class="directory-reset"><span aria-hidden="true">←</span> Kembali ke katalog</a>
             </aside>
         </div>
     </div>
