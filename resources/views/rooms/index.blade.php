@@ -7,7 +7,7 @@
 @endpush
 
 @section('content')
-    <div class="container-xl room-directory">
+    <div class="container-xl room-directory room-catalog">
         <header class="directory-heading">
             <h1>Katalog ruangan</h1>
             <p>Temukan ruang kegiatan dan ruang perkuliahan berdasarkan lokasi, kapasitas, serta fasilitas bawaan. Status peminjaman berbeda dari ketersediaan jadwal.</p>
@@ -96,21 +96,31 @@
             <ul class="directory-grid list-unstyled">
                 @foreach ($rooms as $room)
                     <li>
-                        <article class="directory-card">
-                            @include('rooms.partials.photo', ['room' => $room])
+                        @php($hasPhoto = ! empty($room['photos']))
+                        <article @class([
+                            'directory-card',
+                            'is-restricted' => ! $room['canRequest'],
+                            'has-photo' => $hasPhoto,
+                        ])>
+                            @if ($hasPhoto)
+                                @include('rooms.partials.photo', ['room' => $room])
+                            @endif
                             <div class="directory-card-body">
                                 <div class="directory-card-top">
                                     <span class="directory-code">{{ $room['code'] }}</span>
                                     <span class="directory-status {{ $room['canRequest'] ? 'is-allowed' : 'is-restricted' }}">{{ $room['status'] }}</span>
                                 </div>
-                                <h3><a href="{{ route('rooms.show', $room['slug']) }}">{{ $room['name'] }}</a></h3>
-                                <p class="directory-location">{{ $room['building'] ?: 'Lokasi belum tercatat' }}@if ($room['floor']) · Lantai {{ $room['floor'] }}@endif</p>
+                                <h3>
+                                    <a class="directory-card-link" href="{{ route('rooms.show', $room['slug']) }}"
+                                        aria-label="Lihat detail {{ $room['name'] }} {{ $room['code'] }}">{{ $room['name'] }}</a>
+                                </h3>
+                                <p class="directory-location">{{ $room['type'] }} · {{ $room['building'] ?: 'Lokasi belum tercatat' }}@if ($room['floor']) · Lantai {{ $room['floor'] }}@endif</p>
                                 <dl class="directory-card-meta">
                                     <div><dt>Kapasitas</dt><dd>{{ $room['capacity'] > 0 ? number_format($room['capacity'], 0, ',', '.').' orang' : 'Belum tercatat' }}</dd></div>
                                     <div><dt>Pengelola</dt><dd>{{ $room['manager'] ?: 'Belum tercatat' }}</dd></div>
                                 </dl>
                                 @if ($room['highlights'])
-                                    <ul class="directory-tags list-unstyled">
+                                    <ul class="directory-tags list-unstyled" aria-label="Fasilitas utama">
                                         @foreach (array_slice($room['highlights'], 0, 3) as $facility)
                                             <li>{{ $facility }}</li>
                                         @endforeach
@@ -119,8 +129,10 @@
                                         @endif
                                     </ul>
                                 @endif
-                                <a href="{{ route('rooms.show', $room['slug']) }}" class="directory-detail-link"
-                                    aria-label="Lihat detail {{ $room['name'] }} {{ $room['code'] }}">Lihat detail <span aria-hidden="true">→</span></a>
+                                <span class="directory-card-action" aria-hidden="true">
+                                    <span>Lihat detail</span>
+                                    <span class="directory-card-action-icon">→</span>
+                                </span>
                             </div>
                         </article>
                     </li>

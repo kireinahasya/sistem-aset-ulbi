@@ -34,6 +34,41 @@ class RoomCatalogTest extends TestCase
         }
     }
 
+    public function test_catalog_cards_are_text_first_clickable_and_skip_empty_photo_frames(): void
+    {
+        $this->importRooms();
+        Room::where('slug', 'r-test-201')->update(['gedung' => 'Gedung Pendidikan / Vokasi']);
+
+        $this->get('/ruangan')->assertOk()
+            ->assertSee('class="container-xl room-directory room-catalog"', false)
+            ->assertSee('class="directory-card is-restricted"', false)
+            ->assertSee('class="directory-card-link"', false)
+            ->assertSee('aria-label="Lihat detail Ruangan Uji 101 R-TEST-101"', false)
+            ->assertSee('class="directory-card-action"', false)
+            ->assertSee('class="directory-card-action-icon"', false)
+            ->assertSee('Ruang kuliah · Gedung Uji · Lantai 1')
+            ->assertSeeText('Gudang · Gedung Pendidikan / Vokasi · Lantai 2')
+            ->assertDontSee('class="directory-photo"', false)
+            ->assertDontSeeText('Foto ruangan belum tersedia')
+            ->assertDontSeeText('Foto gedung · Foto ruang belum tersedia');
+
+        Storage::fake('public');
+        Storage::disk('public')->put('ruangan/foto-katalog.jpg', 'image fixture');
+        Room::where('slug', 'r-test-101')->update(['foto_ruangan' => 'ruangan/foto-katalog.jpg']);
+
+        $this->get('/ruangan')->assertOk()
+            ->assertSee('class="directory-card has-photo"', false)
+            ->assertSee('alt="Foto Ruangan Uji 101"', false)
+            ->assertSee('ruangan/foto-katalog.jpg', false)
+            ->assertDontSeeText('Foto gedung · Foto ruang belum tersedia');
+
+        $theme = file_get_contents(public_path('assets/ulbi/rooms.css'));
+        $this->assertStringContainsString('.room-catalog .directory-card {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-card-link::after {', $theme);
+        $this->assertStringContainsString('transform: translateY(-6px) scale(1.02);', $theme);
+        $this->assertStringContainsString('@media (prefers-reduced-motion: reduce)', $theme);
+    }
+
     public function test_catalog_filters_location_capacity_facility_and_status(): void
     {
         $this->importRooms();

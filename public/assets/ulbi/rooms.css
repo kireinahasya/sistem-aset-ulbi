@@ -142,3 +142,218 @@
     .directory-thumbnails { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .directory-detail-heading { flex-direction: column; align-items: flex-start; }
 }
+
+/* Katalog ruangan: kartu text-first selaras dengan kartu rekomendasi beranda */
+.room-catalog .directory-grid {
+    gap: 1rem;
+    padding: .35rem .15rem .5rem;
+}
+
+.room-catalog .directory-card {
+    position: relative;
+    border: 1px solid #dbe3ef;
+    border-radius: 1rem;
+    background: linear-gradient(180deg, #fff 0%, #fbfcff 100%);
+    box-shadow: 0 6px 18px rgba(16, 24, 40, .05);
+    transition: transform .24s cubic-bezier(.22, 1, .36, 1), box-shadow .24s ease, border-color .24s ease;
+}
+
+.room-catalog .directory-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    height: 4px;
+    background: linear-gradient(90deg, var(--ulbi-blue), #6c8bd8);
+    pointer-events: none;
+}
+
+.room-catalog .directory-card.is-restricted::before {
+    background: linear-gradient(90deg, #a6464e, #d99a9f);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .room-catalog .directory-card:hover {
+        z-index: 2;
+        border-color: #b8c7e0;
+        box-shadow: 0 22px 44px rgba(16, 24, 40, .15);
+        transform: translateY(-6px) scale(1.02);
+    }
+
+    .room-catalog .directory-card.is-restricted:hover {
+        border-color: rgba(166, 70, 78, .55);
+    }
+
+    .room-catalog .directory-card:hover .directory-card-action {
+        background: #162756;
+        box-shadow: 0 10px 22px rgba(31, 53, 115, .24);
+    }
+
+    .room-catalog .directory-card:hover .directory-card-action-icon {
+        transform: translateX(3px);
+        background: rgba(255, 255, 255, .26);
+    }
+}
+
+.room-catalog .directory-card:focus-within {
+    z-index: 2;
+    border-color: #b8c7e0;
+    box-shadow: 0 16px 34px rgba(16, 24, 40, .12);
+}
+
+.room-catalog .directory-card-body {
+    gap: .65rem;
+    padding: 1.1rem 1.05rem 1rem;
+}
+
+.room-catalog .directory-card-top {
+    align-items: center;
+    margin-bottom: 0;
+}
+
+.room-catalog .directory-code {
+    color: var(--secondary-text);
+    font-size: .74rem;
+    font-weight: 750;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.room-catalog .directory-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .55rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    line-height: 1.25;
+}
+
+.room-catalog .directory-status::before {
+    content: "";
+    flex: 0 0 .4rem;
+    width: .4rem;
+    height: .4rem;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: .8;
+}
+
+.room-catalog .directory-card h3 {
+    margin-bottom: 0;
+    font-size: 1.08rem;
+    font-weight: 750;
+    line-height: 1.3;
+}
+
+.room-catalog .directory-card h3 a {
+    color: var(--ulbi-blue);
+    text-decoration: none;
+}
+
+.room-catalog .directory-card h3 a:hover,
+.room-catalog .directory-card h3 a:focus-visible {
+    color: #142a61;
+    text-decoration: underline;
+}
+
+.room-catalog .directory-card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 1rem;
+    cursor: pointer;
+}
+
+.room-catalog .directory-location {
+    margin: -.2rem 0 0;
+    font-size: .82rem;
+    line-height: 1.45;
+}
+
+.room-catalog .directory-card-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .4rem .9rem;
+    margin: 0;
+    padding: .7rem .8rem;
+    border: 1px solid #e6ecf5;
+    border-radius: .8rem;
+    background: #f8fafd;
+}
+
+.room-catalog .directory-card-meta dt {
+    font-size: .69rem;
+    font-weight: 800;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+.room-catalog .directory-card-meta dd {
+    margin: .15rem 0 0;
+    color: #1d2c4a;
+    font-size: .86rem;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+.room-catalog .directory-tags {
+    gap: .35rem;
+    margin: 0;
+}
+
+.room-catalog .directory-tags li {
+    padding: .28rem .6rem;
+    border-radius: 999px;
+    background: #eef2f8;
+    color: #334155;
+    font-size: .74rem;
+    font-weight: 650;
+    line-height: 1.3;
+}
+
+.room-catalog .directory-card-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    width: 100%;
+    margin-top: auto;
+    padding: .68rem .8rem;
+    border-radius: .75rem;
+    background: var(--ulbi-blue);
+    color: #fff;
+    font-size: .88rem;
+    font-weight: 800;
+    box-shadow: 0 8px 18px rgba(31, 53, 115, .18);
+    transition: background-color .18s ease, box-shadow .18s ease;
+}
+
+.room-catalog .directory-card-action-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .16);
+    font-size: .95rem;
+    line-height: 1;
+    transition: transform .2s ease, background-color .2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .room-catalog .directory-card,
+    .room-catalog .directory-card-action,
+    .room-catalog .directory-card-action-icon {
+        transition: none;
+    }
+
+    .room-catalog .directory-card:hover {
+        transform: none;
+    }
+
+    .room-catalog .directory-card:hover .directory-card-action-icon {
+        transform: none;
+    }
+}
