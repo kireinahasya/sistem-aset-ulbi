@@ -8,6 +8,8 @@
 
 @section('content')
     <div class="container-xl room-directory room-detail-page">
+        @include('rooms.partials.background')
+
         <nav class="directory-breadcrumb" aria-label="Navigasi halaman">
             <a href="{{ route('rooms.index') }}">Katalog ruangan</a><span aria-hidden="true">/</span>
             <span aria-current="page">{{ $room['name'] }}</span>

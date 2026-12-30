@@ -1201,3 +1201,192 @@
         transition: none;
     }
 }
+
+/* Katalog & detail ruangan: latar dekoratif lembut, selaras dengan beranda versi tenang */
+html:has(.room-catalog),
+html:has(.room-detail-page) {
+    overflow-x: clip;
+}
+
+.room-catalog,
+.room-detail-page {
+    position: relative;
+    z-index: 0;
+}
+
+.room-catalog .room-bg-decor,
+.room-detail-page .room-bg-decor {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    z-index: -1;
+    width: 100vw;
+    transform: translateX(-50%);
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(52rem 34rem at 0% 0%, rgba(31, 53, 115, .085), transparent 64%),
+        radial-gradient(46rem 30rem at 100% 24%, rgba(232, 86, 44, .06), transparent 66%),
+        radial-gradient(48rem 32rem at 0% 70%, rgba(43, 74, 149, .06), transparent 66%),
+        radial-gradient(44rem 30rem at 100% 100%, rgba(232, 86, 44, .06), transparent 68%);
+}
+
+.room-catalog .room-bg-decor::before,
+.room-detail-page .room-bg-decor::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(31, 53, 115, .12) 1px, transparent 1.3px);
+    background-size: 22px 22px;
+    opacity: .5;
+    -webkit-mask-image: radial-gradient(ellipse 78% 58% at 50% 42%, #000 10%, rgba(0, 0, 0, .55) 55%, transparent 100%);
+    mask-image: radial-gradient(ellipse 78% 58% at 50% 42%, #000 10%, rgba(0, 0, 0, .55) 55%, transparent 100%);
+}
+
+.room-bg-decor .room-bg-paths {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.room-bg-decor .room-bg-item {
+    position: absolute;
+    display: block;
+}
+
+.room-bg-decor .room-bg-ring {
+    border: 2px solid rgba(31, 53, 115, .32);
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, rgba(31, 53, 115, .15), rgba(31, 53, 115, .06) 62%, rgba(31, 53, 115, .02) 100%);
+    box-shadow: 0 0 0 .4rem rgba(31, 53, 115, .06);
+}
+
+.room-bg-decor .room-bg-ring::before {
+    content: "";
+    position: absolute;
+    inset: 18%;
+    border: 2px solid rgba(31, 53, 115, .2);
+    border-radius: inherit;
+}
+
+.room-bg-decor .room-bg-ring::after {
+    content: "";
+    position: absolute;
+    top: 9%;
+    right: 8%;
+    width: .85rem;
+    height: .85rem;
+    border-radius: 50%;
+    background: rgba(232, 86, 44, .66);
+}
+
+.room-bg-decor .room-bg-ring--top {
+    top: -2.5rem;
+    right: -6rem;
+    width: 15rem;
+    height: 15rem;
+}
+
+.room-bg-decor .room-bg-ring--orange {
+    border-color: rgba(232, 86, 44, .4);
+    background: radial-gradient(circle at 32% 30%, rgba(232, 86, 44, .17), rgba(232, 86, 44, .06) 62%, rgba(232, 86, 44, .02) 100%);
+    box-shadow: 0 0 0 .4rem rgba(232, 86, 44, .07);
+}
+
+.room-bg-decor .room-bg-ring--orange::before {
+    border-color: rgba(232, 86, 44, .26);
+}
+
+.room-bg-decor .room-bg-ring--orange::after {
+    background: rgba(31, 53, 115, .66);
+}
+
+.room-bg-decor .room-bg-ring--bottom {
+    bottom: -5rem;
+    left: -5rem;
+    width: 12.5rem;
+    height: 12.5rem;
+}
+
+.room-bg-decor .room-bg-arc--top {
+    top: 2.25rem;
+    left: -5.25rem;
+    width: 11rem;
+    height: 11rem;
+    border: 2px solid transparent;
+    border-top-color: rgba(232, 86, 44, .34);
+    border-right-color: rgba(232, 86, 44, .34);
+    border-radius: 50%;
+    transform: rotate(-18deg);
+}
+
+.room-bg-decor .room-bg-diamond--bottom {
+    right: 6%;
+    bottom: 7.5rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    border: 2px solid rgba(31, 53, 115, .34);
+    border-radius: .2rem;
+    transform: rotate(45deg);
+}
+
+.room-bg-decor .room-bg-plus {
+    width: 1.05rem;
+    height: 1.05rem;
+    --room-bg-plus: rgba(31, 53, 115, .3);
+}
+
+.room-bg-decor .room-bg-plus::before,
+.room-bg-decor .room-bg-plus::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border-radius: 999px;
+    background: var(--room-bg-plus);
+    transform: translate(-50%, -50%);
+}
+
+.room-bg-decor .room-bg-plus::before {
+    width: 1.05rem;
+    height: 2px;
+}
+
+.room-bg-decor .room-bg-plus::after {
+    width: 2px;
+    height: 1.05rem;
+}
+
+.room-bg-decor .room-bg-plus--a {
+    top: 14rem;
+    left: 4%;
+}
+
+.room-bg-decor .room-bg-plus--b {
+    top: 46%;
+    right: 3.5%;
+    --room-bg-plus: rgba(232, 86, 44, .34);
+}
+
+@media (max-width: 767.98px) {
+    .room-bg-decor .room-bg-item,
+    .room-bg-decor .room-bg-paths {
+        display: none;
+    }
+
+    .room-catalog .room-bg-decor,
+    .room-detail-page .room-bg-decor {
+        background:
+            radial-gradient(28rem 22rem at 0% 0%, rgba(31, 53, 115, .07), transparent 68%),
+            radial-gradient(26rem 20rem at 100% 14%, rgba(232, 86, 44, .05), transparent 68%),
+            radial-gradient(26rem 20rem at 100% 100%, rgba(232, 86, 44, .05), transparent 70%);
+    }
+
+    .room-catalog .room-bg-decor::before,
+    .room-detail-page .room-bg-decor::before {
+        opacity: .34;
+    }
+}

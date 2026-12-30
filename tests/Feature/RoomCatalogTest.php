@@ -454,6 +454,31 @@ class RoomCatalogTest extends TestCase
         );
     }
 
+    public function test_catalog_and_detail_have_scoped_soft_background_without_affecting_other_catalogs(): void
+    {
+        $this->importRooms();
+
+        foreach (['/ruangan', '/ruangan/r-test-101'] as $path) {
+            $response = $this->get($path)->assertOk()
+                ->assertSee('class="room-bg-decor" aria-hidden="true"', false)
+                ->assertSee('class="room-bg-item room-bg-ring room-bg-ring--top"', false)
+                ->assertSee('class="room-bg-item room-bg-plus room-bg-plus--b"', false);
+
+            $this->assertSame(1, substr_count($response->getContent(), 'class="room-bg-decor"'));
+        }
+
+        $this->get('/sarana')->assertOk()
+            ->assertDontSee('class="room-bg-decor"', false);
+
+        $theme = file_get_contents(public_path('assets/ulbi/rooms.css'));
+        $this->assertStringContainsString('html:has(.room-catalog),', $theme);
+        $this->assertStringContainsString('.room-catalog .room-bg-decor,', $theme);
+        $this->assertStringContainsString('.room-detail-page .room-bg-decor {', $theme);
+        $this->assertStringContainsString('.room-bg-decor .room-bg-paths {', $theme);
+        $this->assertStringNotContainsString('home-decor', $theme);
+        $this->assertStringNotContainsString('room-bg-drift', $theme);
+    }
+
     public function test_an_unknown_room_returns_not_found(): void
     {
         $this->get('/ruangan/tidak-ada')->assertNotFound();

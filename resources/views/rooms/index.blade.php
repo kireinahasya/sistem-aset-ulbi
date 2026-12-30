@@ -12,6 +12,8 @@
 
 @section('content')
     <div class="container-xl room-directory room-catalog">
+        @include('rooms.partials.background')
+
         <header class="directory-heading directory-heading-row">
             <div>
                 <h1>Katalog ruangan</h1>
