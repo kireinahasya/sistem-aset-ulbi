@@ -102,9 +102,18 @@
                             'is-restricted' => ! $room['canRequest'],
                             'has-photo' => $hasPhoto,
                         ])>
-                            @if ($hasPhoto)
-                                @include('rooms.partials.photo', ['room' => $room])
-                            @endif
+                            <div class="directory-card-photo">
+                                @if ($hasPhoto)
+                                    <img src="{{ $room['photos'][0] }}" alt="Foto {{ $room['name'] }}"
+                                        width="800" height="450" loading="lazy" decoding="async">
+                                @else
+                                    {{-- Sementara: foto contoh untuk preview kartu selama menunggu foto ruangan asli --}}
+                                    <img src="{{ asset('assets/ulbi/auditorium-800.webp') }}"
+                                        srcset="{{ asset('assets/ulbi/auditorium-800.webp') }} 800w, {{ asset('assets/ulbi/auditorium-1600.webp') }} 1600w"
+                                        sizes="(min-width: 992px) 33vw, (min-width: 576px) 50vw, 100vw"
+                                        width="800" height="450" alt="" loading="lazy" decoding="async">
+                                @endif
+                            </div>
                             <div class="directory-card-body">
                                 <div class="directory-card-top">
                                     <span class="directory-code">{{ $room['code'] }}</span>
@@ -116,19 +125,19 @@
                                 </h3>
                                 <p class="directory-location">{{ $room['type'] }} · {{ $room['building'] ?: 'Lokasi belum tercatat' }}@if ($room['floor']) · Lantai {{ $room['floor'] }}@endif</p>
                                 <dl class="directory-card-meta">
-                                    <div><dt>Kapasitas</dt><dd>{{ $room['capacity'] > 0 ? number_format($room['capacity'], 0, ',', '.').' orang' : 'Belum tercatat' }}</dd></div>
-                                    <div><dt>Pengelola</dt><dd>{{ $room['manager'] ?: 'Belum tercatat' }}</dd></div>
+                                    <div>
+                                        <dt>Kapasitas</dt>
+                                        <dd>{{ $room['capacity'] > 0 ? number_format($room['capacity'], 0, ',', '.').' orang' : 'Belum tercatat' }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Fasilitas</dt>
+                                        <dd class="directory-card-facility">{{ $room['facilities'] ? implode(' · ', $room['facilities']) : 'Fasilitas belum tercatat' }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Pengelola</dt>
+                                        <dd>{{ $room['manager'] ?: 'Belum tercatat' }}</dd>
+                                    </div>
                                 </dl>
-                                @if ($room['highlights'])
-                                    <ul class="directory-tags list-unstyled" aria-label="Fasilitas utama">
-                                        @foreach (array_slice($room['highlights'], 0, 3) as $facility)
-                                            <li>{{ $facility }}</li>
-                                        @endforeach
-                                        @if (count($room['highlights']) > 3)
-                                            <li>+{{ count($room['highlights']) - 3 }}</li>
-                                        @endif
-                                    </ul>
-                                @endif
                                 <span class="directory-card-action" aria-hidden="true">
                                     <span>Lihat detail</span>
                                     <span class="directory-card-action-icon">→</span>
