@@ -108,8 +108,9 @@ class MahasiswaRegistrationTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Selamat datang, <strong>Alya</strong>', false)
-            ->assertDontSee('Selamat datang, <strong>Alya Putri Ramadhani</strong>', false)
+            ->assertSee('aria-label="Halo Alya! tangan melambai">Halo Alya! 👋</span>', false)
+            ->assertDontSee('Selamat datang')
+            ->assertDontSee('Halo Alya Putri Ramadhani')
             ->assertDontSee('Alya Putri Ramadhani')
             ->assertDontSee('nav-user', false)
             ->assertSee('Keluar');

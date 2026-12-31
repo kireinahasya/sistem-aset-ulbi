@@ -46,14 +46,33 @@
                     @if (request()->routeIs('borrowings.create')) aria-current="page" @endif>Peminjaman</a>
                 <span class="nav-divider" aria-hidden="true"></span>
                 @auth('mahasiswa')
-                    <a class="nav-link" href="{{ route('borrowings.index') }}"
-                        @if (request()->routeIs('borrowings.index') || request()->routeIs('borrowings.show')) aria-current="page" @endif>Pengajuan saya</a>
-                    <a class="nav-link" href="{{ route('profile.show') }}"
-                        @if (request()->routeIs('profile.*')) aria-current="page" @endif>Profil</a>
-                    <form class="nav-logout" method="post" action="{{ route('logout') }}">
-                        @csrf
-                        <button class="btn btn-primary nav-cta" type="submit">Keluar</button>
-                    </form>
+                    <div class="nav-account" data-account-menu>
+                        <button class="nav-account-toggle" type="button" aria-expanded="false"
+                            aria-controls="nav-account-menu" aria-label="Buka menu akun">
+                            <span class="nav-toggle-box" aria-hidden="true"><span></span><span></span><span></span></span>
+                        </button>
+                        <div class="nav-account-menu" id="nav-account-menu" hidden>
+                            <a class="nav-account-item" href="{{ route('profile.show') }}"
+                                @if (request()->routeIs('profile.*')) aria-current="page" @endif>Profil</a>
+                            <a class="nav-account-item" href="{{ route('borrowings.index') }}"
+                                @if (request()->routeIs('borrowings.index') || request()->routeIs('borrowings.show')) aria-current="page" @endif>Pengajuan saya</a>
+                            <span class="nav-account-divider" aria-hidden="true"></span>
+                            <form class="nav-account-logout" method="post" action="{{ route('logout') }}">
+                                @csrf
+                                <button class="nav-account-item nav-account-logout-button" type="submit">Keluar</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="nav-mobile-account">
+                        <a class="nav-link" href="{{ route('borrowings.index') }}"
+                            @if (request()->routeIs('borrowings.index') || request()->routeIs('borrowings.show')) aria-current="page" @endif>Pengajuan saya</a>
+                        <a class="nav-link" href="{{ route('profile.show') }}"
+                            @if (request()->routeIs('profile.*')) aria-current="page" @endif>Profil</a>
+                        <form class="nav-mobile-logout" method="post" action="{{ route('logout') }}">
+                            @csrf
+                            <button class="nav-link nav-mobile-logout-button" type="submit">Keluar</button>
+                        </form>
+                    </div>
                 @else
                     <a class="nav-link nav-link-strong" href="{{ route('login') }}"
                         @if (request()->routeIs('login')) aria-current="page" @endif>Masuk</a>

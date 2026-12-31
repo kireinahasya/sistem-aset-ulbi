@@ -26,12 +26,8 @@
         <section class="home-hero home-hero-bg home-hero-full" aria-labelledby="judul-halaman"
             style="background-image: url('{{ asset('assets/ulbi/gedung-ulbi.webp') }}');">
             <div class="home-hero-copy">
-                @auth('mahasiswa')
-                    <p class="home-welcome">
-                        Selamat datang, <strong>{{ auth('mahasiswa')->user()->namaPanggilan() }}</strong>
-                    </p>
-                @endauth
-                <span class="eyebrow" aria-label="Halo! tangan melambai">Halo! 👋</span>
+                @php($greetingName = auth('mahasiswa')->user()?->namaPanggilan())
+                <span class="eyebrow" aria-label="Halo{{ $greetingName ? ' '.$greetingName : '' }}! tangan melambai">Halo{{ $greetingName ? ' '.$greetingName : '' }}! 👋</span>
                 <h1 id="judul-halaman">{{ $useCatalog ? 'Cari ruangan dan sarana kampus' : 'Cek ketersediaan ruang dan sarana' }}</h1>
                 <p>
                     Temukan ruangan sesuai jumlah peserta dan fasilitas yang kamu butuhkan.
@@ -84,63 +80,17 @@
                     <path d="M-40 980 C 260 1120 460 820 760 930 S 1200 1080 1480 960"
                         stroke="rgba(232, 86, 44, .40)" stroke-width="1.8" stroke-linecap="round"
                         stroke-dasharray="10 14" vector-effect="non-scaling-stroke" />
-                    <path d="M-40 1410 C 260 1310 460 1500 760 1420 S 1220 1320 1480 1430"
-                        stroke="rgba(31, 53, 115, .26)" stroke-width="1.6" vector-effect="non-scaling-stroke" />
                 </svg>
 
                 <span class="home-decor-item home-decor-ring home-decor-ring--a"></span>
                 <span class="home-decor-item home-decor-ring home-decor-ring--orange home-decor-ring--b"></span>
-                <span class="home-decor-item home-decor-ring home-decor-ring--mid"></span>
                 <span class="home-decor-item home-decor-arc home-decor-arc--a"></span>
-                <span class="home-decor-item home-decor-arc home-decor-arc--b"></span>
-                <span class="home-decor-item home-decor-diamond"></span>
                 <span class="home-decor-item home-decor-blob home-decor-blob--blue"></span>
-                <span class="home-decor-item home-decor-blob home-decor-blob--orange"></span>
                 <span class="home-decor-item home-decor-dots home-decor-dots--blue"></span>
-                <span class="home-decor-item home-decor-dots home-decor-dots--orange"></span>
-                <span class="home-decor-item home-decor-pill home-decor-pill--blue"></span>
-                <span class="home-decor-item home-decor-pill home-decor-pill--orange"></span>
-
-                <span class="home-decor-item home-decor-plus home-decor-plus--a"></span>
                 <span class="home-decor-item home-decor-plus home-decor-plus--b"></span>
-                <span class="home-decor-item home-decor-plus home-decor-plus--c"></span>
-                <span class="home-decor-item home-decor-plus home-decor-plus--d"></span>
             </div>
 
             <div class="container-xl home-page-inner">
-                <nav class="home-quick" aria-label="Akses cepat">
-                    <a class="feature-card" href="{{ route('rooms.index') }}">
-                        <span class="feature-icon" aria-hidden="true">R</span>
-                        <span class="feature-copy">
-                            <strong>Katalog ruangan</strong>
-                            <small>Cari ruang berdasarkan gedung, kapasitas, fasilitas, dan pengelola.</small>
-                        </span>
-                    </a>
-                    <a class="feature-card" href="{{ route('equipment.index') }}">
-                        <span class="feature-icon" aria-hidden="true">S</span>
-                        <span class="feature-copy">
-                            <strong>Katalog sarana</strong>
-                            <small>Lihat stok mikrofon, kursi, dan perlengkapan kegiatan.</small>
-                        </span>
-                    </a>
-                    <a class="feature-card" href="{{ route('availability') }}">
-                        <span class="feature-icon" aria-hidden="true">J</span>
-                        <span class="feature-copy">
-                            <strong>Jadwal &amp; stok</strong>
-                            <small>Pantau jadwal ruangan dan ketersediaan sarana.</small>
-                        </span>
-                    </a>
-                    @auth('mahasiswa')
-                        <a class="feature-card" href="{{ route('borrowings.index') }}">
-                            <span class="feature-icon" aria-hidden="true">P</span>
-                            <span class="feature-copy">
-                                <strong>Pengajuan saya</strong>
-                                <small>Pantau status pengajuan ruangan dan sarana milikmu.</small>
-                            </span>
-                        </a>
-                    @endauth
-                </nav>
-
                 @if ($latestBorrowing)
                     <section class="home-latest-request" aria-labelledby="pengajuan-terakhir">
                         <header class="availability-heading home-section-heading">
