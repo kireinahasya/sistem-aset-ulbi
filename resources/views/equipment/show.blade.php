@@ -9,6 +9,7 @@
 
 @section('content')
     <div class="container-xl room-directory equipment-directory">
+        @include('partials.page-back', ['fallback' => 'equipment.index', 'sources' => ['home', 'equipment.index', 'availability']])
         <nav class="directory-breadcrumb" aria-label="Navigasi katalog">
             <a href="{{ route('equipment.index') }}">Sarana tambahan</a>
             <span aria-hidden="true">/</span>
@@ -78,7 +79,6 @@
                         <p class="directory-restriction mb-0">Sarana ini belum dapat dipilih karena stok siap pinjam tercatat habis.</p>
                     @endif
                 </section>
-                <a href="{{ route('equipment.index') }}" class="directory-reset"><span aria-hidden="true">←</span> Kembali ke katalog sarana</a>
             </aside>
         </div>
     </div>

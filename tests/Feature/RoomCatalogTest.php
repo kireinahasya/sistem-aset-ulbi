@@ -34,6 +34,292 @@ class RoomCatalogTest extends TestCase
         }
     }
 
+    public function test_catalog_cards_use_combined_design_with_compact_facts_and_example_photo(): void
+    {
+        $this->importRooms();
+        Room::where('slug', 'r-test-201')->update(['gedung' => 'Gedung Pendidikan / Vokasi']);
+
+        $this->get('/ruangan')->assertOk()
+            ->assertSee('class="container-xl room-directory room-catalog is-room-enter"', false)
+            ->assertSee('class="directory-card is-restricted"', false)
+            ->assertSee('class="directory-card-photo"', false)
+            ->assertSee('assets/ulbi/auditorium-800.webp', false)
+            ->assertSee('assets/ulbi/auditorium-1600.webp', false)
+            ->assertSee('class="directory-card-link"', false)
+            ->assertSee('aria-label="Lihat detail Ruangan Uji 101 R-TEST-101"', false)
+            ->assertSee('class="directory-card-facts"', false)
+            ->assertSee('class="directory-card-facilities"', false)
+            ->assertSee('class="directory-tags list-unstyled"', false)
+            ->assertSee('class="directory-card-action"', false)
+            ->assertSee('class="directory-card-action-icon"', false)
+            ->assertSee('Ruang kuliah · Gedung Uji · Lantai 1')
+            ->assertSeeText('Gudang · Gedung Pendidikan / Vokasi · Lantai 2')
+            ->assertSee('<li>AC</li>', false)
+            ->assertSee('<li>Infocus / proyektor</li>', false)
+            ->assertSee('<li>Papan tulis</li>', false)
+            ->assertSeeText('Fasilitas belum tercatat')
+            ->assertDontSeeText('Kursi kuliah · AC · Papan tulis · Infocus / proyektor')
+            ->assertDontSee('class="directory-card has-photo"', false)
+            ->assertDontSee('class="directory-photo"', false)
+            ->assertDontSeeText('Foto ruangan belum tersedia')
+            ->assertDontSeeText('Foto gedung · Foto ruang belum tersedia');
+
+        Storage::fake('public');
+        Storage::disk('public')->put('ruangan/foto-katalog.jpg', 'image fixture');
+        Room::where('slug', 'r-test-101')->update(['foto_ruangan' => 'ruangan/foto-katalog.jpg']);
+
+        $this->get('/ruangan')->assertOk()
+            ->assertSee('class="directory-card has-photo"', false)
+            ->assertSee('alt="Foto Ruangan Uji 101"', false)
+            ->assertSee('ruangan/foto-katalog.jpg', false)
+            ->assertDontSeeText('Foto gedung · Foto ruang belum tersedia');
+
+        $theme = file_get_contents(public_path('assets/ulbi/rooms.css'));
+        $this->assertStringContainsString('.room-catalog .directory-card {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-card-photo {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-card-link::after {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-card-facts {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-card-meta > div {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-tags li {', $theme);
+        $this->assertStringContainsString('grid-template-columns: repeat(2, minmax(0, 1fr));', $theme);
+        $this->assertStringContainsString('transform: translateY(-6px) scale(1.02);', $theme);
+        $this->assertStringContainsString('@media (prefers-reduced-motion: reduce)', $theme);
+    }
+
+    public function test_catalog_filters_collapse_on_mobile_and_show_active_filter_chips(): void
+    {
+        $this->importRooms();
+
+        $default = $this->get('/ruangan')->assertOk()
+            ->assertSee('data-room-more-filters', false)
+            ->assertSee('data-has-active="false"', false)
+            ->assertSee('class="directory-more-toggle"', false)
+            ->assertSee('class="directory-filter-reset"', false)
+            ->assertDontSee('class="directory-active-filters"', false)
+            ->assertViewHas('activeFilters', fn (array $filters): bool => $filters === [])
+            ->assertViewHas('secondaryFilterCount', 0);
+
+        $this->assertDoesNotMatchRegularExpression(
+            '~<details class="directory-more-filters"[^>]*\bopen\b~',
+            $default->getContent(),
+        );
+
+        $filters = [
+            'gedung' => 'Gedung Uji',
+            'lantai' => '1',
+            'kapasitas' => '20',
+            'fasilitas' => 'ac',
+            'status' => 'boleh',
+        ];
+        $active = $this->get('/ruangan?'.http_build_query($filters))->assertOk()
+            ->assertSee('data-has-active="true"', false)
+            ->assertSee('class="directory-active-filters"', false)
+            ->assertSee('class="directory-filter-chip"', false)
+            ->assertSee('directory-filter-chip-key">Gedung:</span> Gedung Uji', false)
+            ->assertSee('directory-filter-chip-key">Lantai:</span> Lantai 1', false)
+            ->assertSee('directory-filter-chip-key">Kapasitas:</span> ≥ 20 orang', false)
+            ->assertSee('directory-filter-chip-key">Fasilitas:</span> AC', false)
+            ->assertSee('directory-filter-chip-key">Status:</span> Boleh dipinjam', false)
+            ->assertSeeText('Hapus semua filter')
+            ->assertSeeText('R-TEST-101')
+            ->assertDontSeeText('R-TEST-102')
+            ->assertViewHas('secondaryFilterCount', 4);
+
+        $this->assertMatchesRegularExpression(
+            '~<details class="directory-more-filters"[^>]*\bopen\b~',
+            $active->getContent(),
+        );
+
+        $active->assertViewHas('activeFilters', function (array $chips): bool {
+            if (array_keys($chips) !== ['gedung', 'lantai', 'kapasitas', 'fasilitas', 'status']) {
+                return false;
+            }
+
+            $removeCapacity = $chips['kapasitas']['removeUrl'];
+
+            return $chips['kapasitas']['value'] === '≥ 20 orang'
+                && ! str_contains($removeCapacity, 'kapasitas=')
+                && str_contains($removeCapacity, 'gedung=Gedung')
+                && str_contains($removeCapacity, 'lantai=1')
+                && str_contains($removeCapacity, 'fasilitas=ac')
+                && str_contains($removeCapacity, 'status=boleh');
+        });
+
+        $theme = file_get_contents(public_path('assets/ulbi/rooms.css'));
+        $this->assertStringContainsString('.room-catalog .directory-more-filters {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-more-filters:not([open]) .directory-more-fields {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-active-filters {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-filter-chip {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-filter-reset {', $theme);
+
+        $script = file_get_contents(public_path('assets/ulbi/rooms.js'));
+        $this->assertStringContainsString("matchMedia('(max-width: 767.98px)')", $script);
+        $this->assertStringContainsString('panel.open =', $script);
+    }
+
+    public function test_catalog_empty_state_suggests_how_to_relax_active_filters(): void
+    {
+        $this->importRooms();
+
+        $response = $this->get('/ruangan?'.http_build_query([
+            'kapasitas' => '999',
+            'fasilitas' => 'tv',
+            'status' => 'tidak',
+        ]))->assertOk()
+            ->assertSeeText('Tidak ada ruangan yang cocok.')
+            ->assertSeeText('Coba longgarkan filter berikut:')
+            ->assertSeeText('Turunkan kapasitas minimal di bawah 999 orang')
+            ->assertSeeText('Hapus filter fasilitas TV')
+            ->assertSeeText('Tampilkan semua status peminjaman')
+            ->assertSee('class="directory-empty-suggestions list-unstyled"', false)
+            ->assertSee('directory-empty-reset', false)
+            ->assertSee('class="directory-active-filters"', false)
+            ->assertSee('class="directory-filter-chip"', false);
+
+        $response->assertViewHas('emptySuggestions', function (array $suggestions): bool {
+            if (count($suggestions) !== 3) {
+                return false;
+            }
+
+            $relaxCapacity = $suggestions[0]['url'];
+
+            return $suggestions[0]['label'] === 'Turunkan kapasitas minimal di bawah 999 orang'
+                && ! str_contains($relaxCapacity, 'kapasitas=')
+                && str_contains($relaxCapacity, 'fasilitas=tv')
+                && str_contains($relaxCapacity, 'status=tidak');
+        });
+
+        $theme = file_get_contents(public_path('assets/ulbi/rooms.css'));
+        $this->assertStringContainsString('.room-catalog .directory-empty-suggestions {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-empty-reset {', $theme);
+    }
+
+    public function test_catalog_pagination_is_numbered_and_keeps_active_filters(): void
+    {
+        for ($i = 1; $i <= 25; $i++) {
+            Room::create([
+                'kode_ruangan' => sprintf('R-PAGE-%02d', $i),
+                'slug' => sprintf('r-page-%02d', $i),
+                'nama_ruangan' => 'Ruangan Halaman '.$i,
+                'pengelola' => 'BAAK',
+                'gedung' => 'Gedung Uji',
+                'lantai' => '1',
+                'jenis_tempat' => 'ruang_kuliah',
+                'kapasitas_orang' => 20,
+                'status_operasional' => 'aktif',
+                'status_peminjaman' => 'boleh_dipinjam',
+            ]);
+        }
+
+        $page1 = $this->get('/ruangan?gedung=Gedung+Uji')->assertOk()
+            ->assertSeeText('25 ruangan ditemukan')
+            ->assertSeeText('Menampilkan 1–12 dari 25')
+            ->assertSee('class="directory-pagination"', false)
+            ->assertSee('class="directory-page-summary">Halaman 1 dari 3</span>', false)
+            ->assertSee('class="directory-page-number is-current" aria-current="page">1</span>', false)
+            ->assertSee('aria-label="Halaman 2"', false)
+            ->assertSee('class="directory-page-nav directory-page-prev directory-page-disabled" aria-disabled="true"', false);
+
+        $paginator = $page1->viewData('rooms');
+        $page1->assertSee('href="'.e($paginator->url(2)).'"', false)
+            ->assertSee('rel="next"', false);
+
+        $this->get('/ruangan?gedung=Gedung+Uji&page=2')->assertOk()
+            ->assertSeeText('Menampilkan 13–24 dari 25')
+            ->assertSee('aria-current="page">2</span>', false)
+            ->assertSee('rel="prev"', false)
+            ->assertSee('rel="next"', false);
+
+        $this->get('/ruangan?gedung=Gedung+Uji&page=3')->assertOk()
+            ->assertSeeText('Menampilkan 25–25 dari 25')
+            ->assertSee('aria-current="page">3</span>', false)
+            ->assertSee('class="directory-page-nav directory-page-next directory-page-disabled" aria-disabled="true"', false);
+
+        $theme = file_get_contents(public_path('assets/ulbi/rooms.css'));
+        $this->assertStringContainsString('.room-catalog .directory-pagination {', $theme);
+        $this->assertStringContainsString('.room-catalog .directory-page-number.is-current {', $theme);
+        $this->assertStringContainsString('"prev summary next"', $theme);
+        $this->assertStringContainsString('min-height: 44px;', $theme);
+    }
+
+    public function test_catalog_pagination_compacts_long_page_lists_with_an_ellipsis(): void
+    {
+        $now = now();
+        $rows = [];
+        for ($i = 1; $i <= 85; $i++) {
+            $rows[] = [
+                'kode_ruangan' => sprintf('R-LONG-%03d', $i),
+                'slug' => sprintf('r-long-%03d', $i),
+                'nama_ruangan' => 'Ruangan Panjang '.$i,
+                'pengelola' => 'BAAK',
+                'gedung' => 'Gedung Panjang',
+                'lantai' => '1',
+                'jenis_tempat' => 'ruang_kuliah',
+                'kapasitas_orang' => 20,
+                'status_operasional' => 'aktif',
+                'status_peminjaman' => 'boleh_dipinjam',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+        Room::query()->insert($rows);
+
+        $response = $this->get('/ruangan?page=4')->assertOk()
+            ->assertSeeText('Menampilkan 37–48 dari 85')
+            ->assertSee('aria-current="page">4</span>', false)
+            ->assertSee('aria-label="Halaman 1"', false)
+            ->assertSee('aria-label="Halaman 3"', false)
+            ->assertSee('aria-label="Halaman 5"', false)
+            ->assertSee('aria-label="Halaman 8"', false)
+            ->assertSee('class="directory-page-gap"', false);
+
+        $this->assertSame([1, null, 3, 4, 5, null, 8], $response->viewData('pageItems'));
+        $this->assertSame(2, substr_count($response->getContent(), 'class="directory-page-gap"'));
+    }
+
+    public function test_catalog_and_room_detail_link_to_schedule_and_stock_page(): void
+    {
+        $this->importRooms();
+
+        $this->get('/ruangan')->assertOk()
+            ->assertSee('class="directory-heading-link"', false)
+            ->assertSee('href="'.route('availability').'"', false)
+            ->assertSeeText('Jadwal & stok');
+
+        $detail = $this->get('/ruangan/r-test-101?tanggal=2026-12-30')->assertOk()
+            ->assertSee('class="directory-panel-link"', false)
+            ->assertSeeText('Jadwal & stok');
+
+        $detail->assertSee('href="'.e(route('availability', ['tanggal' => '2026-12-30'])).'"', false);
+    }
+
+    public function test_room_detail_uses_optimized_building_photo_with_srcset_and_dimensions(): void
+    {
+        $this->importRooms();
+        Room::where('slug', 'r-test-201')->update(['gedung' => 'Gedung Pendidikan / Vokasi']);
+
+        $education = $this->get('/ruangan/r-test-201')->assertOk()
+            ->assertSee('assets/ulbi/gedung-pendidikan-800.webp', false)
+            ->assertSee('assets/ulbi/gedung-pendidikan-800.webp 800w', false)
+            ->assertSee('assets/ulbi/gedung-pendidikan-1600.webp 1600w', false)
+            ->assertSee('sizes="(min-width: 992px) 720px, 100vw"', false)
+            ->assertSee('width="800" height="450"', false)
+            ->assertSee('alt="Foto gedung Gedung Pendidikan / Vokasi, bukan interior ruangan"', false)
+            ->assertSeeText('Foto gedung · Foto ruang belum tersedia');
+
+        $this->assertStringNotContainsString('gedung-pendidikan.png', $education->getContent());
+        $this->assertFileExists(public_path('assets/ulbi/gedung-pendidikan-800.webp'));
+        $this->assertFileExists(public_path('assets/ulbi/gedung-pendidikan-1600.webp'));
+
+        Room::where('slug', 'r-test-201')->update(['gedung' => 'Gedung Auditorium']);
+
+        $this->get('/ruangan/r-test-201')->assertOk()
+            ->assertSee('assets/ulbi/auditorium-800.webp 800w', false)
+            ->assertSee('assets/ulbi/auditorium-1600.webp 1600w', false)
+            ->assertSee('alt="Foto gedung Gedung Auditorium, bukan interior ruangan"', false)
+            ->assertSee('width="800" height="450"', false);
+    }
+
     public function test_catalog_filters_location_capacity_facility_and_status(): void
     {
         $this->importRooms();
@@ -89,11 +375,14 @@ class RoomCatalogTest extends TestCase
         $this->importRooms();
         Room::where('slug', 'r-test-101')->update(['gedung' => 'Gedung Pendidikan / Vokasi']);
 
-        $photo = asset('assets/ulbi/gedung-pendidikan-1600.webp');
+        $photo = asset('assets/ulbi/gedung-pendidikan-800.webp');
+        $largePhoto = asset('assets/ulbi/gedung-pendidikan-1600.webp');
 
         $this->get('/ruangan/r-test-101')->assertOk()
-            ->assertViewHas('room', fn (array $room): bool => $room['buildingPhoto'] === $photo)
+            ->assertViewHas('room', fn (array $room): bool => $room['buildingPhoto']['src'] === $photo
+                && $room['buildingPhoto']['srcset'] === $photo.' 800w, '.$largePhoto.' 1600w')
             ->assertSee('src="'.$photo.'"', false)
+            ->assertSee('srcset="'.$photo.' 800w, '.$largePhoto.' 1600w"', false)
             ->assertSee('Foto gedung Gedung Pendidikan / Vokasi, bukan interior ruangan');
     }
 
@@ -103,8 +392,35 @@ class RoomCatalogTest extends TestCase
 
         $this->get('/ruangan/r-test-201')->assertOk()
             ->assertSeeText('Tidak dapat dipinjam')
-            ->assertSeeText('CONTOH BLACKLIST: gudang')
+            ->assertSeeText('Alasan tidak dapat dipinjam')
+            ->assertViewHas('room', fn (array $room): bool => $room['restriction'] === 'Gudang')
+            ->assertDontSeeText('CONTOH BLACKLIST')
             ->assertDontSee('href="'.route('borrowings.create', ['ruangan' => 'r-test-201']).'#aset-peminjaman"', false);
+
+        $this->assertDatabaseHas('rooms', [
+            'slug' => 'r-test-201',
+            'alasan_blacklist' => 'CONTOH BLACKLIST: gudang',
+            'status_peminjaman' => 'diblacklist',
+        ]);
+    }
+
+    public function test_room_restriction_displays_the_reason_without_a_sample_prefix(): void
+    {
+        app(DatasetImporter::class)->importRooms(database_path('seeders/data/ruangan.csv'));
+
+        $this->get('/ruangan/r-ang-a4')->assertOk()
+            ->assertSeeText('Digunakan sebagai ruangan prodi')
+            ->assertSeeText('Kapasitas, fasilitas, dan status peminjaman perlu dikonfirmasi')
+            ->assertDontSeeText('CONTOH BLACKLIST');
+    }
+
+    public function test_room_restriction_preserves_an_admin_reason_without_the_sample_prefix(): void
+    {
+        $this->importRooms();
+        Room::where('slug', 'r-test-201')->update(['alasan_blacklist' => 'Dalam perawatan hingga pemberitahuan lebih lanjut.']);
+
+        $this->get('/ruangan/r-test-201')->assertOk()
+            ->assertSeeText('Dalam perawatan hingga pemberitahuan lebih lanjut.');
     }
 
     public function test_photo_path_on_public_disk_is_used_without_claiming_a_building_photo_is_a_room_photo(): void
@@ -179,6 +495,65 @@ class RoomCatalogTest extends TestCase
             '~<a class="nav-link" href="'.preg_quote(route('rooms.index'), '~').'"\s+aria-current="page"\s*>Katalog ruangan</a>~',
             $html,
         );
+    }
+
+    public function test_catalog_and_detail_have_scoped_soft_background_without_affecting_other_catalogs(): void
+    {
+        $this->importRooms();
+
+        foreach (['/ruangan', '/ruangan/r-test-101'] as $path) {
+            $response = $this->get($path)->assertOk()
+                ->assertSee('class="room-bg-decor" aria-hidden="true"', false)
+                ->assertSee('class="room-bg-item room-bg-ring room-bg-ring--top"', false)
+                ->assertSee('class="room-bg-item room-bg-plus room-bg-plus--b"', false);
+
+            $this->assertSame(1, substr_count($response->getContent(), 'class="room-bg-decor"'));
+        }
+
+        $this->get('/sarana')->assertOk()
+            ->assertDontSee('class="room-bg-decor"', false);
+
+        $theme = file_get_contents(public_path('assets/ulbi/rooms.css'));
+        $this->assertStringContainsString('html:has(.room-catalog),', $theme);
+        $this->assertStringContainsString('.room-catalog .room-bg-decor,', $theme);
+        $this->assertStringContainsString('.room-detail-page .room-bg-decor {', $theme);
+        $this->assertStringContainsString('.room-bg-decor .room-bg-paths {', $theme);
+        $this->assertStringNotContainsString('home-decor', $theme);
+        $this->assertStringNotContainsString('room-bg-drift', $theme);
+    }
+
+    public function test_catalog_and_detail_have_load_animation_hooks_and_search_loading_state(): void
+    {
+        $this->importRooms();
+
+        $catalog = $this->get('/ruangan')->assertOk()
+            ->assertSee('class="container-xl room-directory room-catalog is-room-enter"', false)
+            ->assertSee('assets/ulbi/rooms.js', false)
+            ->assertSee('class="btn btn-primary directory-filter-submit"', false);
+
+        $this->get('/ruangan/r-test-101')->assertOk()
+            ->assertSee('class="container-xl room-directory room-detail-page is-room-enter"', false)
+            ->assertSee('assets/ulbi/rooms.js', false);
+
+        $this->get('/sarana')->assertOk()
+            ->assertDontSee('is-room-enter', false)
+            ->assertDontSee('assets/ulbi/rooms.js', false);
+
+        $script = file_get_contents(public_path('assets/ulbi/rooms.js'));
+        $this->assertStringContainsString("'is-room-loading'", $script);
+        $this->assertStringContainsString("'is-room-enter'", $script);
+        $this->assertStringContainsString("addEventListener('submit'", $script);
+        $this->assertStringContainsString("addEventListener('pageshow'", $script);
+        $this->assertStringContainsString('.directory-filter-submit', $script);
+
+        $theme = file_get_contents(public_path('assets/ulbi/rooms.css'));
+        $this->assertStringContainsString('@keyframes room-enter', $theme);
+        $this->assertStringContainsString('@keyframes room-load-slide', $theme);
+        $this->assertStringContainsString('@keyframes room-spin', $theme);
+        $this->assertStringContainsString('.room-catalog.is-room-enter > :not(.room-bg-decor):not(script),', $theme);
+        $this->assertStringContainsString('.room-catalog.is-room-loading .directory-filters::after', $theme);
+        $this->assertStringContainsString('.room-catalog.is-room-loading .directory-grid,', $theme);
+        $this->assertStringContainsString('animation: room-enter .42s cubic-bezier(.22, 1, .36, 1) backwards;', $theme);
     }
 
     public function test_an_unknown_room_returns_not_found(): void

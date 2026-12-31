@@ -4,6 +4,7 @@
 
 @section('content')
     <div class="container-xl availability-page">
+        @include('partials.page-back', ['fallback' => 'home', 'sources' => ['home', 'rooms.index', 'rooms.show', 'equipment.index', 'equipment.show', 'availability', 'borrowings.index']])
         <header class="availability-heading availability-page-heading">
             <h1>Peminjaman ruangan dan sarana</h1>
             @auth('mahasiswa')

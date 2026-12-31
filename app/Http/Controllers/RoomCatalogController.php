@@ -9,6 +9,7 @@ use App\Services\RoomTimetable;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
@@ -68,15 +69,123 @@ final class RoomCatalogController extends Controller
             ->appends(array_filter($filters, fn ($value) => $value !== ''))
             ->through(fn (Room $room) => $catalog->describe($room));
 
+        $hasRooms = Room::query()->exists();
+        $facilityLabels = RoomCatalog::FACILITIES;
+        $filterValues = [
+            'q' => $filters['q'],
+            'gedung' => $filters['gedung'],
+            'lantai' => $filters['lantai'] !== '' ? 'Lantai '.$filters['lantai'] : '',
+            'pengelola' => $filters['pengelola'],
+            'kapasitas' => $filters['kapasitas'] !== '' ? '≥ '.$filters['kapasitas'].' orang' : '',
+            'fasilitas' => $facilityLabels[$filters['fasilitas']] ?? '',
+            'status' => match ($filters['status']) {
+                'boleh' => 'Boleh dipinjam',
+                'tidak' => 'Tidak dapat dipinjam',
+                default => '',
+            },
+        ];
+        $filterLabels = [
+            'q' => 'Kata kunci',
+            'gedung' => 'Gedung',
+            'lantai' => 'Lantai',
+            'pengelola' => 'Pengelola',
+            'kapasitas' => 'Kapasitas',
+            'fasilitas' => 'Fasilitas',
+            'status' => 'Status',
+        ];
+        $activeFilters = [];
+        foreach ($filterLabels as $key => $label) {
+            if ($filterValues[$key] === '') {
+                continue;
+            }
+            $activeFilters[$key] = [
+                'key' => $key,
+                'label' => $label,
+                'value' => $filterValues[$key],
+                'removeUrl' => route('rooms.index', array_filter(Arr::except($filters, $key), fn ($value) => $value !== '')),
+            ];
+        }
+        $secondaryFilterCount = count(array_diff(array_keys($activeFilters), ['q', 'gedung']));
+
+        $emptySuggestions = [];
+        if ($hasRooms && $rooms->isEmpty()) {
+            $suggestions = [
+                'kapasitas' => 'Turunkan kapasitas minimal di bawah '.$filters['kapasitas'].' orang',
+                'fasilitas' => 'Hapus filter fasilitas '.($facilityLabels[$filters['fasilitas']] ?? $filters['fasilitas']),
+                'status' => 'Tampilkan semua status peminjaman',
+                'q' => 'Hapus kata kunci “'.$filters['q'].'”',
+                'gedung' => 'Tampilkan semua gedung',
+                'lantai' => 'Tampilkan semua lantai',
+                'pengelola' => 'Tampilkan semua pengelola',
+            ];
+            foreach ($suggestions as $key => $label) {
+                if (! isset($activeFilters[$key])) {
+                    continue;
+                }
+                $emptySuggestions[] = ['label' => $label, 'url' => $activeFilters[$key]['removeUrl']];
+                if (count($emptySuggestions) === 4) {
+                    break;
+                }
+            }
+        }
+
         return view('rooms.index', [
             'rooms' => $rooms,
             'filters' => $filters,
             'buildings' => $buildings,
             'floors' => $floors,
             'managers' => $managers,
-            'facilityLabels' => RoomCatalog::FACILITIES,
-            'hasRooms' => Room::query()->exists(),
+            'facilityLabels' => $facilityLabels,
+            'hasRooms' => $hasRooms,
+            'activeFilters' => $activeFilters,
+            'secondaryFilterCount' => $secondaryFilterCount,
+            'emptySuggestions' => $emptySuggestions,
+            'pageItems' => $this->pageItems($rooms),
         ]);
+    }
+
+    /**
+     * Compact page window: 1 … 4 5 6 … 12.
+     *
+     * @return list<int|null>
+     */
+    private function pageItems(LengthAwarePaginator $paginator): array
+    {
+        $last = $paginator->lastPage();
+        if ($last <= 7) {
+            return range(1, $last);
+        }
+
+        $current = $paginator->currentPage();
+        $start = max(2, $current - 1);
+        $end = min($last - 1, $current + 1);
+
+        if ($current <= 3) {
+            $start = 2;
+            $end = 4;
+        } elseif ($current >= $last - 2) {
+            $start = $last - 3;
+            $end = $last - 1;
+        }
+
+        $pages = [1, $last];
+        for ($page = $start; $page <= $end; $page++) {
+            $pages[] = $page;
+        }
+        $pages = array_values(array_unique($pages));
+        sort($pages);
+
+        $items = [];
+        $previous = 0;
+        foreach ($pages as $page) {
+            if ($previous > 0 && $page - $previous > 1) {
+                $items[] = null;
+            }
+            $items[] = $page;
+            $previous = $page;
+        }
+
+        return $items;
     }
 
     public function show(Request $request, DemoRoomSchedule $schedule, RoomCatalog $catalog, RoomTimetable $timetable, string $room): View
