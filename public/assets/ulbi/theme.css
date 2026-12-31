@@ -1770,8 +1770,8 @@ a:focus-visible,
 }
 
 .home-decor-arc--a {
-    top: 45%;
-    left: -3.5rem;
+    top: 50%;
+    left: -3rem;
     width: 14rem;
     height: 14rem;
     border-top-color: rgba(232, 86, 44, .40);
@@ -1787,8 +1787,8 @@ a:focus-visible,
 }
 
 .home-decor-blob--blue {
-    top: 23%;
-    left: -10rem;
+    top: 40%;
+    right: -9rem;
     width: 27rem;
     height: 27rem;
     background: radial-gradient(circle at 35% 35%, rgba(31, 53, 115, .22), rgba(31, 53, 115, .075) 55%, transparent 72%);
@@ -1802,8 +1802,8 @@ a:focus-visible,
 }
 
 .home-decor-dots--blue {
-    top: 46%;
-    right: 2.5%;
+    top: 66%;
+    right: 3%;
     width: 6rem;
     height: 4rem;
     color: rgba(31, 53, 115, .46);
@@ -1838,8 +1838,8 @@ a:focus-visible,
 }
 
 .home-decor-plus--b {
-    top: 28%;
-    left: 3.5%;
+    top: 25%;
+    right: 4%;
     animation-duration: 26s;
     animation-delay: -7s;
 }
