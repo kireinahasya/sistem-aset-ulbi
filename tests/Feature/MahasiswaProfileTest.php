@@ -57,13 +57,14 @@ class MahasiswaProfileTest extends TestCase
             ->assertSee('autocomplete="new-password"', false);
     }
 
-    public function test_navbar_menampilkan_tautan_profil_saat_mahasiswa_masuk(): void
+    public function test_navbar_menampilkan_menu_akun_dengan_tautan_profil_saat_mahasiswa_masuk(): void
     {
         $mahasiswa = $this->buatMahasiswa();
 
         $this->actingAs($mahasiswa, 'mahasiswa')
             ->get('/')
             ->assertOk()
+            ->assertSee('class="nav-account" data-account-menu', false)
             ->assertSee('href="'.route('profile.show').'"', false)
             ->assertSee('Profil')
             ->assertSee('href="'.route('borrowings.index').'"', false)

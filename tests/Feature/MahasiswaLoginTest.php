@@ -54,7 +54,8 @@ class MahasiswaLoginTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Selamat datang, <strong>Alya</strong>', false)
+            ->assertSee('aria-label="Halo Alya! tangan melambai">Halo Alya! 👋</span>', false)
+            ->assertDontSee('Selamat datang')
             ->assertDontSee('Alya Putri Ramadhani')
             ->assertSee('Keluar');
     }
@@ -208,11 +209,13 @@ class MahasiswaLoginTest extends TestCase
             ->assertDontSee('Keluar');
     }
 
-    public function test_beranda_tamu_tidak_menampilkan_sapaan(): void
+    public function test_beranda_tamu_menampilkan_sapaan_umum_tanpa_nama(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertDontSee('Selamat datang,')
+            ->assertSee('Halo! 👋')
+            ->assertDontSee('Selamat datang')
+            ->assertDontSee('Halo Alya')
             ->assertSee('Masuk');
     }
 
