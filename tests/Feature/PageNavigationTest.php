@@ -28,7 +28,8 @@ class PageNavigationTest extends TestCase
         $rooms = route('rooms.index', ['gedung' => 'Gedung Uji', 'page' => 2]);
         $this->withHeader('Referer', $rooms)->get('/ruangan/r-test-101')->assertOk()
             ->assertSee('data-page-back href="'.e($rooms).'"', false)
-            ->assertSeeText('Kembali ke katalog ruangan');
+            ->assertSeeText('Kembali')
+            ->assertDontSeeText('Kembali ke katalog ruangan');
 
         $this->withHeader('Referer', 'https://example.org/sarana')->get('/sarana/l-test-001')->assertOk()
             ->assertSee('data-page-back href="'.route('equipment.index').'"', false)
