@@ -62,6 +62,10 @@ class EquipmentCatalogTest extends TestCase
         $this->importEquipment();
 
         $this->get('/sarana/l-test-002')->assertOk()
+            ->assertSee('room-detail-page is-room-enter', false)
+            ->assertSee('class="room-bg-decor"', false)
+            ->assertSee('assets/ulbi/rooms.js', false)
+            ->assertSee('class="directory-panel-link" href="'.route('availability').'"', false)
             ->assertSeeText('Isi setiap set')
             ->assertSeeText('1 tiang')
             ->assertSeeText('1 tatakan')
