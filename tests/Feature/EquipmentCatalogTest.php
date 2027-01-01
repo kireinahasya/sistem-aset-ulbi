@@ -36,6 +36,58 @@ class EquipmentCatalogTest extends TestCase
             ->assertSeeText('Lihat semua sarana');
     }
 
+    public function test_catalog_and_detail_share_room_catalog_design_without_losing_equipment_controls(): void
+    {
+        $this->importEquipment();
+
+        $this->get('/sarana')->assertOk()
+            ->assertSee('class="container-xl room-directory equipment-directory room-catalog is-room-enter"', false)
+            ->assertSee('class="room-bg-decor" aria-hidden="true"', false)
+            ->assertSee('assets/ulbi/rooms.js', false)
+            ->assertSee('assets/ulbi/equipment.js', false)
+            ->assertSee('class="directory-card-link"', false)
+            ->assertSee('class="directory-card-action"', false)
+            ->assertSeeText('Isi set')
+            ->assertSeeText('Total inventaris');
+
+        $this->get('/sarana/l-test-002')->assertOk()
+            ->assertSee('class="container-xl room-directory equipment-directory room-detail-page is-room-enter"', false)
+            ->assertSee('class="room-bg-decor" aria-hidden="true"', false)
+            ->assertSee('assets/ulbi/rooms.js', false)
+            ->assertSeeText('Isi setiap set')
+            ->assertSeeText('Pilih sarana');
+    }
+
+    public function test_active_filters_can_be_removed_individually_and_suggested_for_empty_results(): void
+    {
+        $this->importEquipment();
+
+        $this->get('/sarana?kategori=audio&status=habis&jumlah=5')->assertOk()
+            ->assertSeeText('3 filter aktif')
+            ->assertSeeText('2 aktif')
+            ->assertSee('href="'.e(route('equipment.index', ['kategori' => 'audio', 'jumlah' => '5'])).'"', false)
+            ->assertSeeText('Hapus batas stok minimal')
+            ->assertSeeText('Tampilkan semua status stok')
+            ->assertSeeText('Tidak ada sarana yang cocok.');
+
+        $this->get('/sarana?kategori=audio&jumlah=5')->assertOk()
+            ->assertSeeText('1 sarana ditemukan')
+            ->assertSeeText('Mikrofon Uji')
+            ->assertDontSeeText('Tiang Uji');
+    }
+
+    public function test_pagination_keeps_valid_filters_and_identifies_current_page(): void
+    {
+        app(DatasetImporter::class)->importEquipment(base_path('database/seeders/data/logistik.csv'));
+        Equipment::query()->update(['siap_pinjam' => 1]);
+
+        $this->get('/sarana?status=tersedia&jumlah=1&page=2')->assertOk()
+            ->assertSeeText('Halaman 2 dari 3')
+            ->assertSee('aria-current="page">2</span>', false)
+            ->assertSee(route('equipment.index', ['status' => 'tersedia', 'jumlah' => '1', 'page' => 3]))
+            ->assertSeeText('Menampilkan 13–24 dari 35');
+    }
+
     public function test_empty_catalog_explains_when_no_equipment_data_exists(): void
     {
         $this->get('/sarana')->assertOk()

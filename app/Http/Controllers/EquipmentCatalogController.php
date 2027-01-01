@@ -6,6 +6,7 @@ use App\Models\Equipment;
 use App\Services\EquipmentCatalog;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 final class EquipmentCatalogController extends Controller
 {
@@ -56,14 +57,62 @@ final class EquipmentCatalogController extends Controller
             $query->where('siap_pinjam', '>=', (int) $filters['jumlah']);
         }
 
-        $equipment = $query->orderBy('nama_logistik')->orderBy('kode_logistik')->paginate(12)->withQueryString()
+        $equipment = $query->orderBy('nama_logistik')->orderBy('kode_logistik')->paginate(12)->appends(array_filter($filters, fn (string $value): bool => $value !== ''))
             ->through(fn (Equipment $item): array => $catalog->describe($item));
+
+        $filterValues = [
+            'q' => $filters['q'],
+            'kategori' => $categories[$filters['kategori']] ?? '',
+            'status' => match ($filters['status']) {
+                'tersedia' => 'Ada stok',
+                'habis' => 'Stok habis',
+                default => '',
+            },
+            'jumlah' => $filters['jumlah'] !== '' ? '≥ '.$filters['jumlah'] : '',
+        ];
+        $filterLabels = [
+            'q' => 'Kata kunci',
+            'kategori' => 'Kategori',
+            'status' => 'Status stok',
+            'jumlah' => 'Stok minimal',
+        ];
+        $activeFilters = [];
+        foreach ($filterLabels as $key => $label) {
+            if ($filterValues[$key] === '') {
+                continue;
+            }
+            $activeFilters[$key] = [
+                'label' => $label,
+                'value' => $filterValues[$key],
+                'removeUrl' => route('equipment.index', array_filter(Arr::except($filters, $key), fn (string $value): bool => $value !== '')),
+            ];
+        }
+        $secondaryFilterCount = count(array_intersect_key($activeFilters, array_flip(['jumlah', 'status'])));
+        $hasEquipment = Equipment::query()->exists();
+
+        $emptySuggestions = [];
+        if ($hasEquipment && $equipment->isEmpty()) {
+            $suggestions = [
+                'jumlah' => 'Hapus batas stok minimal',
+                'status' => 'Tampilkan semua status stok',
+                'kategori' => 'Tampilkan semua kategori',
+                'q' => 'Hapus kata kunci “'.$filters['q'].'”',
+            ];
+            foreach ($suggestions as $key => $label) {
+                if (isset($activeFilters[$key])) {
+                    $emptySuggestions[] = ['label' => $label, 'url' => $activeFilters[$key]['removeUrl']];
+                }
+            }
+        }
 
         return view('equipment.index', [
             'equipment' => $equipment,
             'filters' => $filters,
             'categories' => $categories,
-            'hasEquipment' => Equipment::query()->exists(),
+            'hasEquipment' => $hasEquipment,
+            'activeFilters' => $activeFilters,
+            'secondaryFilterCount' => $secondaryFilterCount,
+            'emptySuggestions' => $emptySuggestions,
         ]);
     }
 

@@ -497,7 +497,7 @@ class RoomCatalogTest extends TestCase
         );
     }
 
-    public function test_catalog_and_detail_have_scoped_soft_background_without_affecting_other_catalogs(): void
+    public function test_catalog_and_detail_have_scoped_soft_background_without_affecting_non_catalog_pages(): void
     {
         $this->importRooms();
 
@@ -510,7 +510,7 @@ class RoomCatalogTest extends TestCase
             $this->assertSame(1, substr_count($response->getContent(), 'class="room-bg-decor"'));
         }
 
-        $this->get('/sarana')->assertOk()
+        $this->get('/masuk')->assertOk()
             ->assertDontSee('class="room-bg-decor"', false);
 
         $theme = file_get_contents(public_path('assets/ulbi/rooms.css'));
@@ -535,7 +535,7 @@ class RoomCatalogTest extends TestCase
             ->assertSee('class="container-xl room-directory room-detail-page is-room-enter"', false)
             ->assertSee('assets/ulbi/rooms.js', false);
 
-        $this->get('/sarana')->assertOk()
+        $this->get('/masuk')->assertOk()
             ->assertDontSee('is-room-enter', false)
             ->assertDontSee('assets/ulbi/rooms.js', false);
 

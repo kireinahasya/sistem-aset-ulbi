@@ -1,5 +1,5 @@
 @php($eager = $eager ?? false)
-<div class="directory-photo equipment-photo" data-equipment-photo>
+<div class="directory-photo equipment-photo{{ ($card ?? false) ? ' directory-card-photo' : '' }}" data-equipment-photo>
     <div class="directory-photo-placeholder equipment-photo-placeholder" @if ($item['photo']) hidden @endif>
         <span class="directory-placeholder-icon" aria-hidden="true">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">

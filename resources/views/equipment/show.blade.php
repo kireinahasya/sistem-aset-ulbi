@@ -8,10 +8,11 @@
 @endpush
 
 @section('content')
-    <div class="container-xl room-directory equipment-directory">
-        @include('partials.page-back', ['fallback' => 'equipment.index', 'sources' => ['home', 'equipment.index', 'availability']])
-        <nav class="directory-breadcrumb" aria-label="Navigasi katalog">
-            <a href="{{ route('equipment.index') }}">Sarana tambahan</a>
+    <div class="container-xl room-directory equipment-directory room-detail-page is-room-enter">
+        @include('rooms.partials.background')
+        @include('partials.page-back', ['fallback' => 'equipment.index', 'sources' => ['home', 'equipment.index', 'availability'], 'backSymbol' => '<'])
+        <nav class="directory-breadcrumb" aria-label="Navigasi halaman">
+            <a href="{{ route('equipment.index') }}">Katalog sarana</a>
             <span aria-hidden="true">/</span>
             <span aria-current="page">{{ $item['name'] }}</span>
         </nav>
@@ -36,8 +37,8 @@
                         <figcaption class="equipment-credit" data-equipment-credit>Dokumentasi sarana ULBI</figcaption>
                     @endif
                 </figure>
-                <section class="directory-panel">
-                    <h2>Rincian inventaris</h2>
+                <section class="directory-panel" aria-labelledby="equipment-inventory-heading">
+                    <h2 id="equipment-inventory-heading">Rincian inventaris</h2>
                     <dl class="equipment-conditions">
                         <div><dt>Total inventaris</dt><dd>{{ number_format($item['stock'], 0, ',', '.') }} <small>{{ $item['unit'] }}</small></dd></div>
                         <div><dt>Layak pakai</dt><dd>{{ number_format($item['usable'], 0, ',', '.') }} <small>{{ $item['unit'] }}</small></dd></div>
@@ -58,8 +59,8 @@
                 </section>
             </div>
             <aside class="directory-detail-side">
-                <section class="directory-panel directory-booking-panel">
-                    <h2>Informasi peminjaman</h2>
+                <section class="directory-panel directory-booking-panel" aria-labelledby="equipment-info-heading">
+                    <h2 id="equipment-info-heading">Informasi peminjaman</h2>
                     <dl class="directory-detail-meta">
                         <div><dt>Siap pinjam (tercatat)</dt><dd>{{ number_format($item['available'], 0, ',', '.') }} {{ $item['unit'] }}</dd></div>
                         <div><dt>Pengelola</dt><dd>{{ $item['manager'] ?: 'Belum tercatat' }}</dd></div>
@@ -85,5 +86,6 @@
 @endsection
 
 @push('scripts')
+    <script src="{{ asset('assets/ulbi/rooms.js') }}" defer></script>
     <script src="{{ asset('assets/ulbi/equipment.js') }}" defer></script>
 @endpush
