@@ -1,4 +1,3 @@
-{{-- Latar dekoratif ringan khusus katalog & detail ruangan; tidak dipakai halaman lain. --}}
 <div class="room-bg-decor" aria-hidden="true">
     <svg class="room-bg-paths" viewBox="0 0 1440 1400" preserveAspectRatio="none" fill="none" focusable="false">
         <path d="M-40 250 C 220 150 430 370 720 300 S 1190 170 1480 270"

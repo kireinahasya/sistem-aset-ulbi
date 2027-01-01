@@ -8,11 +8,21 @@
 @endpush
 
 @section('content')
-    <div class="container-xl room-directory equipment-directory">
-        @include('partials.page-back', ['fallback' => 'home'])
-        <header class="directory-heading">
-            <h1>Sarana tambahan</h1>
-            <p>Cari perlengkapan kegiatan yang dikelola Sarpras, lalu tambahkan bersama ruangan atau pinjam secara terpisah.</p>
+    <div class="container-xl room-directory equipment-directory room-catalog is-room-enter">
+        @include('rooms.partials.background')
+        @include('partials.page-back', ['fallback' => 'home', 'backSymbol' => '<'])
+
+        <header class="directory-heading directory-heading-row">
+            <div>
+                <h1>Katalog sarana</h1>
+                <p>Cari perlengkapan kegiatan yang dikelola Sarpras, lalu tambahkan bersama ruangan atau pinjam secara terpisah.</p>
+            </div>
+            <a class="directory-heading-link" href="{{ route('availability') }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                </svg>
+                <span>Jadwal &amp; stok</span>
+            </a>
         </header>
 
         <form class="directory-filters" method="get" action="{{ route('equipment.index') }}" role="search" aria-label="Filter katalog sarana">
@@ -41,9 +51,30 @@
                 <label for="equipment-quantity">Stok siap pinjam minimal</label>
                 <input class="form-control" id="equipment-quantity" name="jumlah" type="number" min="1" max="100000" value="{{ $filters['jumlah'] }}" placeholder="Contoh: 10">
             </div>
-            <div class="directory-filter-actions equipment-filter-actions">
-                <button class="btn btn-primary" type="submit">Cari sarana</button>
-                <a class="directory-reset" href="{{ route('equipment.index') }}">Reset</a>
+            @php($activeEquipmentFilters = array_filter($filters, fn ($value) => $value !== ''))
+            <div class="directory-filter-actions">
+                <p class="directory-filter-note">
+                    @if ($activeEquipmentFilters)
+                        <span class="directory-filter-note-dot" aria-hidden="true"></span>
+                        {{ count($activeEquipmentFilters) }} filter aktif
+                    @else
+                        Pilih filter lalu tekan Cari sarana.
+                    @endif
+                </p>
+                <div class="directory-filter-buttons">
+                    <button class="btn btn-primary directory-filter-submit" type="submit">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+                        </svg>
+                        <span>Cari sarana</span>
+                    </button>
+                    <a class="directory-filter-reset" href="{{ route('equipment.index') }}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+                        </svg>
+                        <span>Reset</span>
+                    </a>
+                </div>
             </div>
         </form>
 
@@ -59,6 +90,11 @@
 
         @if ($equipment->isEmpty())
             <section class="directory-empty">
+                <span class="directory-empty-icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8.5 11h5"/>
+                    </svg>
+                </span>
                 <h3>{{ $hasEquipment ? 'Tidak ada sarana yang cocok.' : 'Data sarana belum tersedia.' }}</h3>
                 <p>{{ $hasEquipment ? 'Ubah kata pencarian atau pilihan filter untuk melihat sarana lain.' : 'Hubungi pengelola untuk informasi sarana terbaru.' }}</p>
                 @if ($hasEquipment)
@@ -69,23 +105,31 @@
             <ul class="directory-grid list-unstyled">
                 @foreach ($equipment as $item)
                     <li>
-                        <article class="directory-card">
+                        <article @class(['directory-card', 'is-restricted' => $item['available'] <= 0])>
                             @include('equipment.partials.photo', ['item' => $item])
                             <div class="directory-card-body">
                                 <div class="directory-card-top">
                                     <span class="directory-code">{{ $item['code'] }}</span>
                                     <span class="directory-status {{ $item['available'] > 0 ? 'is-allowed' : 'is-restricted' }}">{{ $item['available'] > 0 ? 'Ada stok' : 'Stok habis' }}</span>
                                 </div>
-                                <h3><a href="{{ route('equipment.show', $item['slug']) }}">{{ $item['name'] }}</a></h3>
+                                <h3>
+                                    <a class="directory-card-link" href="{{ route('equipment.show', $item['slug']) }}"
+                                        aria-label="Lihat detail {{ $item['name'] }} {{ $item['code'] }}">{{ $item['name'] }}</a>
+                                </h3>
                                 <p class="directory-location">{{ $item['category'] }} · {{ $item['manager'] ?: 'Pengelola belum tercatat' }}</p>
-                                <dl class="directory-card-meta equipment-card-stock">
-                                    <div><dt>Siap pinjam</dt><dd>{{ number_format($item['available'], 0, ',', '.') }} {{ $item['unit'] }}</dd></div>
-                                    <div><dt>Total inventaris</dt><dd>{{ number_format($item['stock'], 0, ',', '.') }} {{ $item['unit'] }}</dd></div>
-                                </dl>
-                                @if ($item['contents'])
-                                    <p class="equipment-set-note">Per set: {{ implode(' · ', $item['contents']) }}</p>
-                                @endif
-                                <a href="{{ route('equipment.show', $item['slug']) }}" class="directory-detail-link" aria-label="Lihat detail {{ $item['name'] }}">Lihat detail <span aria-hidden="true">→</span></a>
+                                <div class="directory-card-facts">
+                                    <dl class="directory-card-meta equipment-card-stock">
+                                        <div><dt>Siap pinjam</dt><dd>{{ number_format($item['available'], 0, ',', '.') }} {{ $item['unit'] }}</dd></div>
+                                        <div><dt>Total inventaris</dt><dd>{{ number_format($item['stock'], 0, ',', '.') }} {{ $item['unit'] }}</dd></div>
+                                    </dl>
+                                    @if ($item['contents'])
+                                        <p class="equipment-set-note">Per set: {{ implode(' · ', $item['contents']) }}</p>
+                                    @endif
+                                </div>
+                                <span class="directory-card-action" aria-hidden="true">
+                                    <span>Lihat detail</span>
+                                    <span class="directory-card-action-icon">→</span>
+                                </span>
                             </div>
                         </article>
                     </li>
@@ -111,5 +155,6 @@
 @endsection
 
 @push('scripts')
+    <script src="{{ asset('assets/ulbi/rooms.js') }}" defer></script>
     <script src="{{ asset('assets/ulbi/equipment.js') }}" defer></script>
 @endpush
