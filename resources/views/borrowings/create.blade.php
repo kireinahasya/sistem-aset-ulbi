@@ -2,16 +2,24 @@
 
 @section('title', 'Peminjaman ruangan dan sarana | Sistem Aset ULBI')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/ulbi/rooms.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/ulbi/borrowing.css') }}">
+@endpush
+
 @section('content')
-    <div class="container-xl availability-page">
+    <div class="container-xl room-directory room-detail-page booking-page is-room-enter">
+        @include('rooms.partials.background')
         @include('partials.page-back', ['fallback' => 'home', 'sources' => ['home', 'rooms.index', 'rooms.show', 'equipment.index', 'equipment.show', 'availability', 'borrowings.index']])
-        <header class="availability-heading availability-page-heading">
-            <h1>Peminjaman ruangan dan sarana</h1>
+        <header class="directory-heading directory-heading-row">
+            <div>
+                <h1>Peminjaman ruangan dan sarana</h1>
+                <p>Gabungkan ruangan pilihan dan sarana tambahan dalam satu pengajuan dengan jadwal penggunaan yang sama.</p>
+            </div>
             @auth('mahasiswa')
-                <a class="back-link" href="{{ route('borrowings.index') }}">Pengajuan saya</a>
+                <a class="directory-heading-link" href="{{ route('borrowings.index') }}">Pengajuan saya</a>
             @endauth
         </header>
-        <p class="catalog-intro">Gabungkan ruangan pilihan dan sarana tambahan dalam satu pengajuan dengan jadwal penggunaan yang sama.</p>
 
         @if ($resumed)
             <p class="auth-status" role="status">Isianmu sudah dipulihkan. Periksa data dan lampirkan surat yang diperlukan sebelum mengirim.</p>
@@ -63,7 +71,7 @@
                     <fieldset class="booking-section">
                         <legend>Sarana tambahan</legend>
                         <p class="asset-detail mb-2">Tambahkan perlengkapan untuk kegiatan Anda. Semua sarana akan digabungkan dalam pengajuan ini. Jumlah berdasarkan stok tercatat, bukan jaminan tersedia pada tanggal penggunaan.</p>
-                        <div class="equipment-quantities">
+                        <div class="equipment-quantities" role="region" aria-label="Daftar sarana dan jumlah yang dipinjam" tabindex="0">
                             @forelse ($equipment as $item)
                                 <div class="equipment-quantity">
                                     <div>
@@ -75,7 +83,7 @@
                                     </div>
                                     <div>
                                         <input class="form-control" id="sarana-{{ $item['slug'] }}" name="sarana[{{ $item['slug'] }}]"
-                                            type="number" min="0" max="{{ $item['available'] }}" step="1"
+                                            type="number" inputmode="numeric" min="0" max="{{ $item['available'] }}" step="1"
                                             data-equipment data-label="{{ $item['name'] }}" data-unit="{{ $item['unit'] }}"
                                             aria-describedby="error-sarana-{{ $item['slug'] }}"
                                             value="{{ $quantities[$item['slug']] ?? (($initial['sarana'] ?? '') === $item['slug'] && $item['available'] > 0 ? min($item['available'], max(1, (int) ($initial['jumlah_sarana'] ?? 1))) : 0) }}"
@@ -211,7 +219,11 @@
                     <li>Tambahkan sarana sesuai jumlah yang diperlukan.</li>
                     <li>Pengajuan diperiksa oleh BAAK, Sarpras, atau keduanya sesuai aset yang dipilih.</li>
                 </ul>
-                <a class="back-link" href="{{ route('equipment.index') }}">Lihat katalog sarana</a>
+                <div class="booking-links">
+                    <a href="{{ route('availability') }}">Jadwal &amp; stok <span aria-hidden="true">→</span></a>
+                    <a href="{{ route('rooms.index') }}">Lihat katalog ruangan <span aria-hidden="true">→</span></a>
+                    <a href="{{ route('equipment.index') }}">Lihat katalog sarana <span aria-hidden="true">→</span></a>
+                </div>
             </aside>
         </div>
     </div>

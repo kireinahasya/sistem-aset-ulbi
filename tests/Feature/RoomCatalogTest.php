@@ -497,7 +497,7 @@ class RoomCatalogTest extends TestCase
         );
     }
 
-    public function test_catalog_and_detail_have_scoped_soft_background_without_affecting_other_catalogs(): void
+    public function test_catalogs_and_room_detail_share_soft_background(): void
     {
         $this->importRooms();
 
@@ -511,7 +511,7 @@ class RoomCatalogTest extends TestCase
         }
 
         $this->get('/sarana')->assertOk()
-            ->assertDontSee('class="room-bg-decor"', false);
+            ->assertSee('class="room-bg-decor"', false);
 
         $theme = file_get_contents(public_path('assets/ulbi/rooms.css'));
         $this->assertStringContainsString('html:has(.room-catalog),', $theme);
@@ -536,8 +536,8 @@ class RoomCatalogTest extends TestCase
             ->assertSee('assets/ulbi/rooms.js', false);
 
         $this->get('/sarana')->assertOk()
-            ->assertDontSee('is-room-enter', false)
-            ->assertDontSee('assets/ulbi/rooms.js', false);
+            ->assertSee('is-room-enter', false)
+            ->assertSee('assets/ulbi/rooms.js', false);
 
         $script = file_get_contents(public_path('assets/ulbi/rooms.js'));
         $this->assertStringContainsString("'is-room-loading'", $script);
