@@ -1,0 +1,92 @@
+.booking-page .booking-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.booking-page .booking-form,
+.booking-page .booking-help {
+    background: linear-gradient(#fff, #fbfcff);
+    border: 1px solid var(--directory-line);
+    border-radius: 1rem;
+    box-shadow: 0 10px 28px rgba(16, 24, 40, .06);
+}
+
+.booking-page .booking-help {
+    padding: 1.25rem;
+    border-top: 4px solid var(--ulbi-blue);
+}
+
+.booking-help li::marker { color: var(--ulbi-blue); }
+.booking-links { display: grid; }
+.booking-links a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    min-height: 46px;
+    border-top: 1px solid var(--directory-line);
+    color: var(--ulbi-blue);
+    font-weight: 700;
+    text-decoration: none;
+}
+.booking-links a:hover { text-decoration: underline; }
+
+.booking-page .booking-form { counter-reset: section; }
+.booking-page .booking-section { scroll-margin-top: 6rem; }
+.booking-page legend {
+    display: flex;
+    gap: .65rem;
+    align-items: center;
+    font-size: 1.1rem;
+}
+.booking-page legend::before {
+    counter-increment: section;
+    content: counter(section) / "";
+    display: grid;
+    place-items: center;
+    flex: 0 0 2rem;
+    height: 2rem;
+    background: #eaf0fc;
+    color: var(--ulbi-blue);
+    border-radius: .65rem;
+    font-size: .9rem;
+}
+
+.booking-page .booking-fields > div,
+.booking-page .equipment-quantity > div { min-width: 0; }
+.booking-page :is(.form-control, .form-select) {
+    font-size: 1rem;
+    border-radius: .65rem;
+    max-width: 100%;
+}
+.booking-page :is(.form-control, .form-select):not([aria-invalid="true"]):not(:focus) {
+    border-color: #98a8bf;
+}
+.booking-page .equipment-quantities {
+    max-height: min(48vh, 25rem);
+    overflow-y: auto;
+    border: 1px solid var(--directory-line);
+    border-radius: .85rem;
+    background: white;
+}
+.booking-page .equipment-quantity {
+    grid-template-columns: minmax(0, 1fr) clamp(4.5rem, 18vw, 6rem);
+    padding: .85rem;
+    gap: .75rem;
+}
+.booking-page .equipment-quantity:focus-within { background: #f1f5ff; }
+.booking-page .equipment-quantity .asset-detail { margin: .2rem 0 0; }
+.booking-page .equipment-quantity input { text-align: center; }
+.booking-page .booking-button { min-height: 46px; border-radius: .7rem; }
+
+@media (min-width: 992px) {
+    .booking-page .booking-layout { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
+    .booking-page .booking-help { position: sticky; top: 6rem; }
+}
+
+@media (max-width: 575.98px) {
+    .booking-page .booking-button { width: 100%; }
+    .booking-page .equipment-quantity { padding: .7rem; gap: .5rem; }
+    .booking-page .booking-form { padding: 1rem; }
+}
