@@ -115,8 +115,8 @@ final class RoomCatalog
             'restriction' => $this->restrictionReason($room->alasan_blacklist),
             'unverified' => $room->status_data_fasilitas === 'CONTOH_BELUM_DIVERIFIKASI',
             'photos' => $photos,
-            'buildingPhoto' => $this->buildingPhoto($room->gedung),
             'scheduleKnown' => false,
+            'legacy' => false,
         ];
     }
 
@@ -150,33 +150,8 @@ final class RoomCatalog
             'restriction' => null,
             'unverified' => true,
             'photos' => [],
-            'buildingPhoto' => null,
             'scheduleKnown' => true,
-        ];
-    }
-
-    /**
-     * Building photos use 800w/1600w WebP variants instead of the multi-megabyte PNG originals.
-     *
-     * @return array{src: string, srcset: string, width: int, height: int}|null
-     */
-    private function buildingPhoto(?string $building): ?array
-    {
-        $files = match ($building) {
-            'Gedung Pendidikan / Vokasi' => ['gedung-pendidikan-800.webp', 'gedung-pendidikan-1600.webp'],
-            'Gedung Auditorium' => ['auditorium-800.webp', 'auditorium-1600.webp'],
-            default => null,
-        };
-
-        if ($files === null) {
-            return null;
-        }
-
-        return [
-            'src' => asset('assets/ulbi/'.$files[0]),
-            'srcset' => asset('assets/ulbi/'.$files[0]).' 800w, '.asset('assets/ulbi/'.$files[1]).' 1600w',
-            'width' => 800,
-            'height' => 450,
+            'legacy' => true,
         ];
     }
 

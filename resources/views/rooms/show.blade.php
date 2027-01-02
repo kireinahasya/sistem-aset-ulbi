@@ -11,14 +11,14 @@
 @endpush
 
 @section('content')
-    <div class="container-xl room-directory room-detail-page is-room-enter">
+    <div class="container-xl room-directory room-detail-page room-detail is-room-enter">
         @include('rooms.partials.background')
-        @include('partials.page-back', ['fallback' => 'rooms.index', 'sources' => ['home', 'rooms.index', 'availability']])
-
-        <nav class="directory-breadcrumb" aria-label="Navigasi halaman">
-            <a href="{{ route('rooms.index') }}">Katalog ruangan</a><span aria-hidden="true">/</span>
-            <span aria-current="page">{{ $room['name'] }}</span>
-        </nav>
+        @include('partials.page-back', [
+            'fallback' => 'rooms.index',
+            'sources' => ['home', 'rooms.index', 'availability'],
+            'backLabel' => 'Kembali',
+            'backSymbol' => '<',
+        ])
 
         <header class="directory-detail-heading">
             <div>
@@ -28,23 +28,37 @@
                     <p>{{ $room['building'] }}@if ($room['floor']) · Lantai {{ $room['floor'] }}@endif</p>
                 @endif
             </div>
-            <span class="directory-status {{ $room['canRequest'] ? 'is-allowed' : 'is-restricted' }}">{{ $room['status'] }}</span>
+            <span class="directory-status {{ $room['legacy'] ? 'is-neutral' : ($room['canRequest'] ? 'is-allowed' : 'is-restricted') }}">{{ $room['status'] }}</span>
         </header>
+
+        @php
+            $borrowParameters = ['ruangan' => $room['slug']] + $bookingFields;
+            if (isset($date)) {
+                $borrowParameters += ['tanggal' => $date];
+            }
+            $borrowUrl = route('borrowings.create', $borrowParameters).'#aset-peminjaman';
+            $selectedDate = isset($date)
+                ? \Carbon\CarbonImmutable::createFromFormat('!Y-m-d', $date, 'Asia/Jakarta')->locale('id')
+                : null;
+        @endphp
 
         <div class="directory-detail-layout">
             <div class="directory-detail-main">
-                <section class="directory-gallery" aria-label="Foto ruangan">
+                <section class="directory-gallery {{ $room['photos'] ? 'has-room-photo' : 'is-temporary-photo' }}" data-room-gallery aria-label="Foto ruangan">
                     @include('rooms.partials.photo', ['room' => $room, 'eager' => true])
                     @if (count($room['photos']) > 1)
-                        <div class="directory-thumbnails">
+                        <div class="directory-thumbnails" role="group" aria-label="Pilih foto {{ $room['name'] }}">
                             @foreach ($room['photos'] as $photo)
-                                <a href="{{ $photo }}" target="_blank" rel="noopener" aria-label="Buka foto {{ $loop->iteration }} {{ $room['name'] }}">
-                                    <img src="{{ $photo }}" alt="Foto {{ $loop->iteration }} {{ $room['name'] }}" loading="lazy" decoding="async">
-                                </a>
+                                <button type="button" class="directory-thumbnail {{ $loop->first ? 'is-active' : '' }}"
+                                    data-room-gallery-thumb data-photo-src="{{ $photo }}"
+                                    aria-label="Tampilkan foto {{ $loop->iteration }} dari {{ count($room['photos']) }}"
+                                    aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
+                                    <img src="{{ $photo }}" alt="" loading="lazy" decoding="async">
+                                </button>
                             @endforeach
                         </div>
                     @elseif (count($room['photos']) === 1)
-                        <a class="directory-full-photo" href="{{ $room['photos'][0] }}" target="_blank" rel="noopener">Buka foto ukuran penuh <span aria-hidden="true">↗</span></a>
+                        <a class="directory-full-photo" href="{{ $room['photos'][0] }}" target="_blank" rel="noopener noreferrer">Buka foto ukuran penuh <span aria-hidden="true">↗</span><span class="visually-hidden"> (tab baru)</span></a>
                     @endif
                 </section>
 
@@ -59,37 +73,36 @@
                     @else
                         <p class="directory-muted mb-0">Informasi fasilitas belum tercatat.</p>
                     @endif
-                    @if ($room['unverified'])
-                        <p class="directory-note">Kapasitas, fasilitas, dan status peminjaman perlu dikonfirmasi kepada pengelola.</p>
-                    @endif
                 </section>
 
                 <section class="directory-panel" aria-labelledby="room-schedule-heading">
-                    <h2 id="room-schedule-heading">Jadwal penggunaan</h2>
-                    @isset($date)
-                        <form class="mb-3" method="get" action="{{ route('rooms.show', $room['slug']) }}#room-schedule-heading">
-                            <label for="tanggal" class="form-label">Tanggal penggunaan</label>
-                            <div class="d-flex flex-wrap gap-2">
-                                <input class="form-control w-auto" id="tanggal" name="tanggal" type="date" value="{{ $date }}" required>
-                                <button class="btn btn-primary">Cek jadwal</button>
-                            </div>
-                            @foreach (Arr::except($bookingFields, ['tanggal']) as $name => $value)
-                                <input type="hidden" name="{{ $name }}" value="{{ $value }}">
-                            @endforeach
-                        </form>
-                    @endisset
+                    <h2 id="room-schedule-heading" tabindex="-1">Jadwal penggunaan</h2>
                     @if (! $room['canRequest'])
                         <p class="directory-muted">Ruangan ini tidak dapat dipinjam.</p>
-                    @elseif (isset($slots))
-                        @if ($slots !== [])
-                            <p class="directory-muted">Jam kosong pada tanggal pilihanmu</p>
-                        @endif
-                        @include('partials.room-slots')
-                    @elseif ($room['scheduleKnown'])
-                        <p class="directory-muted">Lihat jadwal melalui kalender ketersediaan.</p>
-                        <a class="directory-reset" href="{{ route('home') }}#ketersediaan">Lihat kalender ketersediaan</a>
                     @else
-                        <p class="directory-muted">Jadwal ruangan ini belum tercatat. Ketersediaan pada tanggal dan jam kegiatan perlu dikonfirmasi kepada {{ $room['manager'] ?: 'pengelola' }}.</p>
+                        @isset($date)
+                            <form class="directory-schedule-form mb-3" method="get" action="{{ route('rooms.show', $room['slug']) }}#room-schedule-heading">
+                                <label for="tanggal" class="form-label">Tanggal penggunaan</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <input class="form-control w-auto" id="tanggal" name="tanggal" type="date" value="{{ $date }}" required>
+                                    <button class="btn btn-primary" type="submit">Cek jadwal</button>
+                                </div>
+                                @foreach (Arr::except($bookingFields, ['tanggal']) as $name => $value)
+                                    <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                                @endforeach
+                            </form>
+                        @endisset
+                        @if ($selectedDate)
+                            <p class="directory-schedule-date">Tanggal dipilih: <strong>{{ $selectedDate->translatedFormat('l, j F Y') }}</strong></p>
+                        @endif
+                        @if (isset($slots))
+                            @if ($slots !== [])
+                                <p class="directory-muted">Jam kosong pada tanggal ini:</p>
+                            @endif
+                            @include('partials.room-slots')
+                        @elseif (! $room['scheduleKnown'])
+                            <p class="directory-muted">Belum ada jadwal untuk tanggal ini. Ketersediaan pada tanggal dan jam kegiatan perlu dikonfirmasi kepada {{ $room['manager'] ?: 'pengelola' }}.</p>
+                        @endif
                     @endif
                     <div class="directory-schedule-links">
                         <a class="directory-panel-link" href="{{ route('availability', isset($date) ? ['tanggal' => $date] : []) }}">
@@ -106,34 +119,41 @@
             <aside class="directory-detail-side">
                 <section class="directory-panel directory-booking-panel" aria-labelledby="room-info-heading">
                     <h2 id="room-info-heading">Informasi ruangan</h2>
+                    @php
+                        $locationKey = static fn (?string $value): string => trim(preg_replace('/[^a-z0-9]+/i', ' ', strtolower((string) $value)));
+                        $headerLocation = ($room['building'] ?? '').($room['floor'] ? ' / Lantai '.$room['floor'] : '');
+                        $showLocation = $room['location'] && $locationKey($room['location']) !== $locationKey($headerLocation);
+                        $showOperational = $room['operational'] && $room['operational'] !== 'Aktif';
+                    @endphp
                     <dl class="directory-detail-meta">
                         <div><dt>Kapasitas</dt><dd>{{ $room['capacity'] > 0 ? number_format($room['capacity'], 0, ',', '.').' orang' : 'Belum tercatat' }}</dd></div>
                         <div><dt>Pengelola</dt><dd>{{ $room['manager'] ?: 'Belum tercatat' }}</dd></div>
-                        @if ($room['location'])<div><dt>Lokasi</dt><dd>{{ $room['location'] }}</dd></div>@endif
-                        @if ($room['operational'])<div><dt>Status operasional</dt><dd>{{ $room['operational'] }}</dd></div>@endif
+                        @if ($showLocation)<div><dt>Lokasi</dt><dd>{{ $room['location'] }}</dd></div>@endif
+                        @if ($showOperational)<div><dt>Status operasional</dt><dd>{{ $room['operational'] }}</dd></div>@endif
                     </dl>
 
                     @if ($room['restriction'])
                         <div class="directory-restriction"><strong>Alasan tidak dapat dipinjam</strong><p>{{ $room['restriction'] }}</p></div>
                     @endif
 
+                    @if ($room['unverified'])
+                        <p class="directory-note">Data belum diverifikasi. Kapasitas, fasilitas, dan status peminjaman perlu dikonfirmasi kepada pengelola.</p>
+                    @endif
+
                     @if ($room['canRequest'])
                         <p class="directory-muted">Sarana tambahan dapat dipilih bersama ruangan dalam satu formulir.</p>
-                        @if (! $room['scheduleKnown'])
-                            <p class="directory-note">Jadwal harus diperiksa sebelum pengajuan dapat diproses.</p>
-                        @endif
-                        @php
-                            $borrowParameters = ['ruangan' => $room['slug']] + $bookingFields;
-                            if (isset($date)) {
-                                $borrowParameters += ['tanggal' => $date];
-                            }
-                        @endphp
-                        <a class="btn btn-primary directory-borrow-btn" href="{{ route('borrowings.create', $borrowParameters) }}#aset-peminjaman">Pinjam ruangan dan sarana</a>
-                    @else
+                        <a class="btn btn-primary directory-borrow-btn" href="{{ $borrowUrl }}">Pinjam ruangan dan sarana</a>
+                    @elseif (! $room['restriction'])
                         <p class="directory-muted mb-0">Ruangan ini tidak dapat dipilih untuk peminjaman.</p>
                     @endif
                 </section>
             </aside>
         </div>
+
+        @if ($room['canRequest'])
+            <div class="room-detail-sticky-cta">
+                <a class="btn btn-primary directory-borrow-btn" href="{{ $borrowUrl }}">Pinjam ruangan dan sarana</a>
+            </div>
+        @endif
     </div>
 @endsection

@@ -190,19 +190,30 @@ final class RoomCatalogController extends Controller
 
     public function show(Request $request, DemoRoomSchedule $schedule, RoomCatalog $catalog, RoomTimetable $timetable, string $room): View
     {
-        $validator = Validator::make($request->query(), [
+        $bookingRules = [
             'tanggal' => ['required', 'date_format:Y-m-d'],
             'jam_mulai' => ['bail', 'required', 'date_format:H:i', 'after_or_equal:'.DemoRoomSchedule::OPENS_AT],
-            'jam_selesai' => ['bail', 'required', 'date_format:H:i', 'after:jam_mulai', 'before_or_equal:'.DemoRoomSchedule::CLOSES_AT],
+            'jam_selesai' => ['bail', 'required', 'date_format:H:i', 'after_or_equal:'.DemoRoomSchedule::OPENS_AT, 'before_or_equal:'.DemoRoomSchedule::CLOSES_AT],
             'jumlah_peserta' => ['required', 'integer', 'min:1'],
-        ]);
-        $bookingFields = $validator->passes() ? $validator->validated() : [];
+        ];
+
+        $bookingFields = [];
+        foreach ($bookingRules as $field => $rules) {
+            $fieldValidator = Validator::make($request->only($field), [$field => $rules]);
+            if ($fieldValidator->passes()) {
+                $bookingFields[$field] = $fieldValidator->validated()[$field];
+            }
+        }
+
+        if (isset($bookingFields['jam_mulai'], $bookingFields['jam_selesai'])
+            && $bookingFields['jam_selesai'] <= $bookingFields['jam_mulai']) {
+            unset($bookingFields['jam_selesai']);
+        }
 
         if (Schema::hasTable('rooms')) {
             $detail = Room::where('slug', $room)->first();
             if ($detail !== null) {
-                $input = $request->validate(['tanggal' => ['sometimes', 'date_format:Y-m-d']]);
-                $date = $input['tanggal'] ?? CarbonImmutable::today('Asia/Jakarta')->toDateString();
+                $date = $bookingFields['tanggal'] ?? CarbonImmutable::today('Asia/Jakarta')->toDateString();
                 $entry = $timetable->on($date, $detail->id)[$room] ?? null;
                 $roomData = $catalog->describe($detail);
                 $roomData['scheduleKnown'] = $entry !== null;

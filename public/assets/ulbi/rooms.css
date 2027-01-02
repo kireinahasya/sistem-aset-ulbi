@@ -57,7 +57,10 @@
 }
 .directory-card:hover { border-color: #b8c5de; }
 .directory-photo { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #e8edf5; overflow: hidden; }
-.directory-photo > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.directory-photo > img, .directory-photo-link > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.directory-photo-link { display: block; width: 100%; height: 100%; }
+.directory-photo-link:focus-visible { outline-offset: -4px; }
+.directory-photo-counter { position: absolute; right: .75rem; bottom: .75rem; padding: .28rem .58rem; border-radius: 999px; background: rgba(24, 35, 59, .82); color: #fff; font-size: .74rem; font-weight: 700; line-height: 1.2; letter-spacing: .02em; }
 .directory-photo-caption { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(24, 35, 59, .86); color: #fff; font-size: .75rem; line-height: 1.35; padding: .55rem .8rem; }
 .directory-photo-placeholder {
     height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -71,6 +74,7 @@
 .directory-status { display: inline-flex; width: fit-content; max-width: 100%; align-items: center; border-radius: 6px; font-size: .75rem; font-weight: 650; line-height: 1.35; padding: .35rem .55rem; }
 .directory-status.is-allowed { color: #24633f; background: #e5f3e9; }
 .directory-status.is-restricted { color: #88343b; background: #fae8e9; }
+.directory-status.is-neutral { color: #475467; background: #eef2f7; }
 .directory-card h3 { margin-bottom: .35rem; font-size: 1.18rem; font-weight: 730; line-height: 1.3; overflow-wrap: anywhere; }
 .directory-card h3 a { color: var(--directory-ink); text-decoration: none; }
 .directory-card h3 a:hover { color: var(--ulbi-blue); text-decoration: underline; }
@@ -99,9 +103,11 @@
 .directory-detail-main, .directory-detail-side { display: grid; min-width: 0; gap: 1.2rem; }
 .directory-gallery { border-radius: 14px; overflow: hidden; border: 1px solid var(--directory-line); background: #fff; }
 .directory-gallery .directory-photo { aspect-ratio: 16 / 9; }
-.directory-gallery .directory-photo > img { object-fit: contain; background: #e8edf5; }
+.directory-gallery .directory-photo > img, .directory-gallery .directory-photo-link > img { object-fit: contain; background: #e8edf5; }
 .directory-thumbnails { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; padding: .8rem; }
-.directory-thumbnails a { display: block; border: 1px solid var(--directory-line); border-radius: 7px; overflow: hidden; }
+.directory-thumbnails .directory-thumbnail { display: block; width: 100%; padding: 0; border: 1px solid var(--directory-line); border-radius: 7px; overflow: hidden; background: #fff; cursor: pointer; transition: border-color .18s ease, box-shadow .18s ease; }
+.directory-thumbnails .directory-thumbnail:hover { border-color: #b8c7e0; }
+.directory-thumbnails .directory-thumbnail.is-active { border-color: var(--ulbi-blue); box-shadow: 0 0 0 2px rgba(31, 53, 115, .18); }
 .directory-thumbnails img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .directory-full-photo { display: inline-block; padding: .8rem 1rem; color: var(--ulbi-blue); font-size: .9rem; font-weight: 650; }
 .directory-panel { background: #fff; border: 1px solid var(--directory-line); border-radius: 14px; padding: clamp(1rem, 2.4vw, 1.5rem); min-width: 0; }
@@ -131,7 +137,6 @@
     .directory-gallery { order: 1; }
     .directory-booking-panel { order: 2; }
     .directory-detail-main > .directory-panel { order: 3; }
-    .directory-detail-side > .directory-reset { order: 4; }
     .directory-facility-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 575.98px) {
@@ -956,6 +961,7 @@
     .room-catalog .directory-filter-chip-remove,
     .room-catalog .directory-clear-filters,
     .room-catalog .directory-back-link,
+    .booking-page .directory-back-link,
     .room-catalog .directory-empty-suggestion,
     .room-catalog .directory-filters .form-control,
     .room-catalog .directory-filters .form-select,
@@ -965,7 +971,9 @@
 }
 
 /* Katalog ruangan: tautan Jadwal & stok, pagination bernomor, dan target sentuh mobile */
-.room-catalog .directory-back-link {
+.room-catalog .directory-back-link,
+.room-detail .directory-back-link,
+.booking-page .directory-back-link {
     display: inline-flex;
     align-items: center;
     gap: .5rem;
@@ -983,7 +991,9 @@
     transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
 }
 
-.room-catalog .directory-back-link:hover {
+.room-catalog .directory-back-link:hover,
+.room-detail .directory-back-link:hover,
+.booking-page .directory-back-link:hover {
     border-color: #cbd6e6;
     background: #f8faff;
     color: var(--ulbi-blue);
@@ -991,13 +1001,16 @@
     transform: translateX(-2px);
 }
 
-.room-catalog .directory-back-icon {
+.room-catalog .directory-back-icon,
+.room-detail .directory-back-icon,
+.booking-page .directory-back-icon {
     font-size: 1.125rem;
     font-weight: 800;
     line-height: 1;
 }
 
-.room-catalog .directory-heading-row {
+.room-catalog .directory-heading-row,
+.booking-page .directory-heading-row {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
@@ -1005,16 +1018,19 @@
     gap: .9rem 1.25rem;
 }
 
-.room-catalog .directory-heading-row > div {
+.room-catalog .directory-heading-row > div,
+.booking-page .directory-heading-row > div {
     flex: 1 1 420px;
     min-width: 0;
 }
 
-.room-catalog .directory-heading-row > div > :last-child {
+.room-catalog .directory-heading-row > div > :last-child,
+.booking-page .directory-heading-row > div > :last-child {
     margin-bottom: 0;
 }
 
 .room-catalog .directory-heading-link,
+.booking-page .directory-heading-link,
 .room-detail-page .directory-panel-link {
     display: inline-flex;
     align-items: center;
@@ -1035,6 +1051,7 @@
 }
 
 .room-catalog .directory-heading-link:hover,
+.booking-page .directory-heading-link:hover,
 .room-detail-page .directory-panel-link:hover {
     border-color: #b9c7dd;
     background: #f4f7fc;
@@ -1221,16 +1238,178 @@
 }
 
 @media (max-width: 575.98px) {
-    .room-catalog .directory-heading-row {
+    .room-catalog .directory-heading-row,
+    .booking-page .directory-heading-row {
         align-items: flex-start;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .room-catalog .directory-heading-link,
+    .booking-page .directory-heading-link,
     .room-detail-page .directory-panel-link,
     .room-catalog .directory-page-nav,
     .room-catalog .directory-page-number {
+        transition: none;
+    }
+}
+
+/* Detail ruangan: penyelarasan visual dengan katalog */
+.room-detail .directory-detail-heading .directory-code {
+    color: var(--secondary-text);
+    font-size: .76rem;
+    font-weight: 750;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+.room-detail .directory-detail-heading .directory-status {
+    gap: .35rem;
+    padding: .4rem .68rem;
+    border-radius: 999px;
+    font-size: .78rem;
+    line-height: 1.25;
+}
+
+.room-detail .directory-status::before {
+    content: "";
+    flex: 0 0 .42rem;
+    width: .42rem;
+    height: .42rem;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: .8;
+}
+
+.room-detail .directory-gallery {
+    border-color: #dbe3ef;
+    border-radius: 1rem;
+    box-shadow: 0 6px 18px rgba(16, 24, 40, .05);
+}
+
+.room-detail .directory-gallery.is-temporary-photo .directory-photo {
+    aspect-ratio: 16 / 7;
+}
+
+.room-detail .directory-gallery.is-temporary-photo .directory-photo > img {
+    object-fit: cover;
+}
+
+.room-detail .directory-panel {
+    border-color: #dbe3ef;
+    border-radius: 1rem;
+    background: linear-gradient(180deg, #fff 0%, #fbfcff 100%);
+    box-shadow: 0 6px 18px rgba(16, 24, 40, .05);
+}
+
+.room-detail .directory-panel h2 {
+    font-weight: 750;
+    letter-spacing: -.01em;
+}
+
+.room-detail .directory-detail-meta > div {
+    border-bottom-color: #e6ecf5;
+}
+
+.room-detail .directory-borrow-btn {
+    border-radius: .75rem;
+    font-size: .92rem;
+    font-weight: 800;
+    box-shadow: 0 8px 18px rgba(31, 53, 115, .18);
+}
+
+.room-detail .directory-note {
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+
+.room-detail .directory-schedule-date {
+    margin-bottom: .75rem;
+    color: var(--directory-muted);
+    font-size: .88rem;
+}
+
+.room-detail .directory-schedule-date strong {
+    color: var(--directory-ink);
+    font-weight: 700;
+}
+
+.room-detail-sticky-cta {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .room-detail .directory-detail-side {
+        position: sticky;
+        top: 5.25rem;
+        align-self: start;
+    }
+}
+
+@media (min-width: 992px) {
+    .room-detail .directory-detail-main {
+        display: contents;
+    }
+
+    .room-detail .directory-gallery {
+        grid-column: 1;
+        grid-row: 1;
+        display: flex;
+        flex-direction: column;
+        align-self: stretch;
+        height: 100%;
+    }
+
+    .room-detail .directory-gallery .directory-photo,
+    .room-detail .directory-gallery.is-temporary-photo .directory-photo {
+        flex: 1 1 auto;
+        aspect-ratio: auto;
+        min-height: 16rem;
+    }
+
+    .room-detail .directory-detail-main > .directory-panel {
+        grid-column: 1;
+    }
+
+    .room-detail .directory-detail-side {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: stretch;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .room-detail {
+        padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .room-detail .directory-booking-panel .directory-borrow-btn {
+        display: none;
+    }
+
+    .room-detail-sticky-cta {
+        display: block;
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 45;
+        padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid #dbe3ef;
+        background: rgba(255, 255, 255, .94);
+        box-shadow: 0 -8px 24px rgba(16, 24, 40, .1);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+    }
+
+    .room-detail-sticky-cta .directory-borrow-btn {
+        margin-top: 0;
+        min-height: 48px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .directory-thumbnails .directory-thumbnail {
         transition: none;
     }
 }

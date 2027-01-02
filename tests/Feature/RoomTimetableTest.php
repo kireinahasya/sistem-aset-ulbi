@@ -89,8 +89,14 @@ class RoomTimetableTest extends TestCase
         $this->get('/?tanggal=2027-03-01')->assertSeeText('08.00–17.00 WIB');
         $this->get('/jadwal-stok?tanggal=2027-02-09')->assertSeeText('12.00–13.00 WIB');
         $this->get('/ruangan/r-test-101?tanggal=2027-02-09')->assertSeeText('12.00–13.00 WIB')
+            ->assertSeeText('Tanggal dipilih: Selasa, 9 Februari 2027')
             ->assertSee(route('borrowings.create', ['ruangan' => 'r-test-101', 'tanggal' => '2027-02-09']));
-        $this->get('/ruangan/r-test-102?tanggal=2027-02-10')->assertSeeText('Penuh pada tanggal ini');
+        $this->get('/ruangan/r-test-102?tanggal=2027-02-10')->assertSeeText('Penuh pada tanggal ini')
+            ->assertSeeText('Tanggal dipilih: Rabu, 10 Februari 2027');
+        $this->get('/ruangan/r-test-201?tanggal=2027-02-09')->assertSeeText('Ruangan ini tidak dapat dipinjam.')
+            ->assertDontSeeText('Cek jadwal')
+            ->assertDontSee('name="tanggal"', false)
+            ->assertDontSeeText('Tanggal dipilih');
     }
 
     public function test_best_fit_removes_conflicts_before_limiting_and_prioritizes_confirmed_slots(): void

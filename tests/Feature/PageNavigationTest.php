@@ -15,8 +15,13 @@ class PageNavigationTest extends TestCase
         foreach (['/ruangan', '/sarana', '/peminjaman/baru'] as $path) {
             $this->get($path)->assertOk()
                 ->assertSee('data-page-back href="'.route('home').'"', false)
-                ->assertSeeText('Kembali ke beranda');
+                ->assertSee('class="directory-back-icon" aria-hidden="true">&lt;</span>', false)
+                ->assertSeeText('Kembali');
         }
+
+        $this->get('/ruangan')->assertSeeText('Kembali ke beranda');
+        $this->get('/sarana')->assertSeeText('Kembali ke beranda');
+        $this->get('/peminjaman/baru')->assertDontSeeText('Kembali ke beranda');
     }
 
     public function test_asset_detail_returns_to_filtered_catalog_or_its_default_catalog(): void
@@ -28,7 +33,8 @@ class PageNavigationTest extends TestCase
         $rooms = route('rooms.index', ['gedung' => 'Gedung Uji', 'page' => 2]);
         $this->withHeader('Referer', $rooms)->get('/ruangan/r-test-101')->assertOk()
             ->assertSee('data-page-back href="'.e($rooms).'"', false)
-            ->assertSeeText('Kembali ke katalog ruangan');
+            ->assertSeeText('Kembali')
+            ->assertDontSeeText('Kembali ke katalog ruangan');
 
         $this->withHeader('Referer', 'https://example.org/sarana')->get('/sarana/l-test-001')->assertOk()
             ->assertSee('data-page-back href="'.route('equipment.index').'"', false)
@@ -46,7 +52,8 @@ class PageNavigationTest extends TestCase
 
         $this->withHeader('Referer', $search)->get('/peminjaman/baru')->assertOk()
             ->assertSee('data-page-back href="'.e($target).'"', false)
-            ->assertSeeText('Kembali ke hasil pencarian');
+            ->assertSeeText('Kembali')
+            ->assertDontSeeText('Kembali ke hasil pencarian');
     }
 
     public function test_borrowing_returns_to_the_originating_asset_detail(): void
@@ -55,13 +62,15 @@ class PageNavigationTest extends TestCase
 
         $this->withHeader('Referer', $room)->get('/peminjaman/baru')->assertOk()
             ->assertSee('data-page-back href="'.e($room).'"', false)
-            ->assertSeeText('Kembali ke detail ruangan');
+            ->assertSeeText('Kembali')
+            ->assertDontSeeText('Kembali ke detail ruangan');
 
         $equipment = route('equipment.show', 'l-sar-001');
 
         $this->withHeader('Referer', $equipment)->get('/peminjaman/baru')->assertOk()
             ->assertSee('data-page-back href="'.$equipment.'"', false)
-            ->assertSeeText('Kembali ke detail sarana');
+            ->assertSeeText('Kembali')
+            ->assertDontSeeText('Kembali ke detail sarana');
     }
 
     public function test_borrowing_rejects_external_and_unrelated_return_pages(): void

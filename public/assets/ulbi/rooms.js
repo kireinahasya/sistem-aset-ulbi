@@ -12,6 +12,33 @@
         mobile.addEventListener('change', sync);
     }
 
+    document.querySelectorAll('[data-room-gallery]').forEach((gallery) => {
+        const main = gallery.querySelector('[data-room-gallery-main]');
+        const mainLink = gallery.querySelector('[data-room-gallery-main-link]');
+        const counter = gallery.querySelector('[data-room-gallery-counter]');
+        const thumbs = Array.from(gallery.querySelectorAll('[data-room-gallery-thumb]'));
+
+        if (!main || thumbs.length < 2) return;
+
+        const select = (thumb) => {
+            const src = thumb.dataset.photoSrc;
+            if (!src) return;
+
+            main.src = src;
+            if (mainLink) mainLink.href = src;
+
+            thumbs.forEach((item) => {
+                const active = item === thumb;
+                item.classList.toggle('is-active', active);
+                item.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+
+            if (counter) counter.textContent = `${thumbs.indexOf(thumb) + 1} / ${thumbs.length}`;
+        };
+
+        thumbs.forEach((thumb) => thumb.addEventListener('click', () => select(thumb)));
+    });
+
     const roots = document.querySelectorAll('.room-catalog, .room-detail-page');
     if (!roots.length) return;
 

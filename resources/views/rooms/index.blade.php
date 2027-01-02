@@ -215,7 +215,7 @@
                             <div class="directory-card-body">
                                 <div class="directory-card-top">
                                     <span class="directory-code">{{ $room['code'] }}</span>
-                                    <span class="directory-status {{ $room['canRequest'] ? 'is-allowed' : 'is-restricted' }}">{{ $room['status'] }}</span>
+                                    <span class="directory-status {{ ($room['legacy'] ?? false) ? 'is-neutral' : ($room['canRequest'] ? 'is-allowed' : 'is-restricted') }}">{{ $room['status'] }}</span>
                                 </div>
                                 <h3>
                                     <a class="directory-card-link" href="{{ route('rooms.show', $room['slug']) }}"

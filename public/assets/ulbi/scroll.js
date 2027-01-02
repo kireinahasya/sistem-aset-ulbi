@@ -131,6 +131,12 @@
         } catch {}
     };
 
+    const focusTarget = (target) => {
+        if (target && target.hasAttribute('tabindex')) {
+            target.focus({ preventScroll: true });
+        }
+    };
+
     const restore = () => {
         if (savedScroll !== null) {
             const maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
@@ -143,6 +149,7 @@
             const target = document.getElementById(idFromHash(pendingHash));
             if (target) {
                 target.scrollIntoView({ behavior: 'auto', block: 'start' });
+                focusTarget(target);
             }
         }
 
@@ -196,5 +203,6 @@
             } catch {}
         }
         target.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+        focusTarget(target);
     });
 })();

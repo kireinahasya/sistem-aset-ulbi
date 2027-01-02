@@ -108,20 +108,21 @@ final class SubmitBorrowing
         }
 
         $stock = Equipment::whereIn('slug', array_keys($amounts))->orderBy('id')->lockForUpdate()->get()->keyBy('slug');
-        $reserved = $this->catalog->reservedDuring($stock->pluck('id')->all(), $data['tanggal'], $data['jam_mulai'], $data['jam_selesai']);
+        $remaining = $this->catalog->remainingDuring($stock, $data['tanggal'], $data['jam_mulai'], $data['jam_selesai']);
         $items = [];
         foreach ($amounts as $slug => $quantity) {
+            $quantity = (int) $quantity;
             $item = $stock->get($slug);
             if ($item === null) {
                 throw ValidationException::withMessages(['sarana' => 'Sarana yang dipilih tidak ditemukan. Periksa kembali pilihanmu.']);
             }
-            $remaining = max(0, $this->catalog->available($item) - ($reserved[$item->id] ?? 0));
-            if ($quantity > $remaining) {
+            $available = $remaining[$slug] ?? 0;
+            if ($quantity > $available) {
                 throw ValidationException::withMessages([
-                    'sarana.'.$slug => "Stok {$item->nama_logistik} tidak cukup. Tersedia {$remaining} {$item->satuan} pada jam tersebut.",
+                    'sarana.'.$slug => "Stok {$item->nama_logistik} tidak cukup. Tersedia {$available} {$item->satuan} pada jam tersebut.",
                 ]);
             }
-            $items[$item->id] = ['jumlah' => (int) $quantity];
+            $items[$item->id] = ['jumlah' => $quantity];
         }
 
         return $items;

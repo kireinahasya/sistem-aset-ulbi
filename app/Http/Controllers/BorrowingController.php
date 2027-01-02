@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBorrowingRequest;
 use App\Models\Borrowing;
+use App\Models\Equipment;
 use App\Models\Room;
 use App\Services\DemoRoomSchedule;
 use App\Services\EquipmentCatalog;
@@ -78,6 +79,8 @@ final class BorrowingController extends Controller
             }
         }
 
+        $now = CarbonImmutable::now('Asia/Jakarta');
+
         return view('borrowings.create', [
             'rooms' => $rooms,
             'equipment' => $catalog->items(),
@@ -86,12 +89,14 @@ final class BorrowingController extends Controller
             'quantities' => $quantities,
             'submissionKey' => $submissionKey,
             'resumed' => $draft !== [],
+            'today' => $now->toDateString(),
             'pdfLimit' => min(5 * 1024 * 1024, UploadedFile::getMaxFilesize()),
             'availability' => [
                 'weeklyRooms' => $weeklyRooms,
                 'checkUrl' => $useCatalog ? route('borrowings.check') : null,
                 'opensAt' => RoomTimetable::OPENS_AT,
                 'closesAt' => RoomTimetable::CLOSES_AT,
+                'now' => $now->format('Y-m-d\TH:i'),
             ],
         ]);
     }
@@ -148,27 +153,45 @@ final class BorrowingController extends Controller
         return $request->user('mahasiswa')->borrowings()->findOrFail($id);
     }
 
-    public function check(Request $request, DemoRoomSchedule $schedule, RoomTimetable $timetable): JsonResponse
+    public function check(Request $request, DemoRoomSchedule $schedule, RoomTimetable $timetable, EquipmentCatalog $catalog): JsonResponse
     {
         $data = $request->validate([
-            'ruangan' => ['required', 'string', 'max:80'],
+            'ruangan' => ['nullable', 'string', 'max:80', 'required_without:sarana'],
+            'sarana' => ['sometimes', 'array'],
+            'sarana.*' => ['bail', 'nullable', 'integer', 'min:0'],
             'tanggal' => ['required', 'date_format:Y-m-d'],
             'jam_mulai' => ['bail', 'required', 'date_format:H:i', 'after_or_equal:'.RoomTimetable::OPENS_AT],
             'jam_selesai' => ['bail', 'required', 'date_format:H:i', 'after:jam_mulai', 'before_or_equal:'.RoomTimetable::CLOSES_AT],
-            'jumlah_peserta' => ['required', 'integer', 'min:1'],
+            'jumlah_peserta' => ['nullable', 'integer', 'min:1', 'required_with:ruangan'],
         ]);
-        $room = Room::query()->borrowable()->where('slug', $data['ruangan'])->first();
-        if ($room === null) {
-            $isLegacyDemoRoom = ! Room::query()->where('slug', $data['ruangan'])->exists()
-                && Arr::first($schedule->rooms(), fn (array $entry): bool => $entry['slug'] === $data['ruangan']) !== null;
-            $status = $isLegacyDemoRoom ? 'unknown' : 'unavailable';
-        } elseif ($room->kapasitas_orang < (int) $data['jumlah_peserta']) {
-            $status = 'capacity';
-        } else {
-            $day = $timetable->on($data['tanggal'], $room->id);
-            $status = $timetable->status($day, $room->slug, $data['jam_mulai'], $data['jam_selesai']);
+
+        $result = [];
+        $roomSlug = $data['ruangan'] ?? null;
+        if (is_string($roomSlug) && $roomSlug !== '') {
+            $room = Room::query()->borrowable()->where('slug', $roomSlug)->first();
+            if ($room === null) {
+                $isLegacyDemoRoom = ! Room::query()->where('slug', $roomSlug)->exists()
+                    && Arr::first($schedule->rooms(), fn (array $entry): bool => $entry['slug'] === $roomSlug) !== null;
+                $status = $isLegacyDemoRoom ? 'unknown' : 'unavailable';
+            } elseif ($room->kapasitas_orang < (int) $data['jumlah_peserta']) {
+                $status = 'capacity';
+            } else {
+                $day = $timetable->on($data['tanggal'], $room->id);
+                $status = $timetable->status($day, $room->slug, $data['jam_mulai'], $data['jam_selesai']);
+            }
+            $result['status'] = $status;
         }
 
-        return response()->json(['status' => $status])->header('Cache-Control', 'no-store');
+        if (array_key_exists('sarana', $data)) {
+            $amounts = array_filter($data['sarana'] ?? [], fn ($amount): bool => (int) $amount > 0);
+            $stock = Equipment::query()->whereIn('slug', array_keys($amounts))->get();
+            $remaining = $catalog->remainingDuring($stock, $data['tanggal'], $data['jam_mulai'], $data['jam_selesai']);
+            $result['equipment'] = [];
+            foreach (array_keys($amounts) as $slug) {
+                $result['equipment'][$slug] = $remaining[$slug] ?? 0;
+            }
+        }
+
+        return response()->json($result)->header('Cache-Control', 'no-store');
     }
 }

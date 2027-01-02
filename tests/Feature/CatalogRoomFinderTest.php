@@ -265,8 +265,27 @@ class CatalogRoomFinderTest extends TestCase
             ->assertDontSee('leak%40example.org');
 
         $this->get('/ruangan/r-test-101?tanggal=2027-02-09&jam_mulai=10:00&jam_selesai=09:00&jumlah_peserta=30')
-            ->assertOk()->assertDontSee('jam_mulai=')
-            ->assertDontSee('type="hidden" name="jam_mulai"', false);
+            ->assertOk()
+            ->assertSee(route('borrowings.create', [
+                'ruangan' => 'r-test-101', 'tanggal' => '2027-02-09', 'jam_mulai' => '10:00', 'jumlah_peserta' => '30',
+            ]).'#aset-peminjaman')
+            ->assertSee('type="hidden" name="jam_mulai" value="10:00"', false)
+            ->assertSee('type="hidden" name="jumlah_peserta" value="30"', false)
+            ->assertDontSee('type="hidden" name="jam_selesai"', false);
+
+        $this->get('/ruangan/r-test-101?tanggal=2027-02-09&jam_mulai=07:00&jam_selesai=11:00&jumlah_peserta=0')
+            ->assertOk()
+            ->assertSee(route('borrowings.create', [
+                'ruangan' => 'r-test-101', 'tanggal' => '2027-02-09', 'jam_selesai' => '11:00',
+            ]).'#aset-peminjaman')
+            ->assertSee('type="hidden" name="jam_selesai" value="11:00"', false)
+            ->assertDontSee('type="hidden" name="jam_mulai"', false)
+            ->assertDontSee('type="hidden" name="jumlah_peserta"', false);
+
+        $this->get('/ruangan/r-test-101?tanggal=bukan-tanggal&jam_mulai=10:00')
+            ->assertOk()
+            ->assertDontSee('type="hidden" name="tanggal"', false)
+            ->assertSee('type="hidden" name="jam_mulai" value="10:00"', false);
     }
 
     public function test_unavailable_rooms_and_small_rooms_are_excluded(): void
