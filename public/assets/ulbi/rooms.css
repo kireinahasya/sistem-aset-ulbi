@@ -961,6 +961,7 @@
     .room-catalog .directory-filter-chip-remove,
     .room-catalog .directory-clear-filters,
     .room-catalog .directory-back-link,
+    .booking-page .directory-back-link,
     .room-catalog .directory-empty-suggestion,
     .room-catalog .directory-filters .form-control,
     .room-catalog .directory-filters .form-select,
@@ -971,7 +972,8 @@
 
 /* Katalog ruangan: tautan Jadwal & stok, pagination bernomor, dan target sentuh mobile */
 .room-catalog .directory-back-link,
-.room-detail .directory-back-link {
+.room-detail .directory-back-link,
+.booking-page .directory-back-link {
     display: inline-flex;
     align-items: center;
     gap: .5rem;
@@ -990,7 +992,8 @@
 }
 
 .room-catalog .directory-back-link:hover,
-.room-detail .directory-back-link:hover {
+.room-detail .directory-back-link:hover,
+.booking-page .directory-back-link:hover {
     border-color: #cbd6e6;
     background: #f8faff;
     color: var(--ulbi-blue);
@@ -999,13 +1002,15 @@
 }
 
 .room-catalog .directory-back-icon,
-.room-detail .directory-back-icon {
+.room-detail .directory-back-icon,
+.booking-page .directory-back-icon {
     font-size: 1.125rem;
     font-weight: 800;
     line-height: 1;
 }
 
-.room-catalog .directory-heading-row {
+.room-catalog .directory-heading-row,
+.booking-page .directory-heading-row {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
@@ -1013,16 +1018,19 @@
     gap: .9rem 1.25rem;
 }
 
-.room-catalog .directory-heading-row > div {
+.room-catalog .directory-heading-row > div,
+.booking-page .directory-heading-row > div {
     flex: 1 1 420px;
     min-width: 0;
 }
 
-.room-catalog .directory-heading-row > div > :last-child {
+.room-catalog .directory-heading-row > div > :last-child,
+.booking-page .directory-heading-row > div > :last-child {
     margin-bottom: 0;
 }
 
 .room-catalog .directory-heading-link,
+.booking-page .directory-heading-link,
 .room-detail-page .directory-panel-link {
     display: inline-flex;
     align-items: center;
@@ -1043,6 +1051,7 @@
 }
 
 .room-catalog .directory-heading-link:hover,
+.booking-page .directory-heading-link:hover,
 .room-detail-page .directory-panel-link:hover {
     border-color: #b9c7dd;
     background: #f4f7fc;
@@ -1229,13 +1238,15 @@
 }
 
 @media (max-width: 575.98px) {
-    .room-catalog .directory-heading-row {
+    .room-catalog .directory-heading-row,
+    .booking-page .directory-heading-row {
         align-items: flex-start;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .room-catalog .directory-heading-link,
+    .booking-page .directory-heading-link,
     .room-detail-page .directory-panel-link,
     .room-catalog .directory-page-nav,
     .room-catalog .directory-page-number {

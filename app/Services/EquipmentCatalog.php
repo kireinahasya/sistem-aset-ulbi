@@ -73,6 +73,32 @@ final class EquipmentCatalog
         return $peaks;
     }
 
+    /**
+     * @param  iterable<int|string, Equipment>  $stock
+     * @return array<string, int>
+     */
+    public function remainingDuring(iterable $stock, string $date, string $start, string $end): array
+    {
+        $items = [];
+        foreach ($stock as $item) {
+            $items[] = $item;
+        }
+
+        $reserved = $this->reservedDuring(
+            array_map(fn (Equipment $item): int => $item->id, $items),
+            $date,
+            $start,
+            $end,
+        );
+
+        $remaining = [];
+        foreach ($items as $item) {
+            $remaining[$item->slug] = max(0, $this->available($item) - ($reserved[$item->id] ?? 0));
+        }
+
+        return $remaining;
+    }
+
     /** @return array<string, mixed> */
     public function describe(Equipment $equipment): array
     {

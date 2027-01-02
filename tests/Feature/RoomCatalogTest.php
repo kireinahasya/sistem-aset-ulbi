@@ -401,7 +401,7 @@ class RoomCatalogTest extends TestCase
             ->assertDontSeeText('Status operasional');
 
         $theme = file_get_contents(public_path('assets/ulbi/rooms.css'));
-        $this->assertStringContainsString('.room-detail .directory-back-link {', $theme);
+        $this->assertMatchesRegularExpression('/\.room-detail \.directory-back-link\s*[,{]/', $theme);
         $this->assertStringContainsString('.room-detail .directory-gallery.is-temporary-photo .directory-photo {', $theme);
     }
 

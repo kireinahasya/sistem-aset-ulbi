@@ -231,4 +231,168 @@ class BorrowingSubmissionTest extends TestCase
             ->assertSee('value="Pelatihan desain"', false)->assertSee('value="r-test-101" selected', false)
             ->assertSee('value="3"', false)->assertSeeText('pilih ulang file PDF');
     }
+
+    public function test_server_validation_errors_are_shown_inline_and_linked_from_the_summary(): void
+    {
+        $this->prepareCatalog();
+        $this->actingAs($this->student(), 'mahasiswa');
+        $this->from('/peminjaman/baru')->post('/peminjaman', $this->payload([
+            'event_name' => '', 'email' => 'bukan-email',
+        ]))->assertRedirect(route('borrowings.create'));
+
+        $response = $this->get('/peminjaman/baru')->assertOk()
+            ->assertSee('id="booking-server-errors"', false)
+            ->assertSee('href="#event_name"', false)
+            ->assertSee('href="#email"', false)
+            ->assertSee('id="error-event_name">Isi nama kegiatan.</span>', false)
+            ->assertSee('id="error-email">Masukkan alamat email yang valid.</span>', false);
+
+        $html = $response->getContent();
+        $this->assertMatchesRegularExpression('/<input[^>]*id="event_name"[^>]*aria-invalid="true"/', $html);
+        $this->assertMatchesRegularExpression('/<input[^>]*id="email"[^>]*aria-invalid="true"/', $html);
+    }
+
+    public function test_equipment_stock_errors_are_shown_on_the_quantity_field(): void
+    {
+        $this->prepareCatalog();
+        $this->actingAs($this->student(), 'mahasiswa');
+        $this->from('/peminjaman/baru')->post('/peminjaman', $this->payload([
+            'sarana' => ['l-test-001' => '7'],
+        ]))->assertRedirect(route('borrowings.create'));
+
+        $response = $this->get('/peminjaman/baru')->assertOk()
+            ->assertSee('href="#sarana-l-test-001"', false)
+            ->assertSee('id="error-sarana-l-test-001">Stok Mikrofon Uji tidak cukup. Tersedia 6 unit pada jam tersebut.</span>', false);
+
+        $html = $response->getContent();
+        $this->assertMatchesRegularExpression('/<input[^>]*id="sarana-l-test-001"[^>]*aria-invalid="true"/', $html);
+    }
+
+    public function test_booking_form_exposes_current_wib_date_and_input_constraints(): void
+    {
+        $this->prepareCatalog();
+        $this->actingAs($this->student(), 'mahasiswa');
+
+        $this->get('/peminjaman/baru')->assertOk()
+            ->assertSee('min="2027-02-08"', false)
+            ->assertSee('"now":"2027-02-08T11:30"', false)
+            ->assertSee('id="phone-help"', false)
+            ->assertSee('maxlength="5000"', false)
+            ->assertSee('maxlength="2000"', false);
+    }
+
+    public function test_guest_form_explains_that_sign_in_is_needed_to_send(): void
+    {
+        $this->prepareCatalog();
+
+        $this->get('/peminjaman/baru')->assertOk()
+            ->assertSee('id="booking-guest-notice"', false)
+            ->assertSeeText('Kamu belum masuk.')
+            ->assertSeeText('Lampiran ditambahkan setelah masuk.');
+
+        $this->actingAs($this->student(), 'mahasiswa');
+        $this->get('/peminjaman/baru')->assertOk()
+            ->assertDontSee('id="booking-guest-notice"', false);
+    }
+
+    public function test_equipment_list_has_search_and_selected_summary_hooks(): void
+    {
+        $this->prepareCatalog();
+        $this->actingAs($this->student(), 'mahasiswa');
+
+        $this->get('/peminjaman/baru')->assertOk()
+            ->assertSee('id="equipment-search"', false)
+            ->assertSee('aria-controls="equipment-list"', false)
+            ->assertSee('id="equipment-list"', false)
+            ->assertSee('data-equipment-row', false)
+            ->assertSee('data-search="Mikrofon Uji"', false)
+            ->assertSee('id="equipment-selection-summary"', false)
+            ->assertSee('data-slug="l-test-001"', false)
+            ->assertSeeText('Belum ada sarana dipilih.')
+            ->assertSee('id="equipment-search-empty" hidden', false);
+    }
+
+    public function test_booking_help_is_collapsible_and_precedes_the_form_for_mobile_order(): void
+    {
+        $this->prepareCatalog();
+
+        $response = $this->get('/peminjaman/baru')->assertOk()
+            ->assertSee('data-booking-help open', false)
+            ->assertSee('<summary>', false)
+            ->assertSeeText('Sebelum mengajukan');
+        $html = $response->getContent();
+        $helpPosition = strpos($html, 'data-booking-help');
+        $formPosition = strpos($html, 'id="borrowing-form"');
+
+        $this->assertIsInt($helpPosition);
+        $this->assertIsInt($formPosition);
+        $this->assertLessThan($formPosition, $helpPosition);
+    }
+
+    public function test_booking_script_wires_equipment_search_mobile_help_and_edit_focus(): void
+    {
+        $script = file_get_contents(public_path('assets/ulbi/borrowing.js'));
+
+        $this->assertStringContainsString("getElementById('equipment-search')", $script);
+        $this->assertStringContainsString("getElementById('equipment-selection-summary')", $script);
+        $this->assertStringContainsString("querySelector('[data-booking-help]')", $script);
+        $this->assertStringContainsString("getElementById('aset-peminjaman')", $script);
+        $this->assertStringNotContainsString('form.elements.borrower_name.focus()', $script);
+        $this->assertStringContainsString('Memeriksa ketersediaan', $script);
+        $this->assertStringContainsString('sarana[', $script);
+    }
+
+    public function test_availability_check_reports_room_status_and_equipment_stock_together(): void
+    {
+        $this->prepareCatalog();
+        $this->actingAs($this->student(), 'mahasiswa');
+
+        $this->getJson(route('borrowings.check', [
+            'ruangan' => 'r-test-101',
+            'tanggal' => '2027-02-09',
+            'jam_mulai' => '09:00',
+            'jam_selesai' => '10:00',
+            'jumlah_peserta' => 25,
+            'sarana' => ['l-test-001' => 2],
+        ]))->assertOk()->assertExactJson([
+            'status' => 'available',
+            'equipment' => ['l-test-001' => 6],
+        ]);
+    }
+
+    public function test_availability_check_reports_remaining_equipment_stock_during_overlapping_bookings(): void
+    {
+        $this->prepareCatalog();
+        $this->actingAs($this->student(), 'mahasiswa');
+        $this->post('/peminjaman', $this->payload([
+            'ruangan' => '', 'sarana' => ['l-test-001' => 4],
+            'jam_mulai' => '09:00', 'jam_selesai' => '10:00',
+        ]))->assertSessionHasNoErrors();
+        Borrowing::sole()->forceFill(['status' => 'disetujui'])->save();
+
+        $this->getJson(route('borrowings.check', [
+            'tanggal' => '2027-02-09', 'jam_mulai' => '09:30', 'jam_selesai' => '10:30',
+            'sarana' => ['l-test-001' => 3, 'l-test-002' => 1],
+        ]))->assertOk()->assertExactJson([
+            'equipment' => ['l-test-001' => 2, 'l-test-002' => 4],
+        ]);
+
+        $this->getJson(route('borrowings.check', [
+            'tanggal' => '2027-02-09', 'jam_mulai' => '10:00', 'jam_selesai' => '11:00',
+            'sarana' => ['l-test-001' => 6],
+        ]))->assertOk()->assertExactJson(['equipment' => ['l-test-001' => 6]]);
+    }
+
+    public function test_availability_check_requires_a_room_only_when_equipment_is_not_provided(): void
+    {
+        $this->prepareCatalog();
+        $params = ['tanggal' => '2027-02-09', 'jam_mulai' => '09:00', 'jam_selesai' => '10:00'];
+
+        $this->getJson(route('borrowings.check', $params))
+            ->assertUnprocessable()->assertJsonValidationErrors('ruangan');
+        $this->getJson(route('borrowings.check', $params + ['sarana' => ['l-test-001' => '1.5']]))
+            ->assertUnprocessable()->assertJsonValidationErrors('sarana.l-test-001');
+        $this->getJson(route('borrowings.check', $params + ['sarana' => ['l-test-999' => 2]]))
+            ->assertOk()->assertExactJson(['equipment' => ['l-test-999' => 0]]);
+    }
 }
